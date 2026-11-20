@@ -1,0 +1,27 @@
+# Local configuration and secrets
+.clasp.json
+.env
+.env.local
+*.env
+
+# Git metadata
+.git/
+.gitignore
+.gitattributes
+
+# Dependencies
+node_modules/
+
+# OS artifacts
+.DS_Store
+__MACOSX
+
+# Build/output artifacts
+dist/
+build/
+*.min.js
+
+# Temporary and cache
+*.tmp
+.cache/
+.vscode/
