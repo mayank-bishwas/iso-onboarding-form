@@ -82,6 +82,81 @@
     .progress-fill { height: 100%; background: var(--color-primary); border-radius: 2px; transition: width var(--transition); width: 0%; }
     .progress-text { font-size: 0.75rem; color: var(--color-text-muted); margin-top: 4px; text-align: right; }
 
+    /* ===== NEW HEADER ===== */
+    .app-header { position: sticky; top: 0; z-index: 100; overflow: visible; background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+    .header-inner { max-width: var(--max-width); margin: 0 auto; padding: 0 24px; height: 72px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+    .header-left { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.125rem; color: var(--color-text); }
+    .header-left img { width: 44px; height: 44px; border-radius: var(--radius-md); object-fit: contain; }
+    .header-center { display: flex; justify-content: center; align-items: center; margin: 0 24px; }
+    .header-right { position: relative; display: flex; align-items: center; justify-self: end; overflow: visible; }
+    .help-btn { width: 40px; height: 40px; flex: 0 0 40px; padding: 4px; box-sizing: border-box; border: 0; border-radius: 50%; background: transparent; color: #777; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: visible; transition: color var(--transition); }
+    .help-btn svg { display: block; width: 28px; height: 28px; overflow: visible; }
+    @media (min-width: 769px) {
+      .app-header { height: auto; }
+      .header-inner { height: auto; padding: 12px 24px 20px; }
+      .header-center { transform: translateY(14px); }
+      .help-btn { transition: color var(--transition), background-color var(--transition); }
+      .help-btn:hover { color: #555; }
+      .help-btn[aria-expanded="true"] { color: #fff; }
+      .help-btn[aria-expanded="true"] svg circle:first-of-type { fill: #333; stroke: #333; }
+      .help-btn[aria-expanded="true"] svg path { stroke: #fff; }
+      .help-btn[aria-expanded="true"] svg circle:last-of-type { fill: #fff; stroke: #fff; }
+      .help-btn svg circle, .help-btn svg path { transition: fill var(--transition), stroke var(--transition); }
+    }
+
+    /* ===== PROGRESS INDICATOR ===== */
+    .progress-steps { display: flex; align-items: flex-start; justify-content: center; gap: 10px; }
+    .progress-step { width: 28px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; cursor: pointer; position: relative; }
+    .progress-step:disabled { cursor: not-allowed; opacity: 0.5; }
+    .progress-step-dot { width: 24px; height: 24px; flex: 0 0 24px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--color-border); background: var(--color-surface); color: var(--color-text-muted); font-size: 0.75rem; font-weight: 600; display: flex; align-items: center; justify-content: center; transition: all var(--transition); position: relative; }
+    
+    /* Not visited (default) - grey outline, grey dot, grey label */
+    .progress-step-dot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--color-text-muted); position: absolute; }
+    
+    /* Currently viewing - solid blue circle, white dot, blue label */
+    .progress-step.current .progress-step-dot { border-color: var(--color-primary); background: var(--color-primary); }
+    .progress-step.current .progress-step-dot::before { background: white; }
+    .progress-step.current .progress-step-label { color: var(--color-primary); font-weight: 600; }
+    
+    /* Visited but incomplete - blue outline, grey dot, grey label */
+    .progress-step.visited .progress-step-dot { border-color: var(--color-primary); background: var(--color-surface); }
+    .progress-step.visited .progress-step-dot::before { background: var(--color-text-muted); }
+    .progress-step.visited .progress-step-label { color: var(--color-text-muted); }
+    
+    /* Completed - solid blue circle, white tick, blue label */
+    .progress-step.completed .progress-step-dot { border-color: var(--color-primary); background: var(--color-primary); }
+    .progress-step.completed .progress-step-dot::before { display: none; }
+    .progress-step.completed .progress-step-dot::after { content: '✓'; font-size: 0.65rem; color: white; }
+    .progress-step.completed .progress-step-label { color: var(--color-primary); font-weight: 600; }
+    
+    /* Missing info after submission attempt - orange circle, white exclamation, orange label */
+    .progress-step.error .progress-step-dot { border-color: #f59e0b; background: #f59e0b; }
+    .progress-step.error .progress-step-dot::before { display: none; }
+    .progress-step.error .progress-step-dot::after { content: '!'; font-size: 0.75rem; color: white; font-weight: 700; }
+    .progress-step.error .progress-step-label { color: #f59e0b; font-weight: 600; }
+    
+    .progress-step-label { width: 48px; height: 16px; font-size: 0.625rem; line-height: 16px; color: var(--color-text-muted); text-align: center; white-space: nowrap; transition: color var(--transition); }
+
+    /* ===== HELP POPOVER ===== */
+    .help-popover { position: absolute; top: calc(100% + 6px); right: 0; width: 300px; display: none; padding: 18px; box-sizing: border-box; background: #fff; border: 1px solid var(--color-border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.14); z-index: 1001; }
+    .help-popover.open { display: block; }
+    .help-popover h2 { font-size: 1.125rem; margin: 0 0 6px; color: var(--color-text); }
+    .help-popover-message { font-size: 0.875rem; line-height: 1.45; margin: 0 0 14px; color: var(--color-text-secondary); }
+    .help-contact { display: flex; flex-direction: column; gap: 8px; }
+    .help-contact-item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 10px; border-radius: 8px; color: var(--color-text); text-decoration: none; transition: background var(--transition); }
+    .help-contact-item:hover { background: var(--color-bg); }
+    .help-contact-icon { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; flex: 0 0 28px; }
+    .help-contact-icon svg { width: 24px; height: 24px; }
+    .help-contact-value { font-size: 0.875rem; font-weight: 600; }
+
+    /* ===== UNDO/REDO ===== */
+    .undo-redo-btn { width: 32px; height: 32px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all var(--transition); flex-shrink: 0; }
+    .undo-redo-btn:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); background: var(--color-primary-light); }
+    .undo-redo-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .undo-redo-btn svg { width: 18px; height: 18px; }
+    .undo-redo-tooltip { position: absolute; background: var(--color-text); color: white; padding: 4px 8px; border-radius: var(--radius-sm); font-size: 0.75rem; white-space: nowrap; pointer-events: none; z-index: 2000; opacity: 0; transition: opacity 0.2s; }
+    .undo-redo-tooltip.show { opacity: 1; }
+
     .main { flex: 1; padding: 32px 16px; }
     .form-container { max-width: var(--max-width); margin: 0 auto; background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
 
@@ -272,15 +347,35 @@
     <!-- Header with Progress -->
     <header class="app-header" role="banner">
       <div class="header-inner">
-        <div class="logo">
-          <img src="/logo.png" alt="iSellOnline" width="32" height="32" style="border-radius: var(--radius-md); object-fit: contain;">
-          <span>iSellOnline</span>
+        <div class="header-left">
+          <img src="/logo.png" alt="iSellOnline" width="32" height="32">
         </div>
-        <div class="progress-container" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Form progress">
-          <div class="progress-bar">
-            <div class="progress-fill" id="progressFill"></div>
+        <div class="header-center">
+          <div class="progress-steps" id="progressSteps" role="tablist" aria-label="Form progress">
           </div>
-          <div class="progress-text" id="progressText">Section 1 of 7</div>
+        </div>
+        <div class="header-right">
+          <button type="button" class="help-btn" id="helpBtn" aria-label="Open help" title="Help" aria-expanded="false" aria-controls="helpPopover">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v7"/><circle cx="12" cy="17.5" r=".7" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <div class="help-popover" id="helpPopover" role="region" aria-label="Help">
+            <h2>Need help?</h2>
+            <p class="help-popover-message">Contact iSellOnline anytime with your question. We're happy to help!</p>
+            <div class="help-contact">
+              <a class="help-contact-item" href="https://wa.me/918521567359" target="_blank" rel="noopener">
+                <span class="help-contact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.08 0C5.5 0 .12 5.38.12 12c0 2.11.55 4.18 1.6 6L0 24l6.16-1.62A11.95 11.95 0 0 0 12.08 24C18.66 24 24 18.62 24 12c0-3.2-1.25-6.21-3.48-8.52z"/><path d="M17.47 14.38c-.27-.14-1.61-.79-1.86-.88-.25-.09-.43-.14-.61.14-.18.27-.7.88-.86 1.06-.16.18-.32.2-.59.07-.27-.14-1.15-.42-2.19-1.35-.81-.72-1.36-1.61-1.52-1.88-.16-.27-.02-.42.12-.56.12-.12.27-.32.41-.48.14-.16.18-.27.27-.46.09-.18.05-.34-.02-.48-.07-.14-.61-1.47-.84-2.02-.22-.53-.45-.46-.61-.47h-.52c-.18 0-.48.07-.73.34-.25.27-.96.94-.96 2.29 0 1.35.98 2.65 1.12 2.83.14.18 1.93 2.95 4.68 4.14.65.28 1.16.45 1.56.58.65.21 1.25.18 1.72.11.52-.08 1.61-.66 1.84-1.29.23-.63.23-1.18.16-1.29-.07-.11-.25-.18-.52-.32z"/></svg>
+                </span>
+                <span class="help-contact-value">+91 85215 67359</span>
+              </a>
+              <a class="help-contact-item" href="mailto:hello@isellonline.in">
+                <span class="help-contact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                </span>
+                <span class="help-contact-value">hello@isellonline.in</span>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </header>
@@ -293,7 +388,7 @@
           <!-- Section 1: Introduction -->
           <section class="section active" id="section1" data-section="1" aria-labelledby="section1-title">
             <header class="section-header">
-              <p class="section-number">Section 1 of 7</p>
+              <p class="section-number">INTRO</p>
               <h2 class="section-title" id="section1-title">iSellOnline - Pilot Onboarding</h2>
               <div class="section-description">
                 <p>Thanks for offering to onboard with the iSellOnline Pilot project.</p>
@@ -429,6 +524,10 @@
                 <textarea id="businessAbout" name="businessAbout" required placeholder="Describe your business, what you sell, your specialty..."></textarea>
                 <button type="button" class="voice-btn" data-target="businessAbout" aria-label="Voice input for business description" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+                <button type="button" class="undo-redo-btn" data-target="businessAbout" title="Undo" aria-label="Undo last edit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
+                  <span class="undo-redo-tooltip">Undo</span>
                 </button>
               </div>
               <div class="voice-controls" id="voiceControls-businessAbout">
@@ -607,6 +706,10 @@
                 <button type="button" class="voice-btn" data-target="socialMedia" aria-label="Voice input for social media" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
                 </button>
+                <button type="button" class="undo-redo-btn" data-target="socialMedia" title="Undo" aria-label="Undo last edit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
+                  <span class="undo-redo-tooltip">Undo</span>
+                </button>
               </div>
               <div class="voice-controls" id="voiceControls-socialMedia">
                 <button type="button" class="voice-btn-small secondary pause-btn" data-target="socialMedia"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
@@ -623,6 +726,10 @@
                 <textarea id="marketplaces" name="marketplaces" placeholder="Amazon: https://amazon.in/yourstore&#10;Flipkart: https://flipkart.com/yourstore&#10;IndiaMART: https://indiamart.com/yourcompany"></textarea>
                 <button type="button" class="voice-btn" data-target="marketplaces" aria-label="Voice input for marketplaces" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+                <button type="button" class="undo-redo-btn" data-target="marketplaces" title="Undo" aria-label="Undo last edit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
+                  <span class="undo-redo-tooltip">Undo</span>
                 </button>
               </div>
               <div class="voice-controls" id="voiceControls-marketplaces">
@@ -698,6 +805,10 @@
                 <textarea id="story" name="story" placeholder="Tell us your story... What inspired you to start? What makes your products unique? Any upcoming promotions or seasonal specials?"></textarea>
                 <button type="button" class="voice-btn" data-target="story" aria-label="Voice input for story" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+                <button type="button" class="undo-redo-btn" data-target="story" title="Undo" aria-label="Undo last edit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
+                  <span class="undo-redo-tooltip">Undo</span>
                 </button>
               </div>
               <div class="voice-controls" id="voiceControls-story">
@@ -798,12 +909,15 @@
       uploadedFiles: {}, // Track uploaded files by field
       productServiceCount: 0,
       licenceCount: 0,
+      undoRedoStates: {}, // One-step undo/redo history per field
+      undoRedoIndex: {}, // Current index per field
+      visitedSections: new Set(), // Sections the user has navigated to
+      completedSections: new Set(), // Sections with all required fields valid
+      errorSections: new Set(), // Sections with missing required info after submission attempt
     };
 
     // ===== DOM ELEMENTS =====
     const sections = document.querySelectorAll('.section');
-    const progressFill = document.getElementById('progressFill');
-    const progressText = document.getElementById('progressText');
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
     const submitBtn = document.getElementById('submitBtn');
@@ -826,6 +940,7 @@
       setupFileUploads();
       setupVoiceInputs();
       setupRepeatableSections();
+      setupHelpModal();
       updateProgress();
       updateNavigation();
       loadDraft();
@@ -833,36 +948,37 @@
 
     // ===== NAVIGATION =====
     function setupNavigation() {
-      prevBtn.addEventListener('click', () => navigate(-1));
+      prevBtn.addEventListener('click', () => navigate(AppState.currentSection - 1));
       nextBtn.addEventListener('click', () => {
-        if (validateCurrentSection()) {
-          navigate(1);
-        }
+        // Allow navigation without validation blocking
+        navigate(AppState.currentSection + 1);
       });
       submitBtn.addEventListener('click', handleSubmit);
       closeModalBtn.addEventListener('click', closeSubmissionModal);
       submissionOverlay.addEventListener('click', (e) => {
         if (e.target === submissionOverlay) closeSubmissionModal();
       });
+      
+      // Add click handlers for progress steps
+      const progressSteps = document.getElementById('progressSteps');
+      if (progressSteps) {
+        progressSteps.addEventListener('click', (e) => {
+          const step = e.target.closest('.progress-step');
+          if (!step) return;
+          const targetSection = parseInt(step.dataset.target);
+          if (targetSection >= 1 && targetSection <= 8) navigate(targetSection);
+        });
+      }
     }
 
-    function navigate(direction) {
-      const newSection = AppState.currentSection + direction;
-      if (newSection < 1 || newSection > AppState.totalSections) return;
-      
-      // Save current section data before leaving
+    function navigate(targetSection) {
+      if (targetSection < 1 || targetSection > AppState.totalSections) return;
       saveSectionData(AppState.currentSection);
-      
-      // Hide current, show new
+      AppState.visitedSections.add(AppState.currentSection);
+
       document.getElementById(`section${AppState.currentSection}`).classList.remove('active');
-      document.getElementById(`section${newSection}`).classList.add('active');
-      
-      AppState.currentSection = newSection;
-      
-      // If navigating to review section, build review
-      if (newSection === 8) {
-        buildReview();
-      }
+      document.getElementById(`section${targetSection}`).classList.add('active');
+      AppState.currentSection = targetSection;
       
       updateProgress();
       updateNavigation();
@@ -872,21 +988,59 @@
       
       // Focus first input in new section
       setTimeout(() => {
-        const firstInput = document.querySelector(`#section${newSection} input:not([type="hidden"]), #section${newSection} textarea, #section${newSection} select`);
+        const firstInput = document.querySelector(`#section${AppState.currentSection} input:not([type="hidden"]), #section${AppState.currentSection} textarea, #section${AppState.currentSection} select`);
         if (firstInput) firstInput.focus();
       }, 100);
     }
 
-    function updateProgress() {
-      const progress = (AppState.currentSection / AppState.totalSections) * 100;
-      progressFill.style.width = `${progress}%`;
-      progressFill.parentElement.setAttribute('aria-valuenow', Math.round(progress));
+    function renderProgressSteps() {
+      const container = document.getElementById('progressSteps');
+      if (!container) return;
       
-      if (AppState.currentSection <= 7) {
-        progressText.textContent = `Section ${AppState.currentSection} of 7`;
-      } else {
-        progressText.textContent = 'Review & Submit';
-      }
+      const steps = [
+        { label: 'Intro', target: 1 },
+        { label: '1', target: 2 },
+        { label: '2', target: 3 },
+        { label: '3', target: 4 },
+        { label: '4', target: 5 },
+        { label: '5', target: 6 },
+        { label: '6', target: 7 },
+        { label: 'Submit', target: 8 },
+      ];
+      
+      container.innerHTML = '';
+      steps.forEach((step, index) => {
+        const stepEl = document.createElement('div');
+        stepEl.dataset.target = step.target;
+        stepEl.setAttribute('role', 'tab');
+        stepEl.setAttribute('aria-selected', step.target === AppState.currentSection ? 'true' : 'false');
+        stepEl.tabIndex = 0;
+        
+        // Determine step state
+        let stepClass = 'progress-step';
+        if (step.target === AppState.currentSection) {
+          stepClass += ' current';
+        } else if (AppState.errorSections.has(step.target)) {
+          stepClass += ' error';
+        } else if (AppState.completedSections.has(step.target)) {
+          stepClass += ' completed';
+        } else if (AppState.visitedSections.has(step.target)) {
+          stepClass += ' visited';
+        }
+        
+        stepEl.className = stepClass;
+        
+        stepEl.innerHTML = `
+          <div class="progress-step-dot"></div>
+          <span class="progress-step-label">${step.label}</span>
+        `;
+        
+        container.appendChild(stepEl);
+      });
+    }
+
+    function updateProgress() {
+      renderProgressSteps();
     }
 
     function updateNavigation() {
@@ -939,6 +1093,50 @@
       return isValid;
     }
 
+    function validateAllSections() {
+      // Validate all sections in order
+      for (let i = 1; i <= 7; i++) {
+        const sectionEl = document.getElementById(`section${i}`);
+        if (!sectionEl) continue;
+        
+        const requiredFields = sectionEl.querySelectorAll('[required]');
+        let sectionValid = true;
+        
+        requiredFields.forEach(field => {
+          const fieldGroup = field.closest('.field-group');
+          if (!field.value.trim()) {
+            fieldGroup.classList.add('has-error');
+            sectionValid = false;
+          } else {
+            fieldGroup.classList.remove('has-error');
+            // Email validation
+            if (field.type === 'email' && !isValidEmail(field.value)) {
+              fieldGroup.classList.add('has-error');
+              sectionValid = false;
+            }
+          }
+        });
+        
+        // Special validation for Section 5: need 3-9 records
+        if (i === 5) {
+          const records = productServiceRecords.querySelectorAll('.record');
+          if (records.length < 3) {
+            showSectionError('Please add at least 3 products or services (maximum 9).');
+            return i;
+          } else if (records.length > 9) {
+            showSectionError('Maximum 9 products or services allowed.');
+            return i;
+          }
+        }
+        
+        if (!sectionValid) {
+          return i;
+        }
+      }
+      
+      return null; // No errors found
+    }
+
     function isValidEmail(email) {
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     }
@@ -953,10 +1151,14 @@
       if (fieldGroup) fieldGroup.classList.remove('has-error');
     }
 
-    // Add real-time validation clearing
+    // Add real-time validation clearing and undo/redo tracking
     document.addEventListener('input', (e) => {
       if (e.target.matches('input, textarea, select')) {
         clearFieldError(e.target);
+        // Track undo/redo for long-text fields
+        if (['businessAbout', 'socialMedia', 'marketplaces', 'story'].includes(e.target.id)) {
+          handleUndoRedoInput(e.target.id);
+        }
       }
     });
 
@@ -1058,8 +1260,9 @@
           <label class="field-label" for="ps_desc_${index}">Description <span class="required" aria-hidden="true">*</span></label>
           <div class="input-wrapper">
             <textarea id="ps_desc_${index}" name="ps_desc_${index}" required placeholder="Describe naturally: varieties, sizes, packaging, prices for products; duration, frequency, format, location, prices for services"></textarea>
-            <button type="button" class="voice-btn" data-target="ps_desc_${index}" aria-label="Voice input" disabled>
-              <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+            <button type="button" class="undo-redo-btn" data-target="ps_desc_${index}" title="Undo" aria-label="Undo last edit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
+              <span class="undo-redo-tooltip">Undo</span>
             </button>
           </div>
           <div class="voice-controls" id="voiceControls-ps_desc_${index}">
@@ -1204,8 +1407,9 @@
           <label class="field-label" for="lic_desc_${index}">Description</label>
           <div class="input-wrapper">
             <textarea id="lic_desc_${index}" name="lic_desc_${index}" placeholder="Licence/certification name, registration number, issuing institution, year, verification link (e.g., GST, UDYAM, FSSAI; Sales Tax Permit and FDA registrations; Trade Licence, VAT TRN and food safety permits; Professional qualifications and industry certifications)"></textarea>
-            <button type="button" class="voice-btn" data-target="lic_desc_${index}" aria-label="Voice input" disabled>
-              <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+            <button type="button" class="undo-redo-btn" data-target="lic_desc_${index}" title="Undo" aria-label="Undo last edit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
+              <span class="undo-redo-tooltip">Undo</span>
             </button>
           </div>
           <div class="voice-controls" id="voiceControls-lic_desc_${index}">
@@ -1451,6 +1655,22 @@
         }
       });
       
+      // Undo/redo buttons
+      document.querySelectorAll('.undo-redo-btn').forEach(btn => {
+        if (!btn.dataset.initialized) {
+          btn.dataset.initialized = 'true';
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const fieldName = btn.dataset.target;
+            if (AppState.undoRedoIndex[fieldName] > 0) {
+              handleUndoRedoUndo(fieldName);
+            } else if (AppState.undoRedoIndex[fieldName] >= 0 && AppState.undoRedoStates[fieldName].redo) {
+              handleUndoRedoRedo(fieldName);
+            }
+          });
+        }
+      });
+      
       // Voice control buttons
       document.addEventListener('click', (e) => {
         const target = e.target.closest('[data-target]');
@@ -1473,6 +1693,21 @@
         if (!btn.dataset.initialized) {
           btn.dataset.initialized = 'true';
           btn.addEventListener('click', startVoiceRecording);
+        }
+      });
+      
+      element.querySelectorAll('.undo-redo-btn').forEach(btn => {
+        if (!btn.dataset.initialized) {
+          btn.dataset.initialized = 'true';
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const fieldName = btn.dataset.target;
+            if (AppState.undoRedoIndex[fieldName] > 0) {
+              handleUndoRedoUndo(fieldName);
+            } else if (AppState.undoRedoIndex[fieldName] >= 0 && AppState.undoRedoStates[fieldName].redo) {
+              handleUndoRedoRedo(fieldName);
+            }
+          });
         }
       });
     }
@@ -1574,6 +1809,101 @@
       delete AppState.voiceStates[fieldName];
       stopRecordingTimer(fieldName);
       updateVoiceUI(fieldName);
+    }
+
+    // ===== UNDO/REDO =====
+    function getUndoRedoState(fieldName) {
+      if (!AppState.undoRedoStates[fieldName]) {
+        AppState.undoRedoStates[fieldName] = { undo: null, redo: null };
+        AppState.undoRedoIndex[fieldName] = -1;
+      }
+      return AppState.undoRedoStates[fieldName];
+    }
+
+    function handleUndoRedoInput(fieldName, value) {
+      const state = getUndoRedoState(fieldName);
+      const index = AppState.undoRedoIndex[fieldName];
+      
+      // Save current state as undo if not already saved
+      if (index === -1) {
+        state.undo = { value: value };
+        state.redo = null;
+        AppState.undoRedoIndex[fieldName] = 0;
+      } else if (index === 0) {
+        // Replace undo with new current state
+        state.undo = { value: value };
+        state.redo = null;
+      } else {
+        // Discard redo, save new undo
+        state.redo = null;
+        state.undo = { value: value };
+        AppState.undoRedoIndex[fieldName] = index - 1;
+      }
+      
+      updateUndoRedoUI(fieldName);
+    }
+
+    function handleUndoRedoUndo(fieldName) {
+      const state = getUndoRedoState(fieldName);
+      const index = AppState.undoRedoIndex[fieldName];
+      
+      if (index <= 0) return;
+      
+      // Save current state as redo
+      state.redo = { value: document.getElementById(fieldName)?.value || '' };
+      state.undo = { value: state.undo.value };
+      AppState.undoRedoIndex[fieldName] = index - 1;
+      
+      // Restore undo
+      const input = document.getElementById(fieldName);
+      if (input) {
+        input.value = state.undo.value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      
+      updateUndoRedoUI(fieldName);
+    }
+
+    function handleUndoRedoRedo(fieldName) {
+      const state = getUndoRedoState(fieldName);
+      const index = AppState.undoRedoIndex[fieldName];
+      
+      if (index < 0) return;
+      
+      // Save current state as undo
+      state.undo = { value: document.getElementById(fieldName)?.value || '' };
+      state.redo = state.redo ? { value: state.redo.value } : null;
+      AppState.undoRedoIndex[fieldName] = index + 1;
+      
+      // Restore redo
+      const input = document.getElementById(fieldName);
+      if (input && state.redo) {
+        input.value = state.redo.value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      
+      updateUndoRedoUI(fieldName);
+    }
+
+    function updateUndoRedoUI(fieldName) {
+      const btn = document.querySelector(`.undo-redo-btn[data-target="${fieldName}"]`);
+      const tooltip = btn?.querySelector('.undo-redo-tooltip');
+      const state = getUndoRedoState(fieldName);
+      const index = AppState.undoRedoIndex[fieldName];
+      
+      const canUndo = index > 0;
+      const canRedo = index >= 0 && state.redo !== null;
+      
+      if (btn) {
+        btn.disabled = !canUndo;
+        btn.setAttribute('title', canUndo ? 'Undo' : 'Undo');
+        btn.querySelector('svg').setAttribute('d', canUndo ? 'M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3M9 10v8M12 3v5l3 3' : 'M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3M9 10v8M12 3v5l3 3');
+      }
+      
+      if (tooltip) {
+        tooltip.textContent = canUndo ? 'Undo' : 'Redo';
+        tooltip.classList.toggle('show', canRedo);
+      }
     }
 
     async function sendVoiceRecording(fieldName) {
@@ -1861,11 +2191,15 @@
 
     // ===== SUBMISSION =====
     async function handleSubmit() {
-      // Final validation
-      if (!validateCurrentSection()) return;
+      // Final validation across all sections
+      const firstErrorSection = validateAllSections();
+      if (firstErrorSection !== null) {
+        navigate(firstErrorSection);
+        return;
+      }
       
       // Save all data
-      saveSectionData(7);
+      saveSectionData(AppState.currentSection);
       
       // Show loading
       submitBtn.disabled = true;
@@ -1979,6 +2313,31 @@
       submissionOverlay.classList.remove('visible');
     }
 
+    // ===== HELP POPOVER =====
+    function setupHelpModal() {
+      const helpBtn = document.getElementById('helpBtn');
+      const helpPopover = document.getElementById('helpPopover');
+      if (!helpBtn || !helpPopover) return;
+
+      const setOpen = (open) => {
+        helpPopover.classList.toggle('open', open);
+        helpBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+
+      helpBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!helpPopover.classList.contains('open'));
+      });
+
+      helpPopover.addEventListener('click', (e) => e.stopPropagation());
+
+      document.addEventListener('click', () => setOpen(false));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setOpen(false);
+      });
+    }
+
     // ===== DRAFT PERSISTENCE =====
     function saveDraft() {
       const draft = {
@@ -2001,13 +2360,13 @@
     function loadDraft() {
       try {
         const draft = JSON.parse(localStorage.getItem('isellonline_onboarding_draft') || '{}');
+        AppState.currentSection = 1;
         if (!draft.formData) return;
         
         // Restore form data
         AppState.formData = draft.formData || {};
         AppState.uploadedFiles = draft.uploadedFiles || {};
         AppState.voiceStates = draft.voiceStates || {};
-        AppState.currentSection = draft.currentSection || 1;
         AppState.productServiceCount = draft.productServiceCount || 0;
         AppState.licenceCount = draft.licenceCount || 0;
         
@@ -2053,13 +2412,8 @@
           });
         }
         
-        // Navigate to saved section
-        if (AppState.currentSection > 1) {
-          document.getElementById('section1').classList.remove('active');
-          document.getElementById(`section${AppState.currentSection}`).classList.add('active');
-          updateProgress();
-          updateNavigation();
-        }
+        updateProgress();
+        updateNavigation();
         
       } catch (e) {
         console.warn('Failed to load draft:', e);

@@ -1,0 +1,2456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base target="_top">
+  <title>iSellOnline - Pilot Merchant Onboarding</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== CSS VARIABLES ===== */
+    :root {
+      --color-primary: #1a73e8;
+      --color-primary-hover: #1557b0;
+      --color-primary-light: #e8f0fe;
+      --color-success: #1e8e3e;
+      --color-error: #d93025;
+      --color-warning: #f9ab00;
+      --color-bg: #f8f9fa;
+      --color-surface: #ffffff;
+      --color-border: #dadce0;
+      --color-text: #202124;
+      --color-text-secondary: #5f6368;
+      --color-text-muted: #80868b;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.08);
+      --shadow-md: 0 2px 8px rgba(0,0,0,0.12);
+      --shadow-lg: 0 4px 16px rgba(0,0,0,0.16);
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --transition: 150ms ease;
+      --max-width: 720px;
+      --header-height: 64px;
+    }
+
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    a { color: var(--color-primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button { font-family: inherit; font-size: inherit; cursor: pointer; border: none; background: none; }
+    input, textarea, select { font-family: inherit; font-size: inherit; }
+    img { max-width: 100%; height: auto; display: block; }
+    ul { list-style: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    /* ===== LAYOUT ===== */
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .app-header {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-height);
+    }
+    .header-inner {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.125rem; color: var(--color-text); }
+    .logo-icon { width: 32px; height: 32px; background: var(--color-primary); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1rem; }
+    .progress-container { flex: 1; max-width: 400px; margin: 0 24px; }
+    .progress-bar { height: 4px; background: var(--color-border); border-radius: 2px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--color-primary); border-radius: 2px; transition: width var(--transition); width: 0%; }
+    .progress-text { font-size: 0.75rem; color: var(--color-text-muted); margin-top: 4px; text-align: right; }
+
+    /* ===== NEW HEADER ===== */
+    .app-header { position: sticky; top: 0; z-index: 100; background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+    .header-inner { max-width: var(--max-width); margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; }
+    .header-left { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.125rem; color: var(--color-text); }
+    .header-left img { width: 32px; height: 32px; border-radius: var(--radius-md); object-fit: contain; }
+    .header-center { flex: 1; max-width: 400px; margin: 0 24px; }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .help-btn { width: 36px; height: 36px; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all var(--transition); }
+    .help-btn:hover { border-color: var(--color-primary); background: var(--color-primary-light); }
+
+    /* ===== PROGRESS INDICATOR ===== */
+    .progress-steps { display: flex; align-items: center; gap: 8px; }
+    .progress-step { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; position: relative; }
+    .progress-step:disabled { cursor: not-allowed; opacity: 0.5; }
+    .progress-step-dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--color-border); background: var(--color-surface); color: var(--color-text-muted); font-size: 0.75rem; font-weight: 600; display: flex; align-items: center; justify-content: center; transition: all var(--transition); }
+    .progress-step.current .progress-step-dot { border-color: var(--color-primary); background: var(--color-primary); color: white; }
+    .progress-step.completed .progress-step-dot { border-color: var(--color-primary); background: var(--color-primary); color: white; }
+    .progress-step.completed .progress-step-dot::after { content: '✓'; font-size: 0.65rem; }
+    .progress-step-label { font-size: 0.625rem; color: var(--color-text-muted); text-align: center; white-space: nowrap; transition: color var(--transition); }
+    .progress-step.current .progress-step-label { color: var(--color-primary); font-weight: 600; }
+    .progress-step.completed .progress-step-label { color: var(--color-primary); font-weight: 600; }
+    .progress-connector { height: 2px; background: var(--color-border); flex: 1; }
+    .progress-step.completed .progress-connector { background: var(--color-primary); }
+
+    /* ===== HELP MODAL ===== */
+    .help-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(2px); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 24px; }
+    .help-modal-overlay.open { display: flex; }
+    .help-modal { background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); width: 100%; max-width: 420px; padding: 32px; position: relative; animation: slideDown 200ms ease; }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+    .help-modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; cursor: pointer; color: var(--color-text-muted); font-size: 1.25rem; line-height: 1; padding: 4px; }
+    .help-modal-close:hover { color: var(--color-text); }
+    .help-modal h2 { font-size: 1.25rem; font-weight: 700; color: var(--color-text); margin: 0 0 12px 0; }
+    .help-modal p { font-size: 0.9375rem; color: var(--color-text-secondary); margin: 0 0 24px 0; line-height: 1.5; }
+    .help-contact { display: flex; flex-direction: column; gap: 16px; }
+    .help-contact-item { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-md); cursor: pointer; transition: all var(--transition); }
+    .help-contact-item:hover { border-color: var(--color-primary); background: var(--color-primary-light); }
+    .help-contact-icon { width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--color-bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .help-contact-info { flex: 1; }
+    .help-contact-label { font-size: 0.875rem; font-weight: 600; color: var(--color-text); margin: 0 0 2px 0; }
+    .help-contact-value { font-size: 0.875rem; color: var(--color-text-secondary); margin: 0; }
+
+    /* ===== UNDO/REDO ===== */
+    .undo-redo-btn { width: 32px; height: 32px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all var(--transition); flex-shrink: 0; }
+    .undo-redo-btn:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); background: var(--color-primary-light); }
+    .undo-redo-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .undo-redo-btn svg { width: 18px; height: 18px; }
+    .undo-redo-tooltip { position: absolute; background: var(--color-text); color: white; padding: 4px 8px; border-radius: var(--radius-sm); font-size: 0.75rem; white-space: nowrap; pointer-events: none; z-index: 2000; opacity: 0; transition: opacity 0.2s; }
+    .undo-redo-tooltip.show { opacity: 1; }
+
+    .main { flex: 1; padding: 32px 16px; }
+    .form-container { max-width: var(--max-width); margin: 0 auto; background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+
+    /* ===== SECTIONS ===== */
+    .section { display: none; padding: 32px; }
+    .section.active { display: block; animation: fadeIn 200ms ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-header { margin-bottom: 24px; }
+    .section-number { font-size: 0.75rem; font-weight: 600; color: var(--color-primary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .section-title { font-size: 1.5rem; font-weight: 700; color: var(--color-text); margin-bottom: 8px; }
+    .section-description { color: var(--color-text-secondary); font-size: 0.9375rem; line-height: 1.6; }
+
+    /* ===== FORM ELEMENTS ===== */
+    .field-group { margin-bottom: 20px; }
+    .field-label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--color-text); margin-bottom: 6px; }
+    .field-label .required { color: var(--color-error); margin-left: 2px; }
+    .field-hint { font-size: 0.8125rem; color: var(--color-text-muted); margin-top: 6px; line-height: 1.5; }
+    .field-error { font-size: 0.8125rem; color: var(--color-error); margin-top: 6px; display: none; }
+    .field-group.has-error .field-error { display: block; }
+    .field-group.has-error input, .field-group.has-error textarea, .field-group.has-error select { border-color: var(--color-error); }
+    .field-group.has-error .voice-btn { border-color: var(--color-error); }
+
+    input[type="text"], input[type="email"], input[type="tel"], input[type="url"], textarea, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-text);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-light);
+    }
+    input::placeholder, textarea::placeholder { color: var(--color-text-muted); }
+    textarea { min-height: 100px; resize: vertical; }
+    input[readonly], textarea[readonly] { background: var(--color-bg); cursor: not-allowed; }
+
+    .input-wrapper { position: relative; display: flex; align-items: flex-start; }
+    .input-wrapper input, .input-wrapper textarea { flex: 1; padding-right: 48px; }
+    .voice-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-secondary);
+      transition: all var(--transition);
+    }
+    .voice-btn:hover:not(:disabled) { background: var(--color-primary-light); color: var(--color-primary); border-color: var(--color-primary); }
+    .voice-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .voice-btn.recording { background: var(--color-error); color: white; border-color: var(--color-error); animation: pulse 1s infinite; }
+    .voice-btn.paused { background: var(--color-warning); color: var(--color-text); border-color: var(--color-warning); }
+    .voice-btn.processing { background: var(--color-primary); color: white; border-color: var(--color-primary); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+    .voice-btn svg { width: 20px; height: 20px; }
+
+    /* Voice recording states */
+    .voice-controls { display: none; gap: 8px; margin-top: 8px; }
+    .voice-controls.visible { display: flex; }
+    .voice-btn-small { padding: 8px 14px; border-radius: var(--radius-sm); font-size: 0.8125rem; font-weight: 500; transition: all var(--transition); }
+    .voice-btn-small.primary { background: var(--color-primary); color: white; }
+    .voice-btn-small.primary:hover:not(:disabled) { background: var(--color-primary-hover); }
+    .voice-btn-small.secondary { background: var(--color-bg); color: var(--color-text); border: 1px solid var(--color-border); }
+    .voice-btn-small.secondary:hover:not(:disabled) { background: var(--color-border); }
+    .voice-btn-small.danger { background: var(--color-error); color: white; }
+    .voice-btn-small.danger:hover:not(:disabled) { background: #c5221f; }
+    .voice-status { font-size: 0.8125rem; color: var(--color-text-secondary); align-self: center; padding: 0 8px; }
+    .voice-timer { font-variant-numeric: tabular-nums; font-family: 'SF Mono', 'Monaco', monospace; }
+
+    /* ===== FILE UPLOAD ===== */
+    .file-upload { border: 2px dashed var(--color-border); border-radius: var(--radius-md); padding: 24px; text-align: center; transition: all var(--transition); }
+    .file-upload:hover, .file-upload.drag-over { border-color: var(--color-primary); background: var(--color-primary-light); }
+    .file-upload input[type="file"] { position: absolute; width: 0.1px; height: 0.1px; opacity: 0; overflow: hidden; z-index: -1; }
+    .file-upload-label { cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--color-text-secondary); }
+    .file-upload-icon { width: 48px; height: 48px; color: var(--color-text-muted); }
+    .file-upload-text { font-size: 0.9375rem; font-weight: 500; }
+    .file-upload-hint { font-size: 0.8125rem; color: var(--color-text-muted); }
+    .file-previews { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+    .file-preview { position: relative; width: 100px; height: 100px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--color-border); background: var(--color-bg); }
+    .file-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .file-preview .file-type-icon { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--color-text-muted); font-size: 2rem; }
+    .file-preview .remove-btn { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,0.6); color: white; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity var(--transition); z-index: 10; }
+    .file-preview:hover .remove-btn { opacity: 1; }
+    .file-preview .remove-btn:hover { background: var(--color-error); }
+    .file-preview-caption { font-size: 0.75rem; color: var(--color-text-secondary); margin-top: 4px; text-align: center; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ===== REPEATABLE RECORDS ===== */
+    .repeatable-section { margin-top: 24px; }
+    .repeatable-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .repeatable-title { font-size: 1rem; font-weight: 600; color: var(--color-text); }
+    .add-record-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; background: var(--color-primary-light); color: var(--color-primary); border-radius: var(--radius-md); font-weight: 500; font-size: 0.875rem; transition: all var(--transition); }
+    .add-record-btn:hover { background: var(--color-primary); color: white; }
+    .add-record-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .add-record-btn svg { width: 18px; height: 18px; }
+
+    .record { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 20px; margin-bottom: 16px; background: var(--color-bg); position: relative; }
+    .record-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .record-number { font-size: 0.875rem; font-weight: 600; color: var(--color-text-secondary); }
+    .remove-record-btn { width: 32px; height: 32px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: var(--color-text-muted); transition: all var(--transition); }
+    .remove-record-btn:hover { background: var(--color-error); color: white; }
+    .remove-record-btn svg { width: 18px; height: 18px; }
+
+    /* ===== NAVIGATION ===== */
+    .form-navigation { display: flex; align-items: center; justify-content: space-between; padding: 24px 32px; border-top: 1px solid var(--color-border); background: var(--color-bg); flex-wrap: wrap; gap: 12px; }
+    .nav-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: var(--radius-md); font-weight: 500; font-size: 0.9375rem; transition: all var(--transition); min-width: 120px; justify-content: center; }
+    .nav-btn.primary { background: var(--color-primary); color: white; }
+    .nav-btn.primary:hover:not(:disabled) { background: var(--color-primary-hover); }
+    .nav-btn.secondary { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); }
+    .nav-btn.secondary:hover:not(:disabled) { background: var(--color-bg); }
+    .nav-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .nav-btn svg { width: 18px; height: 18px; }
+    .nav-btn.prev svg { margin-right: -4px; }
+    .nav-btn.next svg { margin-left: -4px; }
+
+    /* ===== REVIEW SECTION ===== */
+    .review-section { padding: 32px; }
+    .review-group { margin-bottom: 32px; }
+    .review-group-title { font-size: 1rem; font-weight: 600; color: var(--color-text); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border); }
+    .review-item { display: flex; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--color-border); }
+    .review-item:last-child { border-bottom: none; }
+    .review-label { min-width: 180px; font-weight: 500; color: var(--color-text-secondary); font-size: 0.875rem; }
+    .review-value { flex: 1; color: var(--color-text); font-size: 0.9375rem; word-break: break-word; }
+    .review-value.empty { color: var(--color-text-muted); font-style: italic; }
+    .review-images { display: flex; flex-wrap: wrap; gap: 8px; }
+    .review-image { width: 60px; height: 60px; border-radius: var(--radius-sm); object-fit: cover; border: 1px solid var(--color-border); }
+
+    /* ===== SUBMISSION STATES ===== */
+    .submission-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 24px; }
+    .submission-overlay.visible { display: flex; }
+    .submission-modal { background: var(--color-surface); border-radius: var(--radius-lg); padding: 40px; max-width: 480px; width: 100%; text-align: center; box-shadow: var(--shadow-lg); }
+    .submission-icon { width: 80px; height: 80px; margin: 0 auto 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .submission-icon.success { background: #e6f4ea; color: var(--color-success); }
+    .submission-icon.error { background: #fce8e6; color: var(--color-error); }
+    .submission-icon svg { width: 40px; height: 40px; }
+    .submission-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 12px; }
+    .submission-message { color: var(--color-text-secondary); margin-bottom: 24px; }
+    .submission-details { background: var(--color-bg); border-radius: var(--radius-md); padding: 16px; text-align: left; margin-bottom: 24px; font-size: 0.875rem; }
+    .submission-details p { margin-bottom: 8px; }
+    .submission-details p:last-child { margin-bottom: 0; }
+    .submission-details strong { color: var(--color-text); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+      :root { --header-height: 56px; }
+      .header-inner { padding: 0 16px; }
+      .progress-container { margin: 0 16px; max-width: none; }
+      .section { padding: 24px 16px; }
+      .review-section { padding: 24px 16px; }
+      .form-navigation { padding: 16px; }
+      .nav-btn { flex: 1; padding: 14px; }
+      .review-item { flex-direction: column; gap: 4px; }
+      .review-label { min-width: auto; }
+      .file-preview { width: 80px; height: 80px; }
+      .voice-controls { flex-wrap: wrap; }
+      .voice-status { width: 100%; text-align: center; padding: 8px 0 0; }
+    }
+    @media (max-width: 480px) {
+      .section-title { font-size: 1.25rem; }
+      .add-record-btn { width: 100%; justify-content: center; }
+    }
+
+    /* ===== UTILITIES ===== */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-8 { gap: 8px; }
+    .gap-12 { gap: 12px; }
+    .mt-8 { margin-top: 8px; }
+    .mt-16 { margin-top: 16px; }
+    .w-full { width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header with Progress -->
+    <header class="app-header" role="banner">
+      <div class="header-inner">
+        <div class="header-left">
+          <img src="/logo.png" alt="iSellOnline" width="32" height="32">
+          <span>Pilot Onboarding</span>
+        </div>
+        <div class="header-center">
+          <div class="progress-steps" id="progressSteps" role="tablist" aria-label="Form progress">
+          </div>
+        </div>
+        <div class="header-right">
+          <button type="button" class="help-btn" id="helpBtn" aria-label="Open help modal" title="Help">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Form -->
+    <main class="main" role="main">
+      <div class="form-container">
+        <form id="onboardingForm" novalidate>
+          
+          <!-- Section 1: Introduction -->
+          <section class="section active" id="section1" data-section="1" aria-labelledby="section1-title">
+            <header class="section-header">
+              <p class="section-number">Section 1 of 7</p>
+              <h2 class="section-title" id="section1-title">iSellOnline - Pilot Onboarding</h2>
+              <div class="section-description">
+                <p>Thanks for offering to onboard with the iSellOnline Pilot project.</p>
+                <p>The information is required to create your website (with inventory), AI portal and 3D Digital card.</p>
+                <p>Fill in fields to the best of your understanding. Leave fields blank if unsure.</p>
+                <p><strong>Estimated completion time: 15 minutes.</strong></p>
+                <p>Deliverables will be polished through further back-and-forth before final handover.</p>
+                <p>Contact: <a href="tel:+918521567359">+91-8521567359</a> / <a href="mailto:hello@isellonline.in">hello@isellonline.in</a></p>
+              </div>
+            </header>
+            
+            <div class="field-group">
+              <label class="field-label" for="email">Email address <span class="required" aria-hidden="true">*</span></label>
+              <div class="input-wrapper">
+                <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@example.com">
+                <button type="button" class="voice-btn" data-target="email" aria-label="Voice input for email" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                  <svg class="stop-icon hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                </button>
+              </div>
+              <div class="voice-controls" id="voiceControls-email">
+                <button type="button" class="voice-btn-small secondary pause-btn" data-target="email" aria-label="Pause recording"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+                <button type="button" class="voice-btn-small danger cancel-btn" data-target="email" aria-label="Cancel recording"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+                <button type="button" class="voice-btn-small primary send-btn hidden" data-target="email" aria-label="Send for transcription"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+                <span class="voice-status" id="voiceStatus-email"><span class="voice-timer" id="voiceTimer-email">00:00</span></span>
+              </div>
+              <p class="field-hint">We'll use this to contact you about your onboarding.</p>
+              <p class="field-error" id="error-email">Please enter a valid email address.</p>
+            </div>
+          </section>
+
+          <!-- Section 2: About You -->
+          <section class="section" id="section2" data-section="2" aria-labelledby="section2-title">
+            <header class="section-header">
+              <p class="section-number">Section 2 of 7</p>
+              <h2 class="section-title" id="section2-title">About You</h2>
+              <div class="section-description">Tell us about yourself as the business owner.</div>
+            </header>
+            
+            <div class="field-group">
+              <label class="field-label" for="fullName">Full name <span class="required" aria-hidden="true">*</span></label>
+              <div class="input-wrapper">
+                <input type="text" id="fullName" name="fullName" required autocomplete="name" placeholder="John Doe">
+                <button type="button" class="voice-btn" data-target="fullName" aria-label="Voice input for full name" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+              </div>
+              <div class="voice-controls" id="voiceControls-fullName">
+                <button type="button" class="voice-btn-small secondary pause-btn" data-target="fullName"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+                <button type="button" class="voice-btn-small danger cancel-btn" data-target="fullName"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+                <button type="button" class="voice-btn-small primary send-btn hidden" data-target="fullName"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+                <span class="voice-status" id="voiceStatus-fullName"><span class="voice-timer" id="voiceTimer-fullName">00:00</span></span>
+              </div>
+              <p class="field-error" id="error-fullName">Please enter your full name.</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="personalEmail">Personal email <span class="required" aria-hidden="true">*</span></label>
+              <div class="input-wrapper">
+                <input type="email" id="personalEmail" name="personalEmail" required autocomplete="email" placeholder="name@example.com">
+                <button type="button" class="voice-btn" data-target="personalEmail" aria-label="Voice input for personal email" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+              </div>
+              <div class="voice-controls" id="voiceControls-personalEmail">
+                <button type="button" class="voice-btn-small secondary pause-btn" data-target="personalEmail"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+                <button type="button" class="voice-btn-small danger cancel-btn" data-target="personalEmail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+                <button type="button" class="voice-btn-small primary send-btn hidden" data-target="personalEmail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+                <span class="voice-status" id="voiceStatus-personalEmail"><span class="voice-timer" id="voiceTimer-personalEmail">00:00</span></span>
+              </div>
+              <p class="field-error" id="error-personalEmail">Please enter a valid email address.</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="personalPhone">Personal phone / WhatsApp <span class="required" aria-hidden="true">*</span></label>
+              <div class="input-wrapper">
+                <input type="tel" id="personalPhone" name="personalPhone" required autocomplete="tel" placeholder="+91 98765 43210">
+                <button type="button" class="voice-btn" data-target="personalPhone" aria-label="Voice input for phone" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+              </div>
+              <div class="voice-controls" id="voiceControls-personalPhone">
+                <button type="button" class="voice-btn-small secondary pause-btn" data-target="personalPhone"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+                <button type="button" class="voice-btn-small danger cancel-btn" data-target="personalPhone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+                <button type="button" class="voice-btn-small primary send-btn hidden" data-target="personalPhone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+                <span class="voice-status" id="voiceStatus-personalPhone"><span class="voice-timer" id="voiceTimer-personalPhone">00:00</span></span>
+              </div>
+              <p class="field-error" id="error-personalPhone">Please enter your phone number.</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">Owner photographs</label>
+              <div class="file-upload" id="upload-ownerPhotos">
+                <input type="file" id="ownerPhotos" name="ownerPhotos" accept="image/*" multiple data-max-files="2">
+                <label class="file-upload-label" for="ownerPhotos">
+                  <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 17"/></svg>
+                  <span class="file-upload-text">Add owner photographs</span>
+                  <span class="file-upload-hint">PNG, JPG up to 5MB each. 2 slots.</span>
+                </label>
+              </div>
+              <div class="file-previews" id="previews-ownerPhotos"></div>
+            </div>
+          </section>
+
+          <!-- Section 3: About Your Business -->
+          <section class="section" id="section3" data-section="3" aria-labelledby="section3-title">
+            <header class="section-header">
+              <p class="section-number">Section 3 of 7</p>
+              <h2 class="section-title" id="section3-title">About Your Business</h2>
+              <div class="section-description">Help us understand your business better.</div>
+            </header>
+            
+            <div class="field-group">
+              <label class="field-label" for="businessName">Business / Shop name <span class="required" aria-hidden="true">*</span></label>
+              <div class="input-wrapper">
+                <input type="text" id="businessName" name="businessName" required autocomplete="organization" placeholder="Shahi Meva">
+                <button type="button" class="voice-btn" data-target="businessName" aria-label="Voice input for business name" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+              </div>
+              <div class="voice-controls" id="voiceControls-businessName">
+                <button type="button" class="voice-btn-small secondary pause-btn" data-target="businessName"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+                <button type="button" class="voice-btn-small danger cancel-btn" data-target="businessName"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+                <button type="button" class="voice-btn-small primary send-btn hidden" data-target="businessName"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+                <span class="voice-status" id="voiceStatus-businessName"><span class="voice-timer" id="voiceTimer-businessName">00:00</span></span>
+              </div>
+              <p class="field-error" id="error-businessName">Please enter your business name.</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="businessAbout">What's your business about? <span class="required" aria-hidden="true">*</span></label>
+              <div class="input-wrapper">
+                <textarea id="businessAbout" name="businessAbout" required placeholder="Describe your business, what you sell, your specialty..."></textarea>
+                <button type="button" class="voice-btn" data-target="businessAbout" aria-label="Voice input for business description" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+                <button type="button" class="undo-redo-btn" data-target="businessAbout" title="Undo" aria-label="Undo last edit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
+                  <span class="undo-redo-tooltip">Undo</span>
+                </button>
+              </div>
+              <div class="voice-controls" id="voiceControls-businessAbout">
+                <button type="button" class="voice-btn-small secondary pause-btn" data-target="businessAbout"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+                <button type="button" class="voice-btn-small danger cancel-btn" data-target="businessAbout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+                <button type="button" class="voice-btn-small primary send-btn hidden" data-target="businessAbout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+                <span class="voice-status" id="voiceStatus-businessAbout"><span class="voice-timer" id="voiceTimer-businessAbout">00:00</span></span>
+              </div>
+              <p class="field-hint">Example: We sell handcrafted leather bags and accessories, specializing in vegetable-tanned leather with traditional stitching techniques.</p>
+              <p class="field-error" id="error-businessAbout">Please describe your business.</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="businessLocation">Business location <span class="required" aria-hidden="true">*</span></label>
+              <div class="input-wrapper">
+                <input type="text" id="businessLocation" name="businessLocation" required autocomplete="address-line1" placeholder="City, State, Country">
+                <button type="button" class="voice-btn" data-target="businessLocation" aria-label="Voice input for location" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+              </div>
+              <div class="voice-controls" id="voiceControls-businessLocation">
+                <button type="button" class="voice-btn-small secondary pause-btn" data-target="businessLocation"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+                <button type="button" class="voice-btn-small danger cancel-btn" data-target="businessLocation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+                <button type="button" class="voice-btn-small primary send-btn hidden" data-target="businessLocation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+                <span class="voice-status" id="voiceStatus-businessLocation"><span class="voice-timer" id="voiceTimer-businessLocation">00:00</span></span>
+              </div>
+              <p class="field-error" id="error-businessLocation">Please enter your business location.</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="serviceAreas">What areas do you serve? <span class="required" aria-hidden="true">*</span></label>
+              <div class="input-wrapper">
+                <input type="text" id="serviceAreas" name="serviceAreas" required placeholder="e.g., Mumbai, Delhi, Pan-India, Worldwide">
+                <button type="button" class="voice-btn" data-target="serviceAreas" aria-label="Voice input for service areas" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+              </div>
+              <div class="voice-controls" id="voiceControls-serviceAreas">
+                <button type="button" class="voice-btn-small secondary pause-btn" data-target="serviceAreas"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+                <button type="button" class="voice-btn-small danger cancel-btn" data-target="serviceAreas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+                <button type="button" class="voice-btn-small primary send-btn hidden" data-target="serviceAreas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+                <span class="voice-status" id="voiceStatus-serviceAreas"><span class="voice-timer" id="voiceTimer-serviceAreas">00:00</span></span>
+              </div>
+              <p class="field-hint">Example: Pan-India delivery, or specific cities like Mumbai, Pune, Bangalore.</p>
+              <p class="field-error" id="error-serviceAreas">Please enter the areas you serve.</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="businessHours">Business hours <span class="required" aria-hidden="true">*</span></label>
+              <div class="input-wrapper">
+                <input type="text" id="businessHours" name="businessHours" required placeholder="e.g., Mon-Sat 10am-8pm, Sun closed">
+                <button type="button" class="voice-btn" data-target="businessHours" aria-label="Voice input for business hours" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+              </div>
+              <div class="voice-controls" id="voiceControls-businessHours">
+                <button type="button" class="voice-btn-small secondary pause-btn" data-target="businessHours"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+                <button type="button" class="voice-btn-small danger cancel-btn" data-target="businessHours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+                <button type="button" class="voice-btn-small primary send-btn hidden" data-target="businessHours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+                <span class="voice-status" id="voiceStatus-businessHours"><span class="voice-timer" id="voiceTimer-businessHours">00:00</span></span>
+              </div>
+              <p class="field-error" id="error-businessHours">Please enter your business hours.</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="businessPhone">Business phone <span class="required" aria-hidden="true">*</span></label>
+              <div class="input-wrapper">
+                <input type="tel" id="businessPhone" name="businessPhone" required autocomplete="tel" placeholder="+91 22 1234 5678">
+                <button type="button" class="voice-btn" data-target="businessPhone" aria-label="Voice input for business phone" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+              </div>
+              <div class="voice-controls" id="voiceControls-businessPhone">
+                <button type="button" class="voice-btn-small secondary pause-btn" data-target="businessPhone"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+                <button type="button" class="voice-btn-small danger cancel-btn" data-target="businessPhone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+                <button type="button" class="voice-btn-small primary send-btn hidden" data-target="businessPhone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+                <span class="voice-status" id="voiceStatus-businessPhone"><span class="voice-timer" id="voiceTimer-businessPhone">00:00</span></span>
+              </div>
+              <p class="field-error" id="error-businessPhone">Please enter your business phone number.</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="businessEmail">Business email</label>
+              <div class="input-wrapper">
+                <input type="email" id="businessEmail" name="businessEmail" autocomplete="email" placeholder="business@example.com">
+                <button type="button" class="voice-btn" data-target="businessEmail" aria-label="Voice input for business email" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+              </div>
+              <div class="voice-controls" id="voiceControls-businessEmail">
+                <button type="button" class="voice-btn-small secondary pause-btn" data-target="businessEmail"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+                <button type="button" class="voice-btn-small danger cancel-btn" data-target="businessEmail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+                <button type="button" class="voice-btn-small primary send-btn hidden" data-target="businessEmail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+                <span class="voice-status" id="voiceStatus-businessEmail"><span class="voice-timer" id="voiceTimer-businessEmail">00:00</span></span>
+              </div>
+              <p class="field-hint">Optional: For customer inquiries.</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="businessWhatsApp">Business WhatsApp number</label>
+              <div class="input-wrapper">
+                <input type="tel" id="businessWhatsApp" name="businessWhatsApp" autocomplete="tel" placeholder="+91 98765 43210">
+                <button type="button" class="voice-btn" data-target="businessWhatsApp" aria-label="Voice input for WhatsApp" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+              </div>
+              <div class="voice-controls" id="voiceControls-businessWhatsApp">
+                <button type="button" class="voice-btn-small secondary pause-btn" data-target="businessWhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+                <button type="button" class="voice-btn-small danger cancel-btn" data-target="businessWhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+                <button type="button" class="voice-btn-small primary send-btn hidden" data-target="businessWhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+                <span class="voice-status" id="voiceStatus-businessWhatsApp"><span class="voice-timer" id="voiceTimer-businessWhatsApp">00:00</span></span>
+              </div>
+              <p class="field-hint">Optional: For quick customer communication.</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="otherContact">Another way customers can contact you</label>
+              <div class="input-wrapper">
+                <input type="text" id="otherContact" name="otherContact" placeholder="e.g., Instagram DM, contact form link, etc.">
+                <button type="button" class="voice-btn" data-target="otherContact" aria-label="Voice input for other contact" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+              </div>
+              <div class="voice-controls" id="voiceControls-otherContact">
+                <button type="button" class="voice-btn-small secondary pause-btn" data-target="otherContact"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+                <button type="button" class="voice-btn-small danger cancel-btn" data-target="otherContact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+                <button type="button" class="voice-btn-small primary send-btn hidden" data-target="otherContact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+                <span class="voice-status" id="voiceStatus-otherContact"><span class="voice-timer" id="voiceTimer-otherContact">00:00</span></span>
+              </div>
+              <p class="field-hint">Optional: Any other contact method.</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">Business photographs</label>
+              <div class="file-upload" id="upload-businessPhotos">
+                <input type="file" id="businessPhotos" name="businessPhotos" accept="image/*" multiple data-max-files="4">
+                <label class="file-upload-label" for="businessPhotos">
+                  <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 17"/></svg>
+                  <span class="file-upload-text">Add business photographs</span>
+                  <span class="file-upload-hint">PNG, JPG up to 5MB each. 4 slots.</span>
+                </label>
+              </div>
+              <div class="file-previews" id="previews-businessPhotos"></div>
+            </div>
+          </section>
+
+          <!-- Section 4: Existing Online Presence -->
+          <section class="section" id="section4" data-section="4" aria-labelledby="section4-title">
+            <header class="section-header">
+              <p class="section-number">Section 4 of 7</p>
+              <h2 class="section-title" id="section4-title">Existing Online Presence</h2>
+              <div class="section-description">All fields in this section are optional. Share links where your business already exists online.</div>
+            </header>
+            
+            <div class="field-group">
+              <label class="field-label" for="website">Website</label>
+              <div class="input-wrapper">
+                <input type="url" id="website" name="website" placeholder="https://example.com">
+                <button type="button" class="voice-btn" data-target="website" aria-label="Voice input for website" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+              </div>
+              <div class="voice-controls" id="voiceControls-website">
+                <button type="button" class="voice-btn-small secondary pause-btn" data-target="website"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+                <button type="button" class="voice-btn-small danger cancel-btn" data-target="website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+                <button type="button" class="voice-btn-small primary send-btn hidden" data-target="website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+                <span class="voice-status" id="voiceStatus-website"><span class="voice-timer" id="voiceTimer-website">00:00</span></span>
+              </div>
+              <p class="field-hint">Optional: Your business website URL.</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="socialMedia">Social media profiles (with full links)</label>
+              <div class="input-wrapper">
+                <textarea id="socialMedia" name="socialMedia" placeholder="Instagram: https://instagram.com/yourhandle&#10;Facebook: https://facebook.com/yourpage&#10;LinkedIn: https://linkedin.com/company/yourcompany"></textarea>
+                <button type="button" class="voice-btn" data-target="socialMedia" aria-label="Voice input for social media" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+                <button type="button" class="undo-redo-btn" data-target="socialMedia" title="Undo" aria-label="Undo last edit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
+                  <span class="undo-redo-tooltip">Undo</span>
+                </button>
+              </div>
+              <div class="voice-controls" id="voiceControls-socialMedia">
+                <button type="button" class="voice-btn-small secondary pause-btn" data-target="socialMedia"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+                <button type="button" class="voice-btn-small danger cancel-btn" data-target="socialMedia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+                <button type="button" class="voice-btn-small primary send-btn hidden" data-target="socialMedia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+                <span class="voice-status" id="voiceStatus-socialMedia"><span class="voice-timer" id="voiceTimer-socialMedia">00:00</span></span>
+              </div>
+              <p class="field-hint">Optional: One per line with platform name and full URL.</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="marketplaces">Marketplaces and business directories (with full links)</label>
+              <div class="input-wrapper">
+                <textarea id="marketplaces" name="marketplaces" placeholder="Amazon: https://amazon.in/yourstore&#10;Flipkart: https://flipkart.com/yourstore&#10;IndiaMART: https://indiamart.com/yourcompany"></textarea>
+                <button type="button" class="voice-btn" data-target="marketplaces" aria-label="Voice input for marketplaces" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+                <button type="button" class="undo-redo-btn" data-target="marketplaces" title="Undo" aria-label="Undo last edit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
+                  <span class="undo-redo-tooltip">Undo</span>
+                </button>
+              </div>
+              <div class="voice-controls" id="voiceControls-marketplaces">
+                <button type="button" class="voice-btn-small secondary pause-btn" data-target="marketplaces"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+                <button type="button" class="voice-btn-small danger cancel-btn" data-target="marketplaces"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+                <button type="button" class="voice-btn-small primary send-btn hidden" data-target="marketplaces"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+                <span class="voice-status" id="voiceStatus-marketplaces"><span class="voice-timer" id="voiceTimer-marketplaces">00:00</span></span>
+              </div>
+              <p class="field-hint">Optional: One per line with platform name and full URL.</p>
+            </div>
+          </section>
+
+          <!-- Section 5: Products and/or Services -->
+          <section class="section" id="section5" data-section="5" aria-labelledby="section5-title">
+            <header class="section-header">
+              <p class="section-number">Section 5 of 7</p>
+              <h2 class="section-title" id="section5-title">Products and/or Services</h2>
+              <div class="section-description">Add between 3 and 9 products or services. Keep descriptions natural — include varieties, sizes, packaging, prices for products; duration, frequency, format, location, prices for services.</div>
+            </header>
+            
+            <div class="repeatable-section">
+              <div class="repeatable-header">
+                <h3 class="repeatable-title">Products & Services</h3>
+                <button type="button" class="add-record-btn" id="addProductService" aria-label="Add product or service">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Add Product / Service
+                </button>
+              </div>
+              <div id="productServiceRecords"></div>
+            </div>
+            
+            <p class="field-hint" style="margin-top: 16px;">
+              <strong>Product example:</strong> Hoshigaki, Japanese traditional dry fruit eaten specially in wedding customs, 1 packet, INR 1,200.<br>
+              <strong>Service example:</strong> 30-Day Breathing Reset Exercise, guided breathing techniques for energizing after waking up and calming down before bed, 5 days a week for 30 days, online, INR 3,000.
+            </p>
+          </section>
+
+          <!-- Section 6: Licences and Certifications -->
+          <section class="section" id="section6" data-section="6" aria-labelledby="section6-title">
+            <header class="section-header">
+              <p class="section-number">Section 6 of 7</p>
+              <h2 class="section-title" id="section6-title">Licences and Certifications</h2>
+              <div class="section-description">Add any licences, certifications, or registrations. Each record can have one attachment (image OR PDF).</div>
+            </header>
+            
+            <div class="repeatable-section">
+              <div class="repeatable-header">
+                <h3 class="repeatable-title">Licences & Certifications</h3>
+                <button type="button" class="add-record-btn" id="addLicence" aria-label="Add licence or certification">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Add Licence / Certification
+                </button>
+              </div>
+              <div id="licenceRecords"></div>
+            </div>
+            
+            <p class="field-hint" style="margin-top: 16px;">
+              Examples: GST, UDYAM, FSSAI; Sales Tax Permit and FDA registrations; Trade Licence, VAT TRN and food safety permits; Professional qualifications and industry certifications.
+            </p>
+          </section>
+
+          <!-- Section 7: Something Extra -->
+          <section class="section" id="section7" data-section="7" aria-labelledby="section7-title">
+            <header class="section-header">
+              <p class="section-number">Section 7 of 7</p>
+              <h2 class="section-title" id="section7-title">Something Extra</h2>
+              <div class="section-description">Share the story behind your business, unique products, trending services, upcoming promotions, or anything else you'd like us to know.</div>
+            </header>
+            
+            <div class="field-group">
+              <label class="field-label" for="story">Personal / Business story</label>
+              <div class="input-wrapper">
+                <textarea id="story" name="story" placeholder="Tell us your story... What inspired you to start? What makes your products unique? Any upcoming promotions or seasonal specials?"></textarea>
+                <button type="button" class="voice-btn" data-target="story" aria-label="Voice input for story" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+                <button type="button" class="undo-redo-btn" data-target="story" title="Undo" aria-label="Undo last edit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
+                  <span class="undo-redo-tooltip">Undo</span>
+                </button>
+              </div>
+              <div class="voice-controls" id="voiceControls-story">
+                <button type="button" class="voice-btn-small secondary pause-btn" data-target="story"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+                <button type="button" class="voice-btn-small danger cancel-btn" data-target="story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+                <button type="button" class="voice-btn-small primary send-btn hidden" data-target="story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+                <span class="voice-status" id="voiceStatus-story"><span class="voice-timer" id="voiceTimer-story">00:00</span></span>
+              </div>
+              <p class="field-hint">Optional: Share your journey, unique offerings, upcoming promotions, or anything else.</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">Additional photographs</label>
+              <div class="file-upload" id="upload-extraPhotos">
+                <input type="file" id="extraPhotos" name="extraPhotos" accept="image/*" multiple data-max-files="2">
+                <label class="file-upload-label" for="extraPhotos">
+                  <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 17"/></svg>
+                  <span class="file-upload-text">Add additional photographs</span>
+                  <span class="file-upload-hint">PNG, JPG up to 5MB each. 2 slots.</span>
+                </label>
+              </div>
+              <div class="file-previews" id="previews-extraPhotos"></div>
+            </div>
+          </section>
+
+          <!-- Review Section (Section 8) -->
+          <section class="section review-section" id="section8" data-section="8" aria-labelledby="section8-title">
+            <header class="section-header">
+              <p class="section-number">Review & Submit</p>
+              <h2 class="section-title" id="section8-title">Review Your Application</h2>
+              <div class="section-description">Please review all your answers before submitting. You can go back to any section to make changes.</div>
+            </header>
+            
+            <div id="reviewContent"></div>
+          </section>
+
+          <!-- Navigation -->
+          <nav class="form-navigation" aria-label="Form navigation">
+            <button type="button" class="nav-btn secondary prev" id="prevBtn" aria-label="Previous section">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+              <span>Back</span>
+            </button>
+            <div style="flex: 1;"></div>
+            <button type="button" class="nav-btn primary next" id="nextBtn" aria-label="Next section">
+              <span>Next</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button type="submit" class="nav-btn primary submit hidden" id="submitBtn" aria-label="Submit application">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              <span>Submit</span>
+            </button>
+          </nav>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- Submission Modal -->
+  <div class="submission-overlay" id="submissionOverlay" role="dialog" aria-modal="true" aria-labelledby="submissionTitle">
+    <div class="submission-modal">
+      <div class="submission-icon success" id="submissionIcon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2 class="submission-title" id="submissionTitle">Application Submitted!</h2>
+      <p class="submission-message" id="submissionMessage">Thank you for completing the iSellOnline merchant onboarding form.</p>
+      <div class="submission-details" id="submissionDetails"></div>
+      <button type="button" class="nav-btn primary" id="closeModalBtn" style="width: 100%;">Close</button>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div class="help-modal-overlay" id="helpModalOverlay" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="help-modal">
+      <button type="button" class="help-modal-close" id="helpModalClose" aria-label="Close help">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <h2 id="helpModalTitle">Need help?</h2>
+      <p>Contact iSellOnline anytime if you have a question or get stuck during onboarding.</p>
+      <div class="help-contact">
+        <div class="help-contact-item" onclick="window.open('https://wa.me/918521567359', '_blank')">
+          <div class="help-contact-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8.684 13.342C-0.172 15.064 1.294 21.296 4.654 21.296c3.352 0 4.824-6.232 4.824-6.232 2.668 0.536 5.712-0.948 8.264-2.956 2.552-2.008 2.448-4.876 0.536-6.884-3.816-4.024-7.664-0.536-9.648-0.536-2.008 0-3.816 1.912-3.684 3.068 0.132 1.168 1.728 2.552 4.452 2.552 2.008 0 3.816-1.912 3.684-3.068-0.132-1.168-1.728-2.552-4.452-2.552-2.008 0-3.816 1.912-3.684 3.068Z"/><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/></svg>
+          </div>
+          <div class="help-contact-info">
+            <p class="help-contact-label">WhatsApp</p>
+            <p class="help-contact-value">+91 85215 67359</p>
+          </div>
+        </div>
+        <div class="help-contact-item" onclick="window.location.href='mailto:hello@isellonline.in'">
+          <div class="help-contact-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 0.9 2 2v12c0 1.1-0.9 2-2 2H4c-1.1 0-2-0.9-2-2V6c0-1.1 0.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <div class="help-contact-info">
+            <p class="help-contact-label">Email</p>
+            <p class="help-contact-value">hello@isellonline.in</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Local dev mock loader — only active when google.script.run is NOT available
+    // (i.e., when running outside Google Apps Script)
+    if (typeof google === 'undefined' || !google.script || !google.script.run) {
+      // Dynamically load the local mock so the UI can be tested without
+      // a deployed Apps Script project.
+      const mockScript = document.createElement('script');
+      mockScript.src = '/local-mock.js';
+      mockScript.onload = function () {
+        console.log('[Local Mock] Mock loaded — running in local preview mode');
+      };
+      mockScript.onerror = function () {
+        console.warn('[Local Mock] Could not load local-mock.js — some features may not work');
+      };
+      document.head.appendChild(mockScript);
+    }
+    // ===== APP STATE =====
+    const AppState = {
+      currentSection: 1,
+      totalSections: 8, // 7 form sections + review
+      formData: {},
+      voiceRecordings: {}, // Stores original audio blobs
+      voiceStates: {}, // Tracks recording state per field
+      mediaRecorders: {}, // Active MediaRecorders
+      audioChunks: {}, // Accumulated audio chunks
+      recordingTimers: {}, // Timer intervals
+      recordingStartTimes: {}, // Start timestamps
+      uploadedFiles: {}, // Track uploaded files by field
+      productServiceCount: 0,
+      licenceCount: 0,
+      undoRedoStates: {}, // One-step undo/redo history per field
+      undoRedoIndex: {}, // Current index per field
+    };
+
+    // ===== DOM ELEMENTS =====
+    const sections = document.querySelectorAll('.section');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const form = document.getElementById('onboardingForm');
+    const submissionOverlay = document.getElementById('submissionOverlay');
+    const submissionIcon = document.getElementById('submissionIcon');
+    const submissionTitle = document.getElementById('submissionTitle');
+    const submissionMessage = document.getElementById('submissionMessage');
+    const submissionDetails = document.getElementById('submissionDetails');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const productServiceRecords = document.getElementById('productServiceRecords');
+    const licenceRecords = document.getElementById('licenceRecords');
+    const reviewContent = document.getElementById('reviewContent');
+
+    // ===== INITIALIZATION =====
+    document.addEventListener('DOMContentLoaded', init);
+
+    function init() {
+      setupNavigation();
+      setupFileUploads();
+      setupVoiceInputs();
+      setupRepeatableSections();
+      setupHelpModal();
+      updateProgress();
+      updateNavigation();
+      loadDraft();
+    }
+
+    // ===== NAVIGATION =====
+    function setupNavigation() {
+      prevBtn.addEventListener('click', () => navigate(-1));
+      nextBtn.addEventListener('click', () => {
+        // Allow navigation without validation blocking
+        navigate(1);
+      });
+      submitBtn.addEventListener('click', handleSubmit);
+      closeModalBtn.addEventListener('click', closeSubmissionModal);
+      submissionOverlay.addEventListener('click', (e) => {
+        if (e.target === submissionOverlay) closeSubmissionModal();
+      });
+      
+      // Add click handlers for progress steps
+      const progressSteps = document.getElementById('progressSteps');
+      if (progressSteps) {
+        progressSteps.querySelectorAll('.progress-step').forEach(step => {
+          step.addEventListener('click', (e) => {
+            const targetSection = parseInt(step.dataset.section);
+            if (targetSection >= 1 && targetSection <= 7) {
+              navigate(targetSection);
+            }
+          });
+        });
+      }
+    }
+
+    function navigate(targetSection) {
+      // Allow navigation to any section 1-7 without validation
+      if (targetSection >= 1 && targetSection <= 7) {
+        // Save current section data before leaving
+        saveSectionData(AppState.currentSection);
+        
+        // Hide current, show new
+        document.getElementById(`section${AppState.currentSection}`).classList.remove('active');
+        document.getElementById(`section${targetSection}`).classList.add('active');
+        
+        AppState.currentSection = targetSection;
+      } else {
+        // For other directions, use existing logic
+        const newSection = AppState.currentSection + targetSection;
+        if (newSection < 1 || newSection > AppState.totalSections) return;
+        
+        // Save current section data before leaving
+        saveSectionData(AppState.currentSection);
+        
+        // Hide current, show new
+        document.getElementById(`section${AppState.currentSection}`).classList.remove('active');
+        document.getElementById(`section${newSection}`).classList.add('active');
+        
+        AppState.currentSection = newSection;
+      }
+      
+      updateProgress();
+      updateNavigation();
+      
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      
+      // Focus first input in new section
+      setTimeout(() => {
+        const firstInput = document.querySelector(`#section${AppState.currentSection} input:not([type="hidden"]), #section${AppState.currentSection} textarea, #section${AppState.currentSection} select`);
+        if (firstInput) firstInput.focus();
+      }, 100);
+    }
+
+    function renderProgressSteps() {
+      const container = document.getElementById('progressSteps');
+      if (!container) return;
+      
+      const steps = [
+        { label: 'Intro', section: 0 },
+        { label: '1', section: 1 },
+        { label: '2', section: 2 },
+        { label: '3', section: 3 },
+        { label: '4', section: 4 },
+        { label: '5', section: 5 },
+        { label: '6', section: 6 },
+          { label: 'Submit', section: 7 },
+      ];
+      
+      container.innerHTML = '';
+      steps.forEach((step, index) => {
+        const stepEl = document.createElement('div');
+        stepEl.className = `progress-step ${step.section === AppState.currentSection ? 'current' : ''} ${step.section < AppState.currentSection ? 'completed' : ''}`;
+        stepEl.dataset.section = step.section;
+        stepEl.setAttribute('role', 'tab');
+        stepEl.setAttribute('aria-selected', step.section === AppState.currentSection ? 'true' : 'false');
+        stepEl.tabIndex = step.section === AppState.currentSection ? 0 : -1;
+        
+        stepEl.innerHTML = `
+          <div class="progress-step-dot">${step.section === 0 ? 'I' : step.label}</div>
+          <span class="progress-step-label">${step.label}</span>
+        `;
+        
+        if (index < steps.length - 1) {
+          const connector = document.createElement('div');
+          connector.className = `progress-connector ${step.section < AppState.currentSection ? 'completed' : ''}`;
+          stepEl.appendChild(connector);
+        }
+        
+        container.appendChild(stepEl);
+      });
+    }
+
+    function updateProgress() {
+      renderProgressSteps();
+    }
+
+    function updateNavigation() {
+      prevBtn.style.display = AppState.currentSection === 1 ? 'none' : 'inline-flex';
+      nextBtn.style.display = AppState.currentSection === AppState.totalSections ? 'none' : 'inline-flex';
+      submitBtn.style.display = AppState.currentSection === AppState.totalSections ? 'inline-flex' : 'none';
+      
+      // Disable next if current section has validation errors
+      const currentSectionEl = document.getElementById(`section${AppState.currentSection}`);
+      const hasErrors = currentSectionEl?.querySelector('.field-group.has-error');
+      nextBtn.disabled = !!hasErrors;
+    }
+
+    // ===== VALIDATION =====
+    function validateCurrentSection() {
+      const sectionEl = document.getElementById(`section${AppState.currentSection}`);
+      if (!sectionEl) return true;
+      
+      let isValid = true;
+      const requiredFields = sectionEl.querySelectorAll('[required]');
+      
+      requiredFields.forEach(field => {
+        const fieldGroup = field.closest('.field-group');
+        if (!field.value.trim()) {
+          fieldGroup.classList.add('has-error');
+          isValid = false;
+        } else {
+          fieldGroup.classList.remove('has-error');
+          // Email validation
+          if (field.type === 'email' && !isValidEmail(field.value)) {
+            fieldGroup.classList.add('has-error');
+            isValid = false;
+          }
+        }
+      });
+      
+      // Special validation for Section 5: need 3-9 records
+      if (AppState.currentSection === 5) {
+        const records = productServiceRecords.querySelectorAll('.record');
+        if (records.length < 3) {
+          showSectionError('Please add at least 3 products or services (maximum 9).');
+          isValid = false;
+        } else if (records.length > 9) {
+          showSectionError('Maximum 9 products or services allowed.');
+          isValid = false;
+        }
+      }
+      
+      updateNavigation();
+      return isValid;
+    }
+
+    function validateAllSections() {
+      // Validate all sections in order
+      for (let i = 1; i <= 7; i++) {
+        const sectionEl = document.getElementById(`section${i}`);
+        if (!sectionEl) continue;
+        
+        const requiredFields = sectionEl.querySelectorAll('[required]');
+        let sectionValid = true;
+        
+        requiredFields.forEach(field => {
+          const fieldGroup = field.closest('.field-group');
+          if (!field.value.trim()) {
+            fieldGroup.classList.add('has-error');
+            sectionValid = false;
+          } else {
+            fieldGroup.classList.remove('has-error');
+            // Email validation
+            if (field.type === 'email' && !isValidEmail(field.value)) {
+              fieldGroup.classList.add('has-error');
+              sectionValid = false;
+            }
+          }
+        });
+        
+        // Special validation for Section 5: need 3-9 records
+        if (i === 5) {
+          const records = productServiceRecords.querySelectorAll('.record');
+          if (records.length < 3) {
+            showSectionError('Please add at least 3 products or services (maximum 9).');
+            return i;
+          } else if (records.length > 9) {
+            showSectionError('Maximum 9 products or services allowed.');
+            return i;
+          }
+        }
+        
+        if (!sectionValid) {
+          return i;
+        }
+      }
+      
+      return null; // No errors found
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function showSectionError(message) {
+      // Could add a section-level error banner
+      console.warn(message);
+    }
+
+    function clearFieldError(field) {
+      const fieldGroup = field.closest('.field-group');
+      if (fieldGroup) fieldGroup.classList.remove('has-error');
+    }
+
+    // Add real-time validation clearing and undo/redo tracking
+    document.addEventListener('input', (e) => {
+      if (e.target.matches('input, textarea, select')) {
+        clearFieldError(e.target);
+        // Track undo/redo for long-text fields
+        if (['businessAbout', 'socialMedia', 'marketplaces', 'story'].includes(e.target.id)) {
+          handleUndoRedoInput(e.target.id);
+        }
+      }
+    });
+
+    // ===== SECTION DATA MANAGEMENT =====
+    function saveSectionData(sectionNum) {
+      const sectionEl = document.getElementById(`section${sectionNum}`);
+      if (!sectionEl) return;
+      
+      const inputs = sectionEl.querySelectorAll('input:not([type="file"]), textarea, select');
+      inputs.forEach(input => {
+        if (input.name) {
+          AppState.formData[input.name] = input.value;
+        }
+      });
+      
+      // Save repeatable records
+      if (sectionNum === 5) {
+        AppState.formData.productsServices = getProductServiceRecords();
+      }
+      if (sectionNum === 6) {
+        AppState.formData.licences = getLicenceRecords();
+      }
+      
+      saveDraft();
+    }
+
+    function getProductServiceRecords() {
+      const records = [];
+      productServiceRecords.querySelectorAll('.record').forEach((recordEl, index) => {
+        const type = recordEl.querySelector('[name^="ps_type_"]').value;
+        const name = recordEl.querySelector('[name^="ps_name_"]').value;
+        const description = recordEl.querySelector('[name^="ps_desc_"]').value;
+        const images = AppState.uploadedFiles[`ps_images_${index}`] || [];
+        records.push({ type, name, description, images });
+      });
+      return records;
+    }
+
+    function getLicenceRecords() {
+      const records = [];
+      licenceRecords.querySelectorAll('.record').forEach((recordEl, index) => {
+        const description = recordEl.querySelector('[name^="lic_desc_"]').value;
+        const attachment = AppState.uploadedFiles[`lic_attachment_${index}`] || null;
+        records.push({ description, attachment });
+      });
+      return records;
+    }
+
+    // ===== REPEATABLE SECTIONS =====
+    function setupRepeatableSections() {
+      document.getElementById('addProductService').addEventListener('click', () => addProductServiceRecord());
+      document.getElementById('addLicence').addEventListener('click', () => addLicenceRecord());
+      
+      // Add initial records (3 minimum for products/services)
+      for (let i = 0; i < 3; i++) addProductServiceRecord();
+      addLicenceRecord(); // At least one for licences
+    }
+
+    function addProductServiceRecord() {
+      const index = AppState.productServiceCount++;
+      if (index >= 9) return;
+      
+      const recordEl = document.createElement('div');
+      recordEl.className = 'record';
+      recordEl.dataset.index = index;
+      recordEl.innerHTML = `
+        <div class="record-header">
+          <span class="record-number">Product/Service #${index + 1}</span>
+          <button type="button" class="remove-record-btn" aria-label="Remove this record" data-index="${index}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Type <span class="required" aria-hidden="true">*</span></label>
+          <select name="ps_type_${index}" required>
+            <option value="">Select type</option>
+            <option value="product">Product</option>
+            <option value="service">Service</option>
+          </select>
+          <p class="field-error">Please select a type.</p>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="ps_name_${index}">Name <span class="required" aria-hidden="true">*</span></label>
+          <div class="input-wrapper">
+            <input type="text" id="ps_name_${index}" name="ps_name_${index}" required placeholder="Product or service name">
+            <button type="button" class="voice-btn" data-target="ps_name_${index}" aria-label="Voice input" disabled>
+              <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+            </button>
+          </div>
+          <div class="voice-controls" id="voiceControls-ps_name_${index}">
+            <button type="button" class="voice-btn-small secondary pause-btn" data-target="ps_name_${index}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+            <button type="button" class="voice-btn-small danger cancel-btn" data-target="ps_name_${index}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+            <button type="button" class="voice-btn-small primary send-btn hidden" data-target="ps_name_${index}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+            <span class="voice-status" id="voiceStatus-ps_name_${index}"><span class="voice-timer" id="voiceTimer-ps_name_${index}">00:00</span></span>
+          </div>
+          <p class="field-error">Please enter a name.</p>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="ps_desc_${index}">Description <span class="required" aria-hidden="true">*</span></label>
+          <div class="input-wrapper">
+            <textarea id="ps_desc_${index}" name="ps_desc_${index}" required placeholder="Describe naturally: varieties, sizes, packaging, prices for products; duration, frequency, format, location, prices for services"></textarea>
+            <button type="button" class="undo-redo-btn" data-target="ps_desc_${index}" title="Undo" aria-label="Undo last edit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
+              <span class="undo-redo-tooltip">Undo</span>
+            </button>
+          </div>
+          <div class="voice-controls" id="voiceControls-ps_desc_${index}">
+            <button type="button" class="voice-btn-small secondary pause-btn" data-target="ps_desc_${index}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+            <button type="button" class="voice-btn-small danger cancel-btn" data-target="ps_desc_${index}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+            <button type="button" class="voice-btn-small primary send-btn hidden" data-target="ps_desc_${index}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+            <span class="voice-status" id="voiceStatus-ps_desc_${index}"><span class="voice-timer" id="voiceTimer-ps_desc_${index}">00:00</span></span>
+          </div>
+          <p class="field-hint" id="ps_hint_${index}">Include all relevant details in a natural description.</p>
+          <p class="field-error">Please enter a description.</p>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Images</label>
+          <div class="file-upload" id="upload-ps_images_${index}">
+            <input type="file" id="ps_images_${index}" name="ps_images_${index}" accept="image/*" multiple data-max-files="2" data-record-index="${index}">
+            <label class="file-upload-label" for="ps_images_${index}">
+              <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 17"/></svg>
+              <span class="file-upload-text">Add images</span>
+              <span class="file-upload-hint">PNG, JPG up to 5MB each. 2 slots.</span>
+            </label>
+          </div>
+          <div class="file-previews" id="previews-ps_images_${index}"></div>
+        </div>
+      `;
+      
+      productServiceRecords.appendChild(recordEl);
+      
+      // Setup remove button
+      recordEl.querySelector('.remove-record-btn').addEventListener('click', () => removeProductServiceRecord(index));
+      
+      // Setup file upload for this record
+      setupFileUploadForElement(recordEl.querySelector('.file-upload'));
+      
+      // Setup voice inputs for this record
+      setupVoiceInputsForElement(recordEl);
+      
+      // Update type-specific hint
+      recordEl.querySelector(`[name="ps_type_${index}"]`).addEventListener('change', (e) => {
+        const hintEl = document.getElementById(`ps_hint_${index}`);
+        if (e.target.value === 'product') {
+          hintEl.textContent = 'Example: Hoshigaki, Japanese traditional dry fruit eaten specially in wedding customs, 1 packet, INR 1,200.';
+        } else if (e.target.value === 'service') {
+          hintEl.textContent = 'Example: 30-Day Breathing Reset Exercise, guided breathing techniques for energizing after waking up and calming down before bed, 5 days a week for 30 days, online, INR 3,000.';
+        } else {
+          hintEl.textContent = 'Include all relevant details in a natural description.';
+        }
+      });
+      
+      updateAddButtonStates();
+    }
+
+    function removeProductServiceRecord(index) {
+      const recordEl = productServiceRecords.querySelector(`.record[data-index="${index}"]`);
+      if (recordEl) {
+        recordEl.remove();
+        // Re-index remaining records
+        reindexProductServiceRecords();
+      }
+      updateAddButtonStates();
+    }
+
+    function reindexProductServiceRecords() {
+      const records = productServiceRecords.querySelectorAll('.record');
+      records.forEach((recordEl, newIndex) => {
+        recordEl.dataset.index = newIndex;
+        recordEl.querySelector('.record-number').textContent = `Product/Service #${newIndex + 1}`;
+        
+        // Update all name attributes and IDs
+        const inputs = recordEl.querySelectorAll('input, textarea, select');
+        inputs.forEach(input => {
+          const oldName = input.name;
+          if (oldName) {
+            const newName = oldName.replace(/\d+$/, newIndex);
+            input.name = newName;
+            input.id = newName;
+          }
+        });
+        
+        // Update labels
+        const labels = recordEl.querySelectorAll('label[for]');
+        labels.forEach(label => {
+          const oldFor = label.getAttribute('for');
+          if (oldFor) {
+            label.setAttribute('for', oldFor.replace(/\d+$/, newIndex));
+          }
+        });
+        
+        // Update voice controls
+        const voiceControls = recordEl.querySelectorAll('[id^="voiceControls-"]');
+        voiceControls.forEach(vc => {
+          vc.id = vc.id.replace(/\d+$/, newIndex);
+        });
+        
+        // Update voice status/timer IDs
+        const statusEls = recordEl.querySelectorAll('[id^="voiceStatus-"], [id^="voiceTimer-"]');
+        statusEls.forEach(el => {
+          el.id = el.id.replace(/\d+$/, newIndex);
+        });
+        
+        // Update hint ID
+        const hintEl = recordEl.querySelector('[id^="ps_hint_"]');
+        if (hintEl) hintEl.id = `ps_hint_${newIndex}`;
+        
+        // Update file upload
+        const fileUpload = recordEl.querySelector('.file-upload');
+        if (fileUpload) fileUpload.id = `upload-ps_images_${newIndex}`;
+        
+        const fileInput = recordEl.querySelector('input[type="file"]');
+        if (fileInput) {
+          fileInput.id = `ps_images_${newIndex}`;
+          fileInput.name = `ps_images_${newIndex}`;
+          fileInput.dataset.recordIndex = newIndex;
+        }
+        
+        const fileLabel = recordEl.querySelector('label[for^="ps_images_"]');
+        if (fileLabel) fileLabel.setAttribute('for', `ps_images_${newIndex}`);
+        
+        const previews = recordEl.querySelector('.file-previews');
+        if (previews) previews.id = `previews-ps_images_${newIndex}`;
+        
+        // Update remove button
+        const removeBtn = recordEl.querySelector('.remove-record-btn');
+        if (removeBtn) removeBtn.dataset.index = newIndex;
+      });
+      AppState.productServiceCount = records.length;
+    }
+
+    function addLicenceRecord() {
+      const index = AppState.licenceCount++;
+      
+      const recordEl = document.createElement('div');
+      recordEl.className = 'record';
+      recordEl.dataset.index = index;
+      recordEl.innerHTML = `
+        <div class="record-header">
+          <span class="record-number">Licence/Certification #${index + 1}</span>
+          <button type="button" class="remove-record-btn" aria-label="Remove this record" data-index="${index}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="lic_desc_${index}">Description</label>
+          <div class="input-wrapper">
+            <textarea id="lic_desc_${index}" name="lic_desc_${index}" placeholder="Licence/certification name, registration number, issuing institution, year, verification link (e.g., GST, UDYAM, FSSAI; Sales Tax Permit and FDA registrations; Trade Licence, VAT TRN and food safety permits; Professional qualifications and industry certifications)"></textarea>
+            <button type="button" class="undo-redo-btn" data-target="lic_desc_${index}" title="Undo" aria-label="Undo last edit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
+              <span class="undo-redo-tooltip">Undo</span>
+            </button>
+          </div>
+          <div class="voice-controls" id="voiceControls-lic_desc_${index}">
+            <button type="button" class="voice-btn-small secondary pause-btn" data-target="lic_desc_${index}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+            <button type="button" class="voice-btn-small danger cancel-btn" data-target="lic_desc_${index}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+            <button type="button" class="voice-btn-small primary send-btn hidden" data-target="lic_desc_${index}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+            <span class="voice-status" id="voiceStatus-lic_desc_${index}"><span class="voice-timer" id="voiceTimer-lic_desc_${index}">00:00</span></span>
+          </div>
+          <p class="field-hint">Include name, registration number, issuing institution, year, verification link. Not all details required.</p>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Attachment (1 image OR 1 PDF)</label>
+          <div class="file-upload" id="upload-lic_attachment_${index}">
+            <input type="file" id="lic_attachment_${index}" name="lic_attachment_${index}" accept="image/*,application/pdf" data-max-files="1" data-record-index="${index}">
+            <label class="file-upload-label" for="lic_attachment_${index}">
+              <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 17"/></svg>
+              <span class="file-upload-text">Add attachment</span>
+              <span class="file-upload-hint">Image (PNG, JPG) or PDF up to 10MB. 1 slot.</span>
+            </label>
+          </div>
+          <div class="file-previews" id="previews-lic_attachment_${index}"></div>
+        </div>
+      `;
+      
+      licenceRecords.appendChild(recordEl);
+      
+      // Setup remove button
+      recordEl.querySelector('.remove-record-btn').addEventListener('click', () => removeLicenceRecord(index));
+      
+      // Setup file upload
+      setupFileUploadForElement(recordEl.querySelector('.file-upload'));
+      
+      // Setup voice inputs
+      setupVoiceInputsForElement(recordEl);
+    }
+
+    function removeLicenceRecord(index) {
+      const recordEl = licenceRecords.querySelector(`.record[data-index="${index}"]`);
+      if (recordEl) {
+        recordEl.remove();
+        reindexLicenceRecords();
+      }
+    }
+
+    function reindexLicenceRecords() {
+      const records = licenceRecords.querySelectorAll('.record');
+      records.forEach((recordEl, newIndex) => {
+        recordEl.dataset.index = newIndex;
+        recordEl.querySelector('.record-number').textContent = `Licence/Certification #${newIndex + 1}`;
+        
+        const inputs = recordEl.querySelectorAll('input, textarea, select');
+        inputs.forEach(input => {
+          const oldName = input.name;
+          if (oldName) {
+            const newName = oldName.replace(/\d+$/, newIndex);
+            input.name = newName;
+            input.id = newName;
+          }
+        });
+        
+        const labels = recordEl.querySelectorAll('label[for]');
+        labels.forEach(label => {
+          const oldFor = label.getAttribute('for');
+          if (oldFor) label.setAttribute('for', oldFor.replace(/\d+$/, newIndex));
+        });
+        
+        const voiceControls = recordEl.querySelectorAll('[id^="voiceControls-"]');
+        voiceControls.forEach(vc => vc.id = vc.id.replace(/\d+$/, newIndex));
+        
+        const statusEls = recordEl.querySelectorAll('[id^="voiceStatus-"], [id^="voiceTimer-"]');
+        statusEls.forEach(el => el.id = el.id.replace(/\d+$/, newIndex));
+        
+        const fileUpload = recordEl.querySelector('.file-upload');
+        if (fileUpload) fileUpload.id = `upload-lic_attachment_${newIndex}`;
+        
+        const fileInput = recordEl.querySelector('input[type="file"]');
+        if (fileInput) {
+          fileInput.id = `lic_attachment_${newIndex}`;
+          fileInput.name = `lic_attachment_${newIndex}`;
+          fileInput.dataset.recordIndex = newIndex;
+        }
+        
+        const fileLabel = recordEl.querySelector('label[for^="lic_attachment_"]');
+        if (fileLabel) fileLabel.setAttribute('for', `lic_attachment_${newIndex}`);
+        
+        const previews = recordEl.querySelector('.file-previews');
+        if (previews) previews.id = `previews-lic_attachment_${newIndex}`;
+        
+        const removeBtn = recordEl.querySelector('.remove-record-btn');
+        if (removeBtn) removeBtn.dataset.index = newIndex;
+      });
+      AppState.licenceCount = records.length;
+    }
+
+    function updateAddButtonStates() {
+      const addBtn = document.getElementById('addProductService');
+      addBtn.disabled = AppState.productServiceCount >= 9;
+    }
+
+    // ===== FILE UPLOADS =====
+    function setupFileUploads() {
+      document.querySelectorAll('.file-upload').forEach(setupFileUploadForElement);
+    }
+
+    function setupFileUploadForElement(uploadEl) {
+      if (!uploadEl || uploadEl.dataset.initialized) return;
+      uploadEl.dataset.initialized = 'true';
+      
+      const input = uploadEl.querySelector('input[type="file"]');
+      const previewsEl = document.getElementById(uploadEl.id.replace('upload-', 'previews-'));
+      const maxFiles = parseInt(input.dataset.maxFiles) || 1;
+      const fieldName = input.name;
+      
+      if (!AppState.uploadedFiles[fieldName]) {
+        AppState.uploadedFiles[fieldName] = [];
+      }
+      
+      // Drag and drop
+      uploadEl.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadEl.classList.add('drag-over');
+      });
+      
+      uploadEl.addEventListener('dragleave', () => {
+        uploadEl.classList.remove('drag-over');
+      });
+      
+      uploadEl.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadEl.classList.remove('drag-over');
+        handleFiles(e.dataTransfer.files, fieldName, maxFiles, previewsEl);
+      });
+      
+      // File input change
+      input.addEventListener('change', (e) => {
+        handleFiles(e.target.files, fieldName, maxFiles, previewsEl);
+        // Reset input to allow same file selection again
+        e.target.value = '';
+      });
+      
+      // Render existing previews
+      renderPreviews(fieldName, previewsEl, maxFiles);
+    }
+
+    function handleFiles(files, fieldName, maxFiles, previewsEl) {
+      const currentCount = AppState.uploadedFiles[fieldName]?.length || 0;
+      const availableSlots = maxFiles - currentCount;
+      
+      if (availableSlots <= 0) {
+        alert(`Maximum ${maxFiles} file(s) allowed for this field.`);
+        return;
+      }
+      
+      const filesArray = Array.from(files).slice(0, availableSlots);
+      
+      filesArray.forEach(file => {
+        // Validate file type
+        const accept = document.querySelector(`input[name="${fieldName}"]`)?.accept || 'image/*';
+        const allowedTypes = accept.split(',').map(t => t.trim());
+        const isValidType = allowedTypes.some(type => {
+          if (type.endsWith('/*')) return file.type.startsWith(type.slice(0, -1));
+          return file.type === type;
+        });
+        
+        if (!isValidType) {
+          alert(`File type not allowed: ${file.name}`);
+          return;
+        }
+        
+        // Validate file size (5MB for images, 10MB for PDFs)
+        const maxSize = file.type === 'application/pdf' ? 10 * 1024 * 1024 : 5 * 1024 * 1024;
+        if (file.size > maxSize) {
+          alert(`File too large: ${file.name} (max ${maxSize / 1024 / 1024}MB)`);
+          return;
+        }
+        
+        // Create preview
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const fileData = {
+            name: file.name,
+            type: file.type,
+            size: file.size,
+            data: e.target.result, // base64
+            lastModified: file.lastModified
+          };
+          
+          AppState.uploadedFiles[fieldName].push(fileData);
+          renderPreviews(fieldName, previewsEl, maxFiles);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderPreviews(fieldName, previewsEl, maxFiles) {
+      if (!previewsEl) return;
+      
+      const files = AppState.uploadedFiles[fieldName] || [];
+      previewsEl.innerHTML = '';
+      
+      files.forEach((file, index) => {
+        const previewEl = document.createElement('div');
+        previewEl.className = 'file-preview';
+        previewEl.innerHTML = `
+          ${file.type.startsWith('image/') 
+            ? `<img src="${file.data}" alt="${file.name}">`
+            : `<div class="file-type-icon">📄</div>`
+          }
+          <button type="button" class="remove-btn" aria-label="Remove ${file.name}" data-field="${fieldName}" data-index="${index}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+          <div class="file-preview-caption" title="${file.name}">${file.name}</div>
+        `;
+        previewsEl.appendChild(previewEl);
+      });
+      
+      // Add remove handlers
+      previewsEl.querySelectorAll('.remove-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const field = btn.dataset.field;
+          const index = parseInt(btn.dataset.index);
+          removeFile(field, index);
+        });
+      });
+    }
+
+    function removeFile(fieldName, index) {
+      if (AppState.uploadedFiles[fieldName]) {
+        AppState.uploadedFiles[fieldName].splice(index, 1);
+        const previewsEl = document.getElementById(`previews-${fieldName}`);
+        const maxFiles = parseInt(document.querySelector(`input[name="${fieldName}"]`)?.dataset.maxFiles) || 1;
+        renderPreviews(fieldName, previewsEl, maxFiles);
+      }
+    }
+
+    // ===== VOICE INPUT =====
+    function setupVoiceInputs() {
+      document.querySelectorAll('.voice-btn').forEach(btn => {
+        if (!btn.dataset.initialized) {
+          btn.dataset.initialized = 'true';
+          btn.addEventListener('click', startVoiceRecording);
+        }
+      });
+      
+      // Undo/redo buttons
+      document.querySelectorAll('.undo-redo-btn').forEach(btn => {
+        if (!btn.dataset.initialized) {
+          btn.dataset.initialized = 'true';
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const fieldName = btn.dataset.target;
+            if (AppState.undoRedoIndex[fieldName] > 0) {
+              handleUndoRedoUndo(fieldName);
+            } else if (AppState.undoRedoIndex[fieldName] >= 0 && AppState.undoRedoStates[fieldName].redo) {
+              handleUndoRedoRedo(fieldName);
+            }
+          });
+        }
+      });
+      
+      // Voice control buttons
+      document.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-target]');
+        if (!target) return;
+        
+        const fieldName = target.dataset.target;
+        
+        if (target.classList.contains('pause-btn')) {
+          pauseVoiceRecording(fieldName);
+        } else if (target.classList.contains('cancel-btn')) {
+          cancelVoiceRecording(fieldName);
+        } else if (target.classList.contains('send-btn')) {
+          sendVoiceRecording(fieldName);
+        }
+      });
+    }
+
+    function setupVoiceInputsForElement(element) {
+      element.querySelectorAll('.voice-btn').forEach(btn => {
+        if (!btn.dataset.initialized) {
+          btn.dataset.initialized = 'true';
+          btn.addEventListener('click', startVoiceRecording);
+        }
+      });
+      
+      element.querySelectorAll('.undo-redo-btn').forEach(btn => {
+        if (!btn.dataset.initialized) {
+          btn.dataset.initialized = 'true';
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const fieldName = btn.dataset.target;
+            if (AppState.undoRedoIndex[fieldName] > 0) {
+              handleUndoRedoUndo(fieldName);
+            } else if (AppState.undoRedoIndex[fieldName] >= 0 && AppState.undoRedoStates[fieldName].redo) {
+              handleUndoRedoRedo(fieldName);
+            }
+          });
+        }
+      });
+    }
+
+    async function startVoiceRecording(e) {
+      const btn = e.currentTarget;
+      const fieldName = btn.dataset.target;
+      const input = document.getElementById(fieldName);
+      
+      if (!input || input.readOnly) return;
+      if (input.value.trim()) {
+        // Don't show voice input if field already has content
+        return;
+      }
+      
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        
+        // Determine best MIME type
+        const mimeType = getSupportedMimeType();
+        
+        const mediaRecorder = new MediaRecorder(stream, { mimeType });
+        AppState.mediaRecorders[fieldName] = mediaRecorder;
+        AppState.audioChunks[fieldName] = [];
+        AppState.recordingStartTimes[fieldName] = Date.now();
+        
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            AppState.audioChunks[fieldName].push(event.data);
+          }
+        };
+        
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(track => track.stop());
+          const audioBlob = new Blob(AppState.audioChunks[fieldName], { type: mimeType });
+          AppState.voiceRecordings[fieldName] = audioBlob;
+          AppState.voiceStates[fieldName] = 'recorded';
+          updateVoiceUI(fieldName);
+        };
+        
+        mediaRecorder.start(100); // Collect data every 100ms
+        AppState.voiceStates[fieldName] = 'recording';
+        
+        // Start timer
+        startRecordingTimer(fieldName);
+        
+        updateVoiceUI(fieldName);
+        
+      } catch (error) {
+        handleVoiceError(fieldName, error);
+      }
+    }
+
+    function getSupportedMimeType() {
+      const types = [
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/ogg;codecs=opus',
+        'audio/mp4',
+        'audio/wav'
+      ];
+      
+      for (const type of types) {
+        if (MediaRecorder.isTypeSupported(type)) {
+          return type;
+        }
+      }
+      return 'audio/webm'; // fallback
+    }
+
+    function pauseVoiceRecording(fieldName) {
+      const recorder = AppState.mediaRecorders[fieldName];
+      if (!recorder || recorder.state !== 'recording') return;
+      
+      recorder.pause();
+      AppState.voiceStates[fieldName] = 'paused';
+      stopRecordingTimer(fieldName);
+      updateVoiceUI(fieldName);
+    }
+
+    function resumeVoiceRecording(fieldName) {
+      const recorder = AppState.mediaRecorders[fieldName];
+      if (!recorder || recorder.state !== 'paused') return;
+      
+      recorder.resume();
+      AppState.voiceStates[fieldName] = 'recording';
+      startRecordingTimer(fieldName);
+      updateVoiceUI(fieldName);
+    }
+
+    function cancelVoiceRecording(fieldName) {
+      const recorder = AppState.mediaRecorders[fieldName];
+      if (recorder) {
+        recorder.stop();
+        delete AppState.mediaRecorders[fieldName];
+      }
+      AppState.audioChunks[fieldName] = [];
+      delete AppState.voiceRecordings[fieldName];
+      delete AppState.voiceStates[fieldName];
+      stopRecordingTimer(fieldName);
+      updateVoiceUI(fieldName);
+    }
+
+    // ===== UNDO/REDO =====
+    function getUndoRedoState(fieldName) {
+      if (!AppState.undoRedoStates[fieldName]) {
+        AppState.undoRedoStates[fieldName] = { undo: null, redo: null };
+        AppState.undoRedoIndex[fieldName] = -1;
+      }
+      return AppState.undoRedoStates[fieldName];
+    }
+
+    function handleUndoRedoInput(fieldName, value) {
+      const state = getUndoRedoState(fieldName);
+      const index = AppState.undoRedoIndex[fieldName];
+      
+      // Save current state as undo if not already saved
+      if (index === -1) {
+        state.undo = { value: value };
+        state.redo = null;
+        AppState.undoRedoIndex[fieldName] = 0;
+      } else if (index === 0) {
+        // Replace undo with new current state
+        state.undo = { value: value };
+        state.redo = null;
+      } else {
+        // Discard redo, save new undo
+        state.redo = null;
+        state.undo = { value: value };
+        AppState.undoRedoIndex[fieldName] = index - 1;
+      }
+      
+      updateUndoRedoUI(fieldName);
+    }
+
+    function handleUndoRedoUndo(fieldName) {
+      const state = getUndoRedoState(fieldName);
+      const index = AppState.undoRedoIndex[fieldName];
+      
+      if (index <= 0) return;
+      
+      // Save current state as redo
+      state.redo = { value: document.getElementById(fieldName)?.value || '' };
+      state.undo = { value: state.undo.value };
+      AppState.undoRedoIndex[fieldName] = index - 1;
+      
+      // Restore undo
+      const input = document.getElementById(fieldName);
+      if (input) {
+        input.value = state.undo.value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      
+      updateUndoRedoUI(fieldName);
+    }
+
+    function handleUndoRedoRedo(fieldName) {
+      const state = getUndoRedoState(fieldName);
+      const index = AppState.undoRedoIndex[fieldName];
+      
+      if (index < 0) return;
+      
+      // Save current state as undo
+      state.undo = { value: document.getElementById(fieldName)?.value || '' };
+      state.redo = state.redo ? { value: state.redo.value } : null;
+      AppState.undoRedoIndex[fieldName] = index + 1;
+      
+      // Restore redo
+      const input = document.getElementById(fieldName);
+      if (input && state.redo) {
+        input.value = state.redo.value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      
+      updateUndoRedoUI(fieldName);
+    }
+
+    function updateUndoRedoUI(fieldName) {
+      const btn = document.querySelector(`.undo-redo-btn[data-target="${fieldName}"]`);
+      const tooltip = btn?.querySelector('.undo-redo-tooltip');
+      const state = getUndoRedoState(fieldName);
+      const index = AppState.undoRedoIndex[fieldName];
+      
+      const canUndo = index > 0;
+      const canRedo = index >= 0 && state.redo !== null;
+      
+      if (btn) {
+        btn.disabled = !canUndo;
+        btn.setAttribute('title', canUndo ? 'Undo' : 'Undo');
+        btn.querySelector('svg').setAttribute('d', canUndo ? 'M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3M9 10v8M12 3v5l3 3' : 'M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3M9 10v8M12 3v5l3 3');
+      }
+      
+      if (tooltip) {
+        tooltip.textContent = canUndo ? 'Undo' : 'Redo';
+        tooltip.classList.toggle('show', canRedo);
+      }
+    }
+
+    async function sendVoiceRecording(fieldName) {
+      const audioBlob = AppState.voiceRecordings[fieldName];
+      if (!audioBlob) return;
+      
+      const input = document.getElementById(fieldName);
+      if (!input) return;
+      
+      // Freeze input
+      input.readOnly = true;
+      AppState.voiceStates[fieldName] = 'processing';
+      updateVoiceUI(fieldName);
+      
+      try {
+        // Convert to base64
+        const arrayBuffer = await audioBlob.arrayBuffer();
+        const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
+        
+        // Check if running in local development (no google.script.run)
+        if (typeof google === 'undefined' || !google.script || !google.script.run) {
+          // Use local transcription server
+          const response = await fetch('http://localhost:3002/api/transcribe', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ audio: base64, mimeType: audioBlob.type })
+          });
+          
+          const result = await response.json();
+          
+          if (result.success && result.transcript) {
+            // Preserve original audio
+            // Populate transcript
+            input.value = result.transcript;
+            input.readOnly = false;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            
+            // Clear recording state but keep audio
+            AppState.voiceStates[fieldName] = 'completed';
+            updateVoiceUI(fieldName);
+          } else {
+            throw new Error(result.error || 'Transcription failed');
+          }
+        } else {
+          // Call Apps Script transcription endpoint (production)
+          const response = await google.script.run
+            .withSuccessHandler((result) => {
+              if (result.success && result.transcript) {
+                // Preserve original audio
+                // Populate transcript
+                input.value = result.transcript;
+                input.readOnly = false;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                
+                // Clear recording state but keep audio
+                AppState.voiceStates[fieldName] = 'completed';
+                updateVoiceUI(fieldName);
+              } else {
+                throw new Error(result.error || 'Transcription failed');
+              }
+            })
+            .withFailureHandler((error) => {
+              throw new Error(error.message || 'Transcription request failed');
+            })
+            .handleTranscription(base64, audioBlob.type);
+        }
+      } catch (error) {
+        input.readOnly = false;
+        AppState.voiceStates[fieldName] = 'error';
+        updateVoiceUI(fieldName);
+        alert(`Transcription failed: ${error.message}. Your recording is preserved.`);
+      }
+    }
+
+    function startRecordingTimer(fieldName) {
+      const timerEl = document.getElementById(`voiceTimer-${fieldName}`);
+      if (!timerEl) return;
+      
+      const startTime = AppState.recordingStartTimes[fieldName] || Date.now();
+      AppState.recordingTimers[fieldName] = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const minutes = Math.floor(elapsed / 60000);
+        const seconds = Math.floor((elapsed % 60000) / 1000);
+        timerEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      }, 1000);
+    }
+
+    function stopRecordingTimer(fieldName) {
+      if (AppState.recordingTimers[fieldName]) {
+        clearInterval(AppState.recordingTimers[fieldName]);
+        delete AppState.recordingTimers[fieldName];
+      }
+    }
+
+    function updateVoiceUI(fieldName) {
+      const btn = document.querySelector(`.voice-btn[data-target="${fieldName}"]`);
+      const controls = document.getElementById(`voiceControls-${fieldName}`);
+      const status = document.getElementById(`voiceStatus-${fieldName}`);
+      const pauseBtn = controls?.querySelector('.pause-btn');
+      const cancelBtn = controls?.querySelector('.cancel-btn');
+      const sendBtn = controls?.querySelector('.send-btn');
+      const state = AppState.voiceStates[fieldName] || 'idle';
+      
+      if (!btn || !controls) return;
+      
+      // Reset classes
+      btn.classList.remove('recording', 'paused', 'processing');
+      controls.classList.remove('visible');
+      pauseBtn?.classList.remove('hidden');
+      cancelBtn?.classList.remove('hidden');
+      sendBtn?.classList.add('hidden');
+      
+      if (state === 'idle') {
+        btn.querySelector('.mic-icon').classList.remove('hidden');
+        btn.querySelector('.stop-icon').classList.add('hidden');
+        btn.disabled = false;
+        status.textContent = '';
+      } else if (state === 'recording') {
+        btn.classList.add('recording');
+        btn.querySelector('.mic-icon').classList.add('hidden');
+        btn.querySelector('.stop-icon').classList.remove('hidden');
+        btn.disabled = true;
+        controls.classList.add('visible');
+        pauseBtn.textContent = 'Pause';
+        pauseBtn.querySelector('svg').innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+        status.innerHTML = '<span class="voice-timer" id="voiceTimer-' + fieldName + '">00:00</span>';
+      } else if (state === 'paused') {
+        btn.classList.add('paused');
+        btn.querySelector('.mic-icon').classList.add('hidden');
+        btn.querySelector('.stop-icon').classList.remove('hidden');
+        btn.disabled = true;
+        controls.classList.add('visible');
+        pauseBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Resume</span>';
+        cancelBtn.classList.remove('hidden');
+        sendBtn.classList.remove('hidden');
+        status.innerHTML = '<span class="voice-timer" id="voiceTimer-' + fieldName + '">00:00</span> (paused)';
+      } else if (state === 'processing') {
+        btn.classList.add('processing');
+        btn.querySelector('.mic-icon').classList.add('hidden');
+        btn.querySelector('.stop-icon').classList.remove('hidden');
+        btn.disabled = true;
+        controls.classList.add('visible');
+        pauseBtn.classList.add('hidden');
+        cancelBtn.classList.add('hidden');
+        sendBtn.classList.add('hidden');
+        status.textContent = 'Transcribing...';
+      } else if (state === 'completed') {
+        btn.querySelector('.mic-icon').classList.remove('hidden');
+        btn.querySelector('.stop-icon').classList.add('hidden');
+        btn.disabled = false;
+        controls.classList.remove('visible');
+        status.innerHTML = '<span style="color: var(--color-success);">✓ Transcribed</span>';
+      } else if (state === 'error') {
+        btn.querySelector('.mic-icon').classList.remove('hidden');
+        btn.querySelector('.stop-icon').classList.add('hidden');
+        btn.disabled = false;
+        controls.classList.remove('visible');
+        status.innerHTML = '<span style="color: var(--color-error);">✗ Failed - recording preserved</span>';
+      }
+      
+      // Re-attach timer element if needed
+      if (state === 'recording' || state === 'paused') {
+        const timerEl = document.getElementById(`voiceTimer-${fieldName}`);
+        if (timerEl && AppState.recordingTimers[fieldName]) {
+          // Timer is running, element exists
+        }
+      }
+    }
+
+    function handleVoiceError(fieldName, error) {
+      let message = 'Unable to access microphone. ';
+      if (error.name === 'NotAllowedError') {
+        message += 'Please allow microphone access in your browser settings.';
+      } else if (error.name === 'NotFoundError') {
+        message += 'No microphone found on this device.';
+      } else if (error.name === 'NotSupportedError') {
+        message += 'Voice recording is not supported in this browser.';
+      } else {
+        message += error.message;
+      }
+      alert(message);
+      AppState.voiceStates[fieldName] = 'error';
+      updateVoiceUI(fieldName);
+    }
+
+    // ===== REVIEW BUILDING =====
+    function buildReview() {
+      const data = AppState.formData;
+      let html = '';
+      
+      // Section 1
+      html += buildReviewGroup('Introduction', [
+        { label: 'Email', value: data.email }
+      ]);
+      
+      // Section 2
+      html += buildReviewGroup('About You', [
+        { label: 'Full Name', value: data.fullName },
+        { label: 'Personal Email', value: data.personalEmail },
+        { label: 'Personal Phone/WhatsApp', value: data.personalPhone },
+        { label: 'Owner Photos', value: formatFileCount(data.ownerPhotos) }
+      ]);
+      
+      // Section 3
+      html += buildReviewGroup('About Your Business', [
+        { label: 'Business Name', value: data.businessName },
+        { label: 'Business Description', value: data.businessAbout },
+        { label: 'Location', value: data.businessLocation },
+        { label: 'Service Areas', value: data.serviceAreas },
+        { label: 'Business Hours', value: data.businessHours },
+        { label: 'Business Phone', value: data.businessPhone },
+        { label: 'Business Email', value: data.businessEmail || '—' },
+        { label: 'Business WhatsApp', value: data.businessWhatsApp || '—' },
+        { label: 'Other Contact', value: data.otherContact || '—' },
+        { label: 'Business Photos', value: formatFileCount(data.businessPhotos) }
+      ]);
+      
+      // Section 4
+      html += buildReviewGroup('Existing Online Presence', [
+        { label: 'Website', value: data.website || '—' },
+        { label: 'Social Media', value: data.socialMedia || '—' },
+        { label: 'Marketplaces', value: data.marketplaces || '—' }
+      ]);
+      
+      // Section 5
+      const productsServices = data.productsServices || [];
+      let psHtml = '';
+      productsServices.forEach((ps, i) => {
+        psHtml += `<div style="margin-bottom: 16px; padding: 12px; background: var(--color-bg); border-radius: var(--radius-md);">
+          <strong>${ps.type === 'product' ? 'Product' : 'Service'} #${i + 1}: ${ps.name}</strong><br>
+          <small style="color: var(--color-text-secondary);">${ps.description}</small><br>
+          <small>Images: ${ps.images?.length || 0}</small>
+        </div>`;
+      });
+      html += buildReviewGroup('Products & Services', [
+        { label: 'Records', value: psHtml || '—', isHtml: true }
+      ]);
+      
+      // Section 6
+      const licences = data.licences || [];
+      let licHtml = '';
+      licences.forEach((lic, i) => {
+        licHtml += `<div style="margin-bottom: 12px; padding: 12px; background: var(--color-bg); border-radius: var(--radius-md);">
+          <small style="color: var(--color-text-secondary);">${lic.description}</small><br>
+          <small>Attachment: ${lic.attachment ? 'Yes' : 'No'}</small>
+        </div>`;
+      });
+      html += buildReviewGroup('Licences & Certifications', [
+        { label: 'Records', value: licHtml || '—', isHtml: true }
+      ]);
+      
+      // Section 7
+      html += buildReviewGroup('Something Extra', [
+        { label: 'Story', value: data.story || '—' },
+        { label: 'Additional Photos', value: formatFileCount(data.extraPhotos) }
+      ]);
+      
+      reviewContent.innerHTML = html;
+    }
+
+    function buildReviewGroup(title, items) {
+      let html = `<div class="review-group"><h3 class="review-group-title">${title}</h3>`;
+      items.forEach(item => {
+        const value = item.value || '—';
+        const displayValue = item.isHtml ? value : escapeHtml(value);
+        const emptyClass = value === '—' || value === '' ? ' empty' : '';
+        html += `<div class="review-item"><span class="review-label">${item.label}</span><span class="review-value${emptyClass}">${displayValue}</span></div>`;
+      });
+      html += '</div>';
+      return html;
+    }
+
+    function formatFileCount(fieldName) {
+      const files = AppState.uploadedFiles[fieldName] || [];
+      return files.length > 0 ? `${files.length} file(s)` : '—';
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ===== SUBMISSION =====
+    async function handleSubmit() {
+      // Final validation across all sections
+      const firstErrorSection = validateAllSections();
+      if (firstErrorSection !== null) {
+        navigate(firstErrorSection);
+        return;
+      }
+      
+      // Save all data
+      saveSectionData(AppState.currentSection);
+      
+      // Show loading
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite; width: 18px; height: 18px;"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-opacity="1"/></svg><span>Submitting...</span>';
+      
+      // Prepare submission data
+      const submissionData = {
+        ...AppState.formData,
+        submittedAt: new Date().toISOString(),
+        reviewStatus: 'New',
+        files: AppState.uploadedFiles,
+        voiceRecordings: Object.keys(AppState.voiceRecordings).length
+      };
+      
+      try {
+        // Upload all files first
+        const uploadedFiles = await uploadAllFiles();
+        submissionData.uploadedFiles = uploadedFiles;
+        
+        // Submit to backend
+        const result = await submitToBackend(submissionData);
+        
+        // Show success
+        showSubmissionSuccess(result);
+        
+      } catch (error) {
+        showSubmissionError(error);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Submit</span>';
+      }
+    }
+
+    async function uploadAllFiles() {
+      const results = {};
+      
+      for (const [fieldName, files] of Object.entries(AppState.uploadedFiles)) {
+        if (!files || files.length === 0) continue;
+        
+        results[fieldName] = [];
+        
+        for (const file of files) {
+          try {
+            // Convert base64 to blob for upload
+            const base64 = file.data.split(',')[1];
+            const response = await google.script.run
+              .withSuccessHandler((result) => result)
+              .withFailureHandler((error) => { throw new Error(error.message); })
+              .handleFileUpload(file.name, base64, file.type, 'onboarding-uploads');
+            
+            results[fieldName].push({
+              originalName: file.name,
+              type: file.type,
+              size: file.size,
+              url: response.url,
+              path: response.path
+            });
+          } catch (error) {
+            console.error(`Failed to upload ${file.name}:`, error);
+            results[fieldName].push({
+              originalName: file.name,
+              type: file.type,
+              size: file.size,
+              error: error.message
+            });
+          }
+        }
+      }
+      
+      return results;
+    }
+
+    function submitToBackend(data) {
+      return new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler((result) => {
+            if (result.success) resolve(result);
+            else reject(new Error(result.error || 'Submission failed'));
+          })
+          .withFailureHandler((error) => reject(new Error(error.message)))
+          .handleSubmission(JSON.stringify(data));
+      });
+    }
+
+    function showSubmissionSuccess(result) {
+      submissionIcon.className = 'submission-icon success';
+      submissionIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+      submissionTitle.textContent = 'Application Submitted!';
+      submissionMessage.textContent = 'Thank you for completing the iSellOnline merchant onboarding form.';
+      submissionDetails.innerHTML = `
+        <p><strong>Submission ID:</strong> ${result.id}</p>
+        <p><strong>Status:</strong> New</p>
+        <p>Our team will review your application and contact you at the email provided.</p>
+      `;
+      submissionOverlay.classList.add('visible');
+      
+      // Clear draft
+      clearDraft();
+    }
+
+    function showSubmissionError(error) {
+      submissionIcon.className = 'submission-icon error';
+      submissionIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+      submissionTitle.textContent = 'Submission Failed';
+      submissionMessage.textContent = 'There was an error submitting your application. Please try again.';
+      submissionDetails.innerHTML = `<p style="color: var(--color-error);">${escapeHtml(error.message)}</p>`;
+      submissionOverlay.classList.add('visible');
+    }
+
+    function closeSubmissionModal() {
+      submissionOverlay.classList.remove('visible');
+    }
+
+    // ===== HELP MODAL =====
+    function setupHelpModal() {
+      const helpBtn = document.getElementById('helpBtn');
+      const helpModalOverlay = document.getElementById('helpModalOverlay');
+      const helpModalClose = document.getElementById('helpModalClose');
+      
+      if (!helpBtn || !helpModalOverlay) return;
+      
+      helpBtn.addEventListener('click', () => {
+        helpModalOverlay.classList.add('open');
+      });
+      
+      helpModalClose.addEventListener('click', () => {
+        helpModalOverlay.classList.remove('open');
+      });
+      
+      helpModalOverlay.addEventListener('click', (e) => {
+        if (e.target === helpModalOverlay) {
+          helpModalOverlay.classList.remove('open');
+        }
+      });
+      
+      // Close on Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && helpModalOverlay.classList.contains('open')) {
+          helpModalOverlay.classList.remove('open');
+        }
+      });
+    }
+
+    // ===== DRAFT PERSISTENCE =====
+    function saveDraft() {
+      const draft = {
+        formData: AppState.formData,
+        uploadedFiles: AppState.uploadedFiles,
+        voiceRecordings: {}, // Don't persist audio blobs
+        voiceStates: AppState.voiceStates,
+        currentSection: AppState.currentSection,
+        productServiceCount: AppState.productServiceCount,
+        licenceCount: AppState.licenceCount,
+        timestamp: Date.now()
+      };
+      try {
+        localStorage.setItem('isellonline_onboarding_draft', JSON.stringify(draft));
+      } catch (e) {
+        console.warn('Failed to save draft:', e);
+      }
+    }
+
+    function loadDraft() {
+      try {
+        const draft = JSON.parse(localStorage.getItem('isellonline_onboarding_draft') || '{}');
+        if (!draft.formData) return;
+        
+        // Restore form data
+        AppState.formData = draft.formData || {};
+        AppState.uploadedFiles = draft.uploadedFiles || {};
+        AppState.voiceStates = draft.voiceStates || {};
+        AppState.currentSection = draft.currentSection || 1;
+        AppState.productServiceCount = draft.productServiceCount || 0;
+        AppState.licenceCount = draft.licenceCount || 0;
+        
+        // Restore form fields
+        Object.entries(AppState.formData).forEach(([name, value]) => {
+          const field = document.querySelector(`[name="${name}"]`);
+          if (field && field.type !== 'file') {
+            field.value = value;
+          }
+        });
+        
+        // Restore file previews
+        Object.entries(AppState.uploadedFiles).forEach(([fieldName, files]) => {
+          const previewsEl = document.getElementById(`previews-${fieldName}`);
+          const maxFiles = parseInt(document.querySelector(`input[name="${fieldName}"]`)?.dataset.maxFiles) || 1;
+          renderPreviews(fieldName, previewsEl, maxFiles);
+        });
+        
+        // Restore repeatable sections
+        if (AppState.formData.productsServices) {
+          // Clear default records
+          productServiceRecords.innerHTML = '';
+          AppState.productServiceCount = 0;
+          AppState.formData.productsServices.forEach(() => addProductServiceRecord());
+          // Fill in values
+          AppState.formData.productsServices.forEach((ps, i) => {
+            const typeEl = document.querySelector(`[name="ps_type_${i}"]`);
+            const nameEl = document.querySelector(`[name="ps_name_${i}"]`);
+            const descEl = document.querySelector(`[name="ps_desc_${i}"]`);
+            if (typeEl) typeEl.value = ps.type;
+            if (nameEl) nameEl.value = ps.name;
+            if (descEl) descEl.value = ps.description;
+          });
+        }
+        
+        if (AppState.formData.licences) {
+          licenceRecords.innerHTML = '';
+          AppState.licenceCount = 0;
+          AppState.formData.licences.forEach(() => addLicenceRecord());
+          AppState.formData.licences.forEach((lic, i) => {
+            const descEl = document.querySelector(`[name="lic_desc_${i}"]`);
+            if (descEl) descEl.value = lic.description;
+          });
+        }
+        
+        // Navigate to saved section
+        if (AppState.currentSection > 1) {
+          document.getElementById('section1').classList.remove('active');
+          document.getElementById(`section${AppState.currentSection}`).classList.add('active');
+          updateProgress();
+          updateNavigation();
+        }
+        
+      } catch (e) {
+        console.warn('Failed to load draft:', e);
+      }
+    }
+
+    function clearDraft() {
+      localStorage.removeItem('isellonline_onboarding_draft');
+      AppState.formData = {};
+      AppState.uploadedFiles = {};
+      AppState.voiceStates = {};
+      AppState.currentSection = 1;
+      AppState.productServiceCount = 0;
+      AppState.licenceCount = 0;
+    }
+
+    // ===== SPINNER ANIMATION =====
+    const style = document.createElement('style');
+    style.textContent = '@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }';
+    document.head.appendChild(style);
+
+    // ===== BEFORE UNLOAD WARNING =====
+    window.addEventListener('beforeunload', (e) => {
+      const hasData = Object.keys(AppState.formData).some(k => AppState.formData[k]) ||
+                     Object.values(AppState.uploadedFiles).some(arr => arr.length > 0);
+      if (hasData && AppState.currentSection < 8) {
+        e.preventDefault();
+        e.returnValue = 'You have unsaved changes. Are you sure you want to leave?';
+      }
+    });
+  </script>
+</body>
+</html>
