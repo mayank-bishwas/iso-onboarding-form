@@ -253,6 +253,25 @@
     .file-preview:hover .remove-btn { opacity: 1; }
     .file-preview .remove-btn:hover { background: var(--color-error); }
     .file-preview-caption { font-size: 0.75rem; color: var(--color-text-secondary); margin-top: 4px; text-align: center; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (min-width: 769px) {
+      .upload-slots { display: grid; grid-template-columns: repeat(var(--upload-slot-count), minmax(0, 1fr)); gap: 12px; margin-top: 10px; width: 100%; }
+      .upload-slot { position: relative; min-width: 0; height: 128px; }
+      .upload-slot .file-upload { height: 100%; padding: 10px; display: flex; align-items: center; justify-content: center; }
+      .upload-slot .file-upload-label { gap: 6px; }
+      .upload-slot .file-upload-icon { width: 28px; height: 28px; }
+      .upload-slot .file-upload-text { font-size: 0.8125rem; }
+      .upload-slot .file-upload-hint { display: block; font-size: 0.6875rem; text-align: center; }
+      .upload-slot .file-previews { position: absolute; inset: 0; z-index: 2; display: block; margin: 0; pointer-events: none; }
+      .upload-slot.has-file .file-upload-label { visibility: hidden; }
+      .upload-slot .file-preview { width: 100%; height: 100%; margin: 0; overflow: visible; }
+      .upload-slot .file-preview img { border-radius: var(--radius-md); object-fit: contain; background: #fff; }
+      .upload-slot .file-preview .remove-btn { top: 5px; right: 5px; width: 26px; height: 26px; opacity: 1; pointer-events: auto; background: rgba(0,0,0,0.72); }
+      .upload-slot .file-preview .remove-btn svg { width: 16px; height: 16px; }
+      .upload-slot .file-preview-caption { position: absolute; left: 4px; right: 4px; bottom: 4px; max-width: none; margin: 0; padding: 3px 5px; border-radius: 4px; background: rgba(255,255,255,0.92); }
+      .upload-slot .file-preview.document-preview { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 28px 8px 22px; background: var(--color-bg); }
+      .upload-slot .document-preview .file-type-icon { width: 32px; height: 38px; font-size: 0; color: var(--color-text-muted); }
+      .upload-slot .document-preview .file-type-icon svg { width: 30px; height: 36px; }
+    }
 
     /* ===== REPEATABLE RECORDS ===== */
     .repeatable-section { margin-top: 24px; }
@@ -481,15 +500,7 @@
 
             <div class="field-group">
               <label class="field-label">Owner photographs</label>
-              <div class="file-upload" id="upload-ownerPhotos">
-                <input type="file" id="ownerPhotos" name="ownerPhotos" accept="image/*" multiple data-max-files="2">
-                <label class="file-upload-label" for="ownerPhotos">
-                  <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 17"/></svg>
-                  <span class="file-upload-text">Add owner photographs</span>
-                  <span class="file-upload-hint">PNG, JPG up to 5MB each. 2 slots.</span>
-                </label>
-              </div>
-              <div class="file-previews" id="previews-ownerPhotos"></div>
+              <div class="upload-slots" data-upload-slots data-field-name="ownerPhotos" data-slot-count="2" data-accept="image/png,image/jpeg" data-kind="image"></div>
             </div>
           </section>
 
@@ -662,15 +673,7 @@
 
             <div class="field-group">
               <label class="field-label">Business photographs</label>
-              <div class="file-upload" id="upload-businessPhotos">
-                <input type="file" id="businessPhotos" name="businessPhotos" accept="image/*" multiple data-max-files="4">
-                <label class="file-upload-label" for="businessPhotos">
-                  <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 17"/></svg>
-                  <span class="file-upload-text">Add business photographs</span>
-                  <span class="file-upload-hint">PNG, JPG up to 5MB each. 4 slots.</span>
-                </label>
-              </div>
-              <div class="file-previews" id="previews-businessPhotos"></div>
+              <div class="upload-slots" data-upload-slots data-field-name="businessPhotos" data-slot-count="4" data-accept="image/png,image/jpeg" data-kind="image"></div>
             </div>
           </section>
 
@@ -822,15 +825,7 @@
 
             <div class="field-group">
               <label class="field-label">Additional photographs</label>
-              <div class="file-upload" id="upload-extraPhotos">
-                <input type="file" id="extraPhotos" name="extraPhotos" accept="image/*" multiple data-max-files="2">
-                <label class="file-upload-label" for="extraPhotos">
-                  <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 17"/></svg>
-                  <span class="file-upload-text">Add additional photographs</span>
-                  <span class="file-upload-hint">PNG, JPG up to 5MB each. 2 slots.</span>
-                </label>
-              </div>
-              <div class="file-previews" id="previews-extraPhotos"></div>
+              <div class="upload-slots" data-upload-slots data-field-name="extraPhotos" data-slot-count="4" data-accept="image/png,image/jpeg,application/pdf" data-kind="document"></div>
             </div>
           </section>
 
@@ -1254,8 +1249,8 @@
       const records = [];
       licenceRecords.querySelectorAll('.record').forEach((recordEl, index) => {
         const description = recordEl.querySelector('[name^="lic_desc_"]').value;
-        const attachment = AppState.uploadedFiles[`lic_attachment_${index}`] || null;
-        records.push({ description, attachment });
+        const attachments = AppState.uploadedFiles[`lic_attachment_${index}`] || [];
+        records.push({ description, attachment: attachments[0] || null, attachments });
       });
       return records;
     }
@@ -1329,25 +1324,17 @@
         </div>
         <div class="field-group">
           <label class="field-label">Images</label>
-          <div class="file-upload" id="upload-ps_images_${index}">
-            <input type="file" id="ps_images_${index}" name="ps_images_${index}" accept="image/*" multiple data-max-files="2" data-record-index="${index}">
-            <label class="file-upload-label" for="ps_images_${index}">
-              <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 17"/></svg>
-              <span class="file-upload-text">Add images</span>
-              <span class="file-upload-hint">PNG, JPG up to 5MB each. 2 slots.</span>
-            </label>
-          </div>
-          <div class="file-previews" id="previews-ps_images_${index}"></div>
+          <div class="upload-slots" data-upload-slots data-field-name="ps_images_${index}" data-slot-count="2" data-accept="image/png,image/jpeg" data-kind="image"></div>
         </div>
       `;
       
       productServiceRecords.appendChild(recordEl);
       
       // Setup remove button
-      recordEl.querySelector('.remove-record-btn').addEventListener('click', () => removeProductServiceRecord(index));
+      recordEl.querySelector('.remove-record-btn').addEventListener('click', () => removeProductServiceRecord(Number(recordEl.dataset.index)));
       
       // Setup file upload for this record
-      setupFileUploadForElement(recordEl.querySelector('.file-upload'));
+      setupUploadSlotsForElement(recordEl.querySelector('.upload-slots'));
       
       // Setup voice inputs for this record
       setupVoiceInputsForElement(recordEl);
@@ -1371,9 +1358,12 @@
     function removeProductServiceRecord(index) {
       const recordEl = productServiceRecords.querySelector(`.record[data-index="${index}"]`);
       if (recordEl) {
+        delete AppState.uploadedFiles[`ps_images_${index}`];
         recordEl.remove();
         // Re-index remaining records
         reindexProductServiceRecords();
+        AppState.formData.productsServices = getProductServiceRecords();
+        saveDraft();
       }
       updateAddButtonStates();
       updateProgress();
@@ -1381,6 +1371,15 @@
 
     function reindexProductServiceRecords() {
       const records = productServiceRecords.querySelectorAll('.record');
+      const filesByRecord = [...records].map((recordEl, newIndex) => ({
+        newIndex,
+        files: AppState.uploadedFiles[`ps_images_${recordEl.dataset.index}`]
+      }));
+      Object.keys(AppState.uploadedFiles).filter(key => /^ps_images_\d+$/.test(key)).forEach(key => delete AppState.uploadedFiles[key]);
+      filesByRecord.forEach(({ newIndex, files }) => {
+        if (files) AppState.uploadedFiles[`ps_images_${newIndex}`] = files;
+      });
+
       records.forEach((recordEl, newIndex) => {
         recordEl.dataset.index = newIndex;
         recordEl.querySelector('.record-number').textContent = `Product/Service #${newIndex + 1}`;
@@ -1388,6 +1387,18 @@
         // Update all name attributes and IDs
         const inputs = recordEl.querySelectorAll('input, textarea, select');
         inputs.forEach(input => {
+          if (input.type === 'file') {
+            const slotIndex = input.dataset.slotIndex;
+            const fieldName = `ps_images_${newIndex}`;
+            input.name = fieldName;
+            input.dataset.fieldName = fieldName;
+            input.id = `${fieldName}-slot-${slotIndex}`;
+            const uploadEl = input.closest('.file-upload');
+            uploadEl.id = `upload-${input.id}`;
+            uploadEl.querySelector('label').setAttribute('for', input.id);
+            uploadEl.parentElement.querySelector('.file-previews').id = `previews-${input.id}`;
+            return;
+          }
           const oldName = input.name;
           if (oldName) {
             const newName = oldName.replace(/\d+$/, newIndex);
@@ -1399,6 +1410,7 @@
         // Update labels
         const labels = recordEl.querySelectorAll('label[for]');
         labels.forEach(label => {
+          if (label.closest('.file-upload')) return;
           const oldFor = label.getAttribute('for');
           if (oldFor) {
             label.setAttribute('for', oldFor.replace(/\d+$/, newIndex));
@@ -1420,23 +1432,6 @@
         // Update hint ID
         const hintEl = recordEl.querySelector('[id^="ps_hint_"]');
         if (hintEl) hintEl.id = `ps_hint_${newIndex}`;
-        
-        // Update file upload
-        const fileUpload = recordEl.querySelector('.file-upload');
-        if (fileUpload) fileUpload.id = `upload-ps_images_${newIndex}`;
-        
-        const fileInput = recordEl.querySelector('input[type="file"]');
-        if (fileInput) {
-          fileInput.id = `ps_images_${newIndex}`;
-          fileInput.name = `ps_images_${newIndex}`;
-          fileInput.dataset.recordIndex = newIndex;
-        }
-        
-        const fileLabel = recordEl.querySelector('label[for^="ps_images_"]');
-        if (fileLabel) fileLabel.setAttribute('for', `ps_images_${newIndex}`);
-        
-        const previews = recordEl.querySelector('.file-previews');
-        if (previews) previews.id = `previews-ps_images_${newIndex}`;
         
         // Update remove button
         const removeBtn = recordEl.querySelector('.remove-record-btn');
@@ -1477,25 +1472,17 @@
         </div>
         <div class="field-group">
           <label class="field-label">Attachment (1 image OR 1 PDF)</label>
-          <div class="file-upload" id="upload-lic_attachment_${index}">
-            <input type="file" id="lic_attachment_${index}" name="lic_attachment_${index}" accept="image/*,application/pdf" data-max-files="1" data-record-index="${index}">
-            <label class="file-upload-label" for="lic_attachment_${index}">
-              <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 17"/></svg>
-              <span class="file-upload-text">Add attachment</span>
-              <span class="file-upload-hint">Image (PNG, JPG) or PDF up to 10MB. 1 slot.</span>
-            </label>
-          </div>
-          <div class="file-previews" id="previews-lic_attachment_${index}"></div>
+          <div class="upload-slots" data-upload-slots data-field-name="lic_attachment_${index}" data-slot-count="2" data-accept="image/png,image/jpeg,application/pdf" data-kind="document"></div>
         </div>
       `;
       
       licenceRecords.appendChild(recordEl);
       
       // Setup remove button
-      recordEl.querySelector('.remove-record-btn').addEventListener('click', () => removeLicenceRecord(index));
+      recordEl.querySelector('.remove-record-btn').addEventListener('click', () => removeLicenceRecord(Number(recordEl.dataset.index)));
       
       // Setup file upload
-      setupFileUploadForElement(recordEl.querySelector('.file-upload'));
+      setupUploadSlotsForElement(recordEl.querySelector('.upload-slots'));
       
       // Setup voice inputs
       setupVoiceInputsForElement(recordEl);
@@ -1504,19 +1491,43 @@
     function removeLicenceRecord(index) {
       const recordEl = licenceRecords.querySelector(`.record[data-index="${index}"]`);
       if (recordEl) {
+        delete AppState.uploadedFiles[`lic_attachment_${index}`];
         recordEl.remove();
         reindexLicenceRecords();
+        AppState.formData.licences = getLicenceRecords();
+        saveDraft();
       }
     }
 
     function reindexLicenceRecords() {
       const records = licenceRecords.querySelectorAll('.record');
+      const filesByRecord = [...records].map((recordEl, newIndex) => ({
+        newIndex,
+        files: AppState.uploadedFiles[`lic_attachment_${recordEl.dataset.index}`]
+      }));
+      Object.keys(AppState.uploadedFiles).filter(key => /^lic_attachment_\d+$/.test(key)).forEach(key => delete AppState.uploadedFiles[key]);
+      filesByRecord.forEach(({ newIndex, files }) => {
+        if (files) AppState.uploadedFiles[`lic_attachment_${newIndex}`] = files;
+      });
+
       records.forEach((recordEl, newIndex) => {
         recordEl.dataset.index = newIndex;
         recordEl.querySelector('.record-number').textContent = `Licence/Certification #${newIndex + 1}`;
         
         const inputs = recordEl.querySelectorAll('input, textarea, select');
         inputs.forEach(input => {
+          if (input.type === 'file') {
+            const slotIndex = input.dataset.slotIndex;
+            const fieldName = `lic_attachment_${newIndex}`;
+            input.name = fieldName;
+            input.dataset.fieldName = fieldName;
+            input.id = `${fieldName}-slot-${slotIndex}`;
+            const uploadEl = input.closest('.file-upload');
+            uploadEl.id = `upload-${input.id}`;
+            uploadEl.querySelector('label').setAttribute('for', input.id);
+            uploadEl.parentElement.querySelector('.file-previews').id = `previews-${input.id}`;
+            return;
+          }
           const oldName = input.name;
           if (oldName) {
             const newName = oldName.replace(/\d+$/, newIndex);
@@ -1527,6 +1538,7 @@
         
         const labels = recordEl.querySelectorAll('label[for]');
         labels.forEach(label => {
+          if (label.closest('.file-upload')) return;
           const oldFor = label.getAttribute('for');
           if (oldFor) label.setAttribute('for', oldFor.replace(/\d+$/, newIndex));
         });
@@ -1536,22 +1548,6 @@
         
         const statusEls = recordEl.querySelectorAll('[id^="voiceStatus-"], [id^="voiceTimer-"]');
         statusEls.forEach(el => el.id = el.id.replace(/\d+$/, newIndex));
-        
-        const fileUpload = recordEl.querySelector('.file-upload');
-        if (fileUpload) fileUpload.id = `upload-lic_attachment_${newIndex}`;
-        
-        const fileInput = recordEl.querySelector('input[type="file"]');
-        if (fileInput) {
-          fileInput.id = `lic_attachment_${newIndex}`;
-          fileInput.name = `lic_attachment_${newIndex}`;
-          fileInput.dataset.recordIndex = newIndex;
-        }
-        
-        const fileLabel = recordEl.querySelector('label[for^="lic_attachment_"]');
-        if (fileLabel) fileLabel.setAttribute('for', `lic_attachment_${newIndex}`);
-        
-        const previews = recordEl.querySelector('.file-previews');
-        if (previews) previews.id = `previews-lic_attachment_${newIndex}`;
         
         const removeBtn = recordEl.querySelector('.remove-record-btn');
         if (removeBtn) removeBtn.dataset.index = newIndex;
@@ -1566,7 +1562,44 @@
 
     // ===== FILE UPLOADS =====
     function setupFileUploads() {
-      document.querySelectorAll('.file-upload').forEach(setupFileUploadForElement);
+      document.querySelectorAll('[data-upload-slots]').forEach(setupUploadSlotsForElement);
+    }
+
+    function setupUploadSlotsForElement(slotsEl) {
+      if (!slotsEl || slotsEl.dataset.initialized) return;
+      slotsEl.dataset.initialized = 'true';
+
+      const fieldName = slotsEl.dataset.fieldName;
+      const slotCount = parseInt(slotsEl.dataset.slotCount, 10);
+      const accept = slotsEl.dataset.accept;
+      const kind = slotsEl.dataset.kind;
+      slotsEl.style.setProperty('--upload-slot-count', slotCount);
+      slotsEl.innerHTML = Array.from({ length: slotCount }, (_, slotIndex) => {
+        const inputId = `${fieldName}-slot-${slotIndex}`;
+        const icon = kind === 'document'
+          ? '<svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/></svg>'
+          : '<svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 17"/></svg>';
+        const instruction = kind === 'document' ? 'Choose file' : 'Choose image';
+        const formatHint = accept.includes('application/pdf')
+          ? 'PNG, JPG or PDF - Max 5 MB'
+          : 'PNG or JPG - Max 5 MB';
+
+        return `
+          <div class="upload-slot">
+            <div class="file-upload" id="upload-${inputId}">
+              <input type="file" id="${inputId}" name="${fieldName}" accept="${accept}" data-field-name="${fieldName}" data-slot-index="${slotIndex}" data-max-files="${slotCount}">
+              <label class="file-upload-label" for="${inputId}">
+                ${icon}
+                <span class="file-upload-text">${instruction}</span>
+                <span class="file-upload-hint">${formatHint}</span>
+              </label>
+            </div>
+            <div class="file-previews" id="previews-${inputId}"></div>
+          </div>
+        `;
+      }).join('');
+
+      slotsEl.querySelectorAll('.file-upload').forEach(setupFileUploadForElement);
     }
 
     function setupFileUploadForElement(uploadEl) {
@@ -1574,12 +1607,14 @@
       uploadEl.dataset.initialized = 'true';
       
       const input = uploadEl.querySelector('input[type="file"]');
-      const previewsEl = document.getElementById(uploadEl.id.replace('upload-', 'previews-'));
+      const slotEl = uploadEl.closest('.upload-slot');
+      const previewsEl = slotEl.querySelector('.file-previews');
       const maxFiles = parseInt(input.dataset.maxFiles) || 1;
-      const fieldName = input.name;
+      const getFieldName = () => input.dataset.fieldName || input.name;
+      const getSlotIndex = () => parseInt(input.dataset.slotIndex, 10);
       
-      if (!AppState.uploadedFiles[fieldName]) {
-        AppState.uploadedFiles[fieldName] = [];
+      if (!AppState.uploadedFiles[getFieldName()]) {
+        AppState.uploadedFiles[getFieldName()] = [];
       }
       
       // Drag and drop
@@ -1595,35 +1630,37 @@
       uploadEl.addEventListener('drop', (e) => {
         e.preventDefault();
         uploadEl.classList.remove('drag-over');
-        handleFiles(e.dataTransfer.files, fieldName, maxFiles, previewsEl);
+        handleFiles(e.dataTransfer.files, maxFiles, previewsEl, getSlotIndex(), input);
       });
       
       // File input change
       input.addEventListener('change', (e) => {
-        handleFiles(e.target.files, fieldName, maxFiles, previewsEl);
+        handleFiles(e.target.files, maxFiles, previewsEl, getSlotIndex(), input);
         // Reset input to allow same file selection again
         e.target.value = '';
       });
       
       // Render existing previews
-      renderPreviews(fieldName, previewsEl, maxFiles);
+      renderPreviews(getFieldName(), previewsEl, maxFiles, getSlotIndex());
     }
 
-    function handleFiles(files, fieldName, maxFiles, previewsEl) {
-      const currentCount = AppState.uploadedFiles[fieldName]?.length || 0;
-      const availableSlots = maxFiles - currentCount;
-      
-      if (availableSlots <= 0) {
-        alert(`Maximum ${maxFiles} file(s) allowed for this field.`);
+    function handleFiles(files, maxFiles, previewsEl, slotIndex, input) {
+      const fieldName = input.dataset.fieldName || input.name;
+      const uploadedFiles = AppState.uploadedFiles[fieldName] || [];
+      const slotOccupied = uploadedFiles.some((file, index) => (file.slotIndex ?? index) === slotIndex);
+
+      if (slotOccupied || uploadedFiles.length >= maxFiles) {
+        alert('Remove the current file before adding another to this slot.');
         return;
       }
       
-      const filesArray = Array.from(files).slice(0, availableSlots);
+      const filesArray = Array.from(files).slice(0, 1);
+      if (!filesArray.length) return;
+      if (files.length > 1) alert('Each upload slot accepts one file.');
       
       filesArray.forEach(file => {
         // Validate file type
-        const accept = document.querySelector(`input[name="${fieldName}"]`)?.accept || 'image/*';
-        const allowedTypes = accept.split(',').map(t => t.trim());
+        const allowedTypes = input.accept.split(',').map(t => t.trim());
         const isValidType = allowedTypes.some(type => {
           if (type.endsWith('/*')) return file.type.startsWith(type.slice(0, -1));
           return file.type === type;
@@ -1634,10 +1671,9 @@
           return;
         }
         
-        // Validate file size (5MB for images, 10MB for PDFs)
-        const maxSize = file.type === 'application/pdf' ? 10 * 1024 * 1024 : 5 * 1024 * 1024;
+        const maxSize = 5 * 1024 * 1024;
         if (file.size > maxSize) {
-          alert(`File too large: ${file.name} (max ${maxSize / 1024 / 1024}MB)`);
+          alert(`File too large: ${file.name} (max 5MB)`);
           return;
         }
         
@@ -1649,56 +1685,80 @@
             type: file.type,
             size: file.size,
             data: e.target.result, // base64
-            lastModified: file.lastModified
+            lastModified: file.lastModified,
+            slotIndex
           };
           
-          AppState.uploadedFiles[fieldName].push(fileData);
-          renderPreviews(fieldName, previewsEl, maxFiles);
+          AppState.uploadedFiles[fieldName] = [...(AppState.uploadedFiles[fieldName] || []), fileData];
+          renderPreviews(fieldName, previewsEl, maxFiles, slotIndex);
+          saveDraft();
         };
         reader.readAsDataURL(file);
       });
     }
 
-    function renderPreviews(fieldName, previewsEl, maxFiles) {
+    function renderPreviews(fieldName, previewsEl, maxFiles, slotIndex) {
       if (!previewsEl) return;
       
       const files = AppState.uploadedFiles[fieldName] || [];
       previewsEl.innerHTML = '';
-      
-      files.forEach((file, index) => {
-        const previewEl = document.createElement('div');
-        previewEl.className = 'file-preview';
-        previewEl.innerHTML = `
-          ${file.type.startsWith('image/') 
-            ? `<img src="${file.data}" alt="${file.name}">`
-            : `<div class="file-type-icon">📄</div>`
-          }
-          <button type="button" class="remove-btn" aria-label="Remove ${file.name}" data-field="${fieldName}" data-index="${index}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-          <div class="file-preview-caption" title="${file.name}">${file.name}</div>
-        `;
-        previewsEl.appendChild(previewEl);
+      const fileIndex = files.findIndex((file, index) => (file.slotIndex ?? index) === slotIndex);
+      const file = files[fileIndex];
+      previewsEl.closest('.upload-slot').classList.toggle('has-file', Boolean(file));
+      if (!file) return;
+
+      const previewEl = document.createElement('div');
+      previewEl.className = `file-preview${file.type === 'application/pdf' ? ' document-preview' : ''}`;
+      if (file.type.startsWith('image/')) {
+        const image = document.createElement('img');
+        image.src = file.data;
+        image.alt = file.name;
+        previewEl.appendChild(image);
+      } else {
+        const documentIcon = document.createElement('div');
+        documentIcon.className = 'file-type-icon';
+        documentIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/></svg>';
+        previewEl.appendChild(documentIcon);
+      }
+
+      const removeButton = document.createElement('button');
+      removeButton.type = 'button';
+      removeButton.className = 'remove-btn';
+      removeButton.setAttribute('aria-label', `Remove ${file.name}`);
+      removeButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      removeButton.addEventListener('click', event => {
+        event.stopPropagation();
+        const input = previewsEl.closest('.upload-slot')?.querySelector('input[type="file"]');
+        if (input) {
+          removeFile(input.dataset.fieldName || input.name, parseInt(input.dataset.slotIndex, 10));
+        }
       });
-      
-      // Add remove handlers
-      previewsEl.querySelectorAll('.remove-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const field = btn.dataset.field;
-          const index = parseInt(btn.dataset.index);
-          removeFile(field, index);
-        });
-      });
+      previewEl.appendChild(removeButton);
+
+      const caption = document.createElement('div');
+      caption.className = 'file-preview-caption';
+      caption.title = file.name;
+      caption.textContent = file.name;
+      previewEl.appendChild(caption);
+      previewsEl.appendChild(previewEl);
     }
 
-    function removeFile(fieldName, index) {
-      if (AppState.uploadedFiles[fieldName]) {
-        AppState.uploadedFiles[fieldName].splice(index, 1);
-        const previewsEl = document.getElementById(`previews-${fieldName}`);
-        const maxFiles = parseInt(document.querySelector(`input[name="${fieldName}"]`)?.dataset.maxFiles) || 1;
-        renderPreviews(fieldName, previewsEl, maxFiles);
+    function removeFile(fieldName, slotIndex) {
+      if (!AppState.uploadedFiles[fieldName]) return;
+
+      AppState.uploadedFiles[fieldName] = AppState.uploadedFiles[fieldName].filter((file, index) => {
+        return (file.slotIndex ?? index) !== slotIndex;
+      });
+      const slotEl = [...document.querySelectorAll('.upload-slot')].find(slot => {
+        const input = slot.querySelector('input[type="file"]');
+        return input?.dataset.fieldName === fieldName && parseInt(input.dataset.slotIndex, 10) === slotIndex;
+      });
+      const input = slotEl?.querySelector('input[type="file"]');
+      const previewsEl = slotEl?.querySelector('.file-previews');
+      if (input && previewsEl) {
+        renderPreviews(fieldName, previewsEl, parseInt(input.dataset.maxFiles, 10) || 1, slotIndex);
       }
+      saveDraft();
     }
 
     // ===== VOICE INPUT =====
@@ -2426,6 +2486,13 @@
         AppState.voiceStates = draft.voiceStates || {};
         AppState.productServiceCount = draft.productServiceCount || 0;
         AppState.licenceCount = draft.licenceCount || 0;
+
+        Object.values(AppState.uploadedFiles).forEach(files => {
+          if (!Array.isArray(files)) return;
+          files.forEach((file, index) => {
+            if (!Number.isInteger(file.slotIndex)) file.slotIndex = index;
+          });
+        });
         
         // Restore form fields
         Object.entries(AppState.formData).forEach(([name, value]) => {
@@ -2436,10 +2503,10 @@
         });
         
         // Restore file previews
-        Object.entries(AppState.uploadedFiles).forEach(([fieldName, files]) => {
-          const previewsEl = document.getElementById(`previews-${fieldName}`);
-          const maxFiles = parseInt(document.querySelector(`input[name="${fieldName}"]`)?.dataset.maxFiles) || 1;
-          renderPreviews(fieldName, previewsEl, maxFiles);
+        document.querySelectorAll('.upload-slot').forEach(slotEl => {
+          const input = slotEl.querySelector('input[type="file"]');
+          const previewsEl = slotEl.querySelector('.file-previews');
+          renderPreviews(input.dataset.fieldName || input.name, previewsEl, parseInt(input.dataset.maxFiles, 10) || 1, parseInt(input.dataset.slotIndex, 10));
         });
         
         // Restore repeatable sections
