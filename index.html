@@ -914,6 +914,7 @@
       visitedSections: new Set(), // Sections the user has navigated to
       completedSections: new Set(), // Sections with all required fields valid
       errorSections: new Set(), // Sections with missing required info after submission attempt
+      submissionAttempted: false,
     };
 
     // ===== DOM ELEMENTS =====
@@ -1008,39 +1009,83 @@
         { label: 'Submit', target: 8 },
       ];
       
-      container.innerHTML = '';
+      if (container.children.length !== steps.length) {
+        container.innerHTML = '';
+        steps.forEach(step => {
+          const stepEl = document.createElement('div');
+          stepEl.dataset.target = step.target;
+          stepEl.setAttribute('role', 'tab');
+          stepEl.tabIndex = 0;
+          stepEl.innerHTML = `
+            <div class="progress-step-dot"></div>
+            <span class="progress-step-label">${step.label}</span>
+          `;
+          container.appendChild(stepEl);
+        });
+      }
+
       steps.forEach((step, index) => {
-        const stepEl = document.createElement('div');
-        stepEl.dataset.target = step.target;
-        stepEl.setAttribute('role', 'tab');
+        const stepEl = container.children[index];
         stepEl.setAttribute('aria-selected', step.target === AppState.currentSection ? 'true' : 'false');
-        stepEl.tabIndex = 0;
-        
-        // Determine step state
+
         let stepClass = 'progress-step';
-        if (step.target === AppState.currentSection) {
-          stepClass += ' current';
-        } else if (AppState.errorSections.has(step.target)) {
+        if (AppState.errorSections.has(step.target)) {
           stepClass += ' error';
         } else if (AppState.completedSections.has(step.target)) {
           stepClass += ' completed';
+        } else if (step.target === AppState.currentSection) {
+          stepClass += ' current';
         } else if (AppState.visitedSections.has(step.target)) {
           stepClass += ' visited';
         }
         
         stepEl.className = stepClass;
-        
-        stepEl.innerHTML = `
-          <div class="progress-step-dot"></div>
-          <span class="progress-step-label">${step.label}</span>
-        `;
-        
-        container.appendChild(stepEl);
       });
     }
 
     function updateProgress() {
+      recalculateProgressStates();
       renderProgressSteps();
+    }
+
+    function sectionHasMissingRequiredInformation(sectionNumber) {
+      const sectionEl = document.getElementById(`section${sectionNumber}`);
+      if (!sectionEl) return false;
+
+      const requiredFields = [...sectionEl.querySelectorAll('[required]')];
+      const hasInvalidRequiredField = requiredFields.some(field => {
+        const value = field.value.trim();
+        return !value || (field.type === 'email' && !isValidEmail(value));
+      });
+
+      if (hasInvalidRequiredField) return true;
+      if (sectionNumber === 5) {
+        const recordCount = productServiceRecords.querySelectorAll('.record').length;
+        return recordCount < 3 || recordCount > 9;
+      }
+
+      return false;
+    }
+
+    function recalculateProgressStates() {
+      for (let sectionNumber = 1; sectionNumber <= 7; sectionNumber++) {
+        const sectionEl = document.getElementById(`section${sectionNumber}`);
+        const hasRequiredFields = Boolean(sectionEl?.querySelector('[required]')) || sectionNumber === 5;
+        const hasMissingRequiredInformation = sectionHasMissingRequiredInformation(sectionNumber);
+        const isComplete = hasRequiredFields && !hasMissingRequiredInformation;
+
+        if (isComplete) {
+          AppState.completedSections.add(sectionNumber);
+          AppState.errorSections.delete(sectionNumber);
+        } else {
+          AppState.completedSections.delete(sectionNumber);
+          if (AppState.submissionAttempted && hasMissingRequiredInformation) {
+            AppState.errorSections.add(sectionNumber);
+          } else {
+            AppState.errorSections.delete(sectionNumber);
+          }
+        }
+      }
     }
 
     function updateNavigation() {
@@ -1159,6 +1204,14 @@
         if (['businessAbout', 'socialMedia', 'marketplaces', 'story'].includes(e.target.id)) {
           handleUndoRedoInput(e.target.id);
         }
+        updateProgress();
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      if (e.target.matches('input, textarea, select')) {
+        clearFieldError(e.target);
+        updateProgress();
       }
     });
 
@@ -1312,6 +1365,7 @@
       });
       
       updateAddButtonStates();
+      updateProgress();
     }
 
     function removeProductServiceRecord(index) {
@@ -1322,6 +1376,7 @@
         reindexProductServiceRecords();
       }
       updateAddButtonStates();
+      updateProgress();
     }
 
     function reindexProductServiceRecords() {
@@ -2192,6 +2247,8 @@
     // ===== SUBMISSION =====
     async function handleSubmit() {
       // Final validation across all sections
+      AppState.submissionAttempted = true;
+      updateProgress();
       const firstErrorSection = validateAllSections();
       if (firstErrorSection !== null) {
         navigate(firstErrorSection);
