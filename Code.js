@@ -7,6 +7,8 @@
 const CONFIG = {
   GEMINI_API_KEY: PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY'),
   GEMINI_MODEL: PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL'),
+  OPENROUTER_API_KEY: PropertiesService.getScriptProperties().getProperty('OPENROUTER_API_KEY'),
+  OPENROUTER_MODEL: PropertiesService.getScriptProperties().getProperty('OPENROUTER_MODEL'),
   SUPABASE_URL: PropertiesService.getScriptProperties().getProperty('SUPABASE_URL'),
   SUPABASE_SERVICE_ROLE_KEY: PropertiesService.getScriptProperties().getProperty('SUPABASE_SERVICE_ROLE_KEY'),
   SHEETS_SPREADSHEET_ID: PropertiesService.getScriptProperties().getProperty('SHEETS_SPREADSHEET_ID'),
@@ -57,7 +59,12 @@ function transcribeAudio(audioBase64, mimeType) {
 
   const audioBytes = Utilities.base64Decode(audioBase64);
   const audioBlob = Utilities.newBlob(audioBytes, mimeType || 'audio/webm', 'recording');
-  return callGeminiTranscription(audioBlob);
+  try {
+    return callGeminiTranscription(audioBlob);
+  } catch (error) {
+    if (!isGeminiQuotaLimitError(error)) throw error;
+    return callOpenRouterTranscription(audioBlob);
+  }
 }
 
 function callGeminiTranscription(audioBlob) {
@@ -74,7 +81,7 @@ function callGeminiTranscription(audioBlob) {
         text: 'Transcribe the audio verbatim. Return only the spoken words, without commentary.'
       }, {
         inlineData: {
-          mimeType: audioBlob.getContentType(),
+          mimeType: audioBlob.getContentType().split(';', 1)[0],
           data: Utilities.base64Encode(audioBlob.getBytes())
         }
       }]
@@ -95,9 +102,15 @@ function callGeminiTranscription(audioBlob) {
   };
   
   const response = UrlFetchApp.fetch(url, options);
-  const responseJson = JSON.parse(response.getContentText());
+  let responseJson = {};
+  try {
+    responseJson = JSON.parse(response.getContentText());
+  } catch (_) {}
   if (response.getResponseCode() >= 400) {
-    throw new Error(`Gemini API request failed (${response.getResponseCode()}): ${responseJson.error?.message || 'Unknown error'}`);
+    const error = new Error('Gemini transcription failed.');
+    error.statusCode = response.getResponseCode();
+    error.providerError = responseJson.error || {};
+    throw error;
   }
   
   if (responseJson.candidates && responseJson.candidates[0]?.content?.parts) {
@@ -106,12 +119,68 @@ function callGeminiTranscription(audioBlob) {
       .join('')
       .trim();
     if (!transcript) {
-      throw new Error('Gemini returned an empty transcription');
+      return { success: false, code: 'NO_SPEECH', error: 'No speech was detected.' };
     }
     return { transcript, success: true };
   }
   
   throw new Error('No transcription returned from Gemini API');
+}
+
+function isGeminiQuotaLimitError(error) {
+  const providerError = error.providerError || {};
+  return error.statusCode === 429 ||
+    Number(providerError.code) === 429 ||
+    /^(RESOURCE_EXHAUSTED|TOO_MANY_REQUESTS)$/i.test(providerError.status || '') ||
+    /(quota|rate.?limit|too many requests)/i.test(providerError.message || '');
+}
+
+function getAudioFormat(mimeType) {
+  const mediaType = String(mimeType || '').split(';', 1)[0].trim().toLowerCase();
+  if (!mediaType.startsWith('audio/')) {
+    throw new Error('The recording format is not supported for transcription.');
+  }
+  const subtype = mediaType.slice('audio/'.length);
+  const formats = {
+    mpeg: 'mp3',
+    'x-wav': 'wav',
+    wave: 'wav'
+  };
+  return formats[subtype] || subtype;
+}
+
+function callOpenRouterTranscription(audioBlob) {
+  if (!CONFIG.OPENROUTER_API_KEY) {
+    throw new Error('Transcription service is temporarily unavailable.');
+  }
+  const payload = {
+    model: CONFIG.OPENROUTER_MODEL || 'qwen/qwen3-asr-0.6b',
+    input_audio: {
+      data: Utilities.base64Encode(audioBlob.getBytes()),
+      format: getAudioFormat(audioBlob.getContentType())
+    }
+  };
+  const response = UrlFetchApp.fetch('https://openrouter.ai/api/v1/audio/transcriptions', {
+    method: 'post',
+    contentType: 'application/json',
+    headers: {
+      Authorization: `Bearer ${CONFIG.OPENROUTER_API_KEY}`
+    },
+    muteHttpExceptions: true,
+    payload: JSON.stringify(payload)
+  });
+  if (response.getResponseCode() >= 400) {
+    throw new Error('Transcription service is temporarily unavailable.');
+  }
+  let responseJson = {};
+  try {
+    responseJson = JSON.parse(response.getContentText());
+  } catch (_) {}
+  const transcript = String(responseJson.text || '').trim();
+  if (!transcript) {
+    return { success: false, code: 'NO_SPEECH', error: 'No speech was detected.' };
+  }
+  return { transcript, success: true };
 }
 
 // ===== FILE UPLOAD TO SUPABASE =====

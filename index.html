@@ -1967,9 +1967,7 @@
             type: mediaRecorder.mimeType || mimeType || 'audio/webm'
           });
           if (!audioBlob.size) {
-            AppState.voiceStates[fieldName] = 'idle';
-            AppState.voiceErrors[fieldName] = 'The recording was empty. Please try again.';
-            updateVoiceUI(fieldName);
+            showNoSpeechFeedback(fieldName);
             return;
           }
           AppState.voiceRecordings[fieldName] = audioBlob;
@@ -2148,7 +2146,7 @@
           binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
         }
         const base64 = btoa(binary);
-        const mimeType = audioBlob.type.split(';', 1)[0] || 'audio/webm';
+        const mimeType = audioBlob.type || 'audio/webm';
         const host = location.hostname;
         const isLocalDevelopment = location.port === '3001' ||
           host === 'localhost' || host === '127.0.0.1' ||
@@ -2163,7 +2161,9 @@
           });
           result = await response.json();
           if (!response.ok) {
-            throw new Error(result.error || `Transcription request failed (${response.status}).`);
+            const error = new Error(result.error || `Transcription request failed (${response.status}).`);
+            error.code = result.code;
+            throw error;
           }
         } else {
           if (typeof google === 'undefined' || !google.script?.run) {
@@ -2178,7 +2178,9 @@
         }
 
         if (!result?.success || !result.transcript?.trim()) {
-          throw new Error(result?.error || 'No transcription was returned.');
+          const error = new Error(result?.error || 'No transcription was returned.');
+          error.code = result?.code;
+          throw error;
         }
         const transcript = result.transcript.trim();
         const position = AppState.voiceCursorPositions[fieldName] || { start: input.value.length, end: input.value.length };
@@ -2194,8 +2196,12 @@
         AppState.voiceStates[fieldName] = 'completed';
         delete AppState.voiceErrors[fieldName];
         updateVoiceUI(fieldName);
-      } catch {
+      } catch (error) {
         input.readOnly = false;
+        if (error.code === 'NO_SPEECH') {
+          showNoSpeechFeedback(fieldName);
+          return;
+        }
         AppState.voiceStates[fieldName] = 'idle';
         AppState.voiceErrors[fieldName] = 'Voice recording is temporarily unavailable. Please type your response.';
         updateVoiceUI(fieldName);
@@ -2352,7 +2358,7 @@
       } else if (error.name === 'NotFoundError') {
         message = 'No microphone was found on this device.';
       } else if (error.name === 'NotSupportedError') {
-        message = error.message || 'Voice recording is not supported in this browser.';
+        message = 'Voice recording is not supported by this browser or microphone device. Check your microphone settings or try another browser.';
       } else if (error.name === 'MicrophoneTimeoutError') {
         message = error.message;
       } else {
@@ -2361,6 +2367,14 @@
       AppState.voiceErrors[fieldName] = message;
       AppState.voiceStates[fieldName] = 'idle';
       updateVoiceUI(fieldName);
+    }
+
+    function showNoSpeechFeedback(fieldName) {
+      delete AppState.voiceRecordings[fieldName];
+      AppState.voiceStates[fieldName] = 'idle';
+      AppState.voiceErrors[fieldName] = "It seems you didn't speak anything. Press mic and try again.";
+      updateVoiceUI(fieldName);
+      document.getElementById(`voiceFeedback-${fieldName}`)?.classList.add('info');
     }
 
     // ===== REVIEW BUILDING =====
