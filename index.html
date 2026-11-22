@@ -363,6 +363,11 @@
     .submission-details p:last-child { margin-bottom: 0; }
     .submission-details strong { color: var(--color-text); }
 
+    /* ===== VOICE CONTROLS (unified) ===== */
+    /* Hide the legacy oversized .voice-controls blocks so only the compact .voice-btn
+       renders all states (idle → recording → ready → processing → complete). */
+    .voice-controls { display: none !important; }
+
     /* ===== RESPONSIVE ===== */
     @media (max-width: 600px) {
       :root { --header-height: 56px; }
@@ -377,6 +382,8 @@
       .file-preview { width: 80px; height: 80px; }
       .voice-controls.visible { inset: 0 44px 0 4px; }
       .voice-btn-small { width: 28px; height: 28px; }
+      /* Mobile: show 2 upload slots per row */
+      .upload-slots[data-slot-count="4"] .upload-slot { width: 50%; }
     }
     @media (max-width: 480px) {
       .section-title { font-size: 1.25rem; }
@@ -932,17 +939,22 @@
       currentSection: 1,
       totalSections: 8, // 7 form sections + review
       formData: {},
-      voiceRecordings: {}, // Stores original audio blobs
-      voiceStates: {}, // Tracks recording state per field
+      // Global interaction controller - single active field at a time
+      activeField: null, // Currently focused/active field ID
+      activeFieldReleased: true, // Whether active field is released for navigation
+      // Voice state - single source of truth
+      voiceSession: null, // { fieldName, state, audioBlob, mediaRecorder, mediaStream, timer, deadline }
+      voiceRecordings: {}, // Stores original audio blobs (legacy, for compatibility)
+      voiceStates: {}, // Tracks recording state per field (legacy)
       voiceErrors: {},
       voiceCursorPositions: {},
       pendingVoiceSend: {},
       discardingVoice: {},
       microphoneRequests: {},
-      mediaRecorders: {}, // Active MediaRecorders
+      mediaRecorders: {}, // Active MediaRecorders (legacy)
       mediaStreams: {},
-      audioChunks: {}, // Accumulated audio chunks
-      recordingTimers: {}, // Timer intervals
+      audioChunks: {}, // Accumulated audio chunks (legacy)
+      recordingTimers: {}, // Timer intervals (legacy)
       recordingDeadlines: {},
       recordingSecondsRemaining: {},
       uploadedFiles: {}, // Track uploaded files by field
@@ -983,6 +995,52 @@
       setupHelpModal();
       updateProgress();
       updateNavigation();
+      // Add focus-based single-active-field behavior
+      // Also add click-outside handler to release the lock when user clicks elsewhere
+      document.querySelectorAll('input, textarea, select').forEach(el => {
+        const element = el;
+        element.addEventListener('focus', (e) => {
+          // If there's already an active field and it's not this one, release it
+          if (AppState.activeField && AppState.activeField !== element.id) {
+            releaseActiveField();
+          }
+          // Set this field as active (only if it has an ID)
+          if (element.id) {
+            setActiveField(element.id);
+          }
+        });
+
+        element.addEventListener('blur', () => {
+          // Don't release on blur - click handler manages lock release
+        });
+      });
+
+      // Click outside the active field releases the lock
+      // Also abandons any active voice recording session
+      document.addEventListener('click', (e) => {
+        // Don't interfere with voice button clicks
+        if (e.target.closest('.voice-btn')) return;
+
+        // If there's an active voice session, abandon it when clicking outside the field
+        if (AppState.voiceSession && AppState.activeField) {
+          const isOnActiveField = e.target.closest(`#${AppState.activeField}`);
+          const isOnVoiceBtn = e.target.closest(`.voice-btn[data-target="${AppState.activeField}"]`);
+          if (!isOnActiveField && !isOnVoiceBtn) {
+            cancelVoiceSession();
+            return;
+          }
+        }
+
+        // If there's an active field (manual focus, no voice session) and click is outside, release lock
+        if (AppState.activeField && !AppState.voiceSession && !e.target.closest(`#${AppState.activeField}`)) {
+          const clickedOnFormElement = e.target.closest('input, textarea, select');
+          if (clickedOnFormElement) {
+            // User clicked on another form field - that field's focus handler will handle it
+            return;
+          }
+          releaseActiveField();
+        }
+      });
       loadDraft();
       setupAutoSave();
     }
@@ -1017,6 +1075,9 @@
       saveSectionData(AppState.currentSection);
       AppState.visitedSections.add(AppState.currentSection);
 
+      // Release any active field lock before navigating away
+      releaseActiveField();
+
       document.getElementById(`section${AppState.currentSection}`).classList.remove('active');
       document.getElementById(`section${targetSection}`).classList.add('active');
       AppState.currentSection = targetSection;
@@ -1027,11 +1088,6 @@
       // Scroll to top
       window.scrollTo({ top: 0, behavior: 'smooth' });
       
-      // Focus first input in new section
-      setTimeout(() => {
-        const firstInput = document.querySelector(`#section${AppState.currentSection} input:not([type="hidden"]), #section${AppState.currentSection} textarea, #section${AppState.currentSection} select`);
-        if (firstInput) firstInput.focus();
-      }, 100);
     }
 
     function renderProgressSteps() {
@@ -1503,6 +1559,9 @@
           <label class="field-label" for="lic_desc_${index}">Description</label>
           <div class="input-wrapper">
             <textarea id="lic_desc_${index}" name="lic_desc_${index}" placeholder="Licence/certification name, registration number, issuing institution, year, verification link (e.g., GST, UDYAM, FSSAI; Sales Tax Permit and FDA registrations; Trade Licence, VAT TRN and food safety permits; Professional qualifications and industry certifications)"></textarea>
+            <button type="button" class="voice-btn" data-target="lic_desc_${index}" aria-label="Voice input">
+              <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+            </button>
             <button type="button" class="undo-redo-btn" data-target="lic_desc_${index}" title="Undo" aria-label="Undo last edit">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
               <span class="undo-redo-tooltip">Undo</span>
@@ -1804,6 +1863,150 @@
     }
 
     // ===== VOICE INPUT =====
+    // Global interaction controller - single active field at a time
+    function setActiveField(fieldName) {
+      if (AppState.activeField === fieldName) return;
+
+      // Release previous field
+      if (AppState.activeField) {
+        releaseActiveField();
+      }
+
+      AppState.activeField = fieldName;
+      AppState.activeFieldReleased = false;
+
+      // Disable all other editable fields
+      document.querySelectorAll('input, textarea, select').forEach(el => {
+        if (el.id !== fieldName && !el.disabled) {
+          el.dataset.wasEnabled = 'true';
+          el.disabled = true;
+          el.style.opacity = '0.5';
+          el.style.cursor = 'not-allowed';
+        }
+      });
+
+      // Disable all other voice buttons
+      document.querySelectorAll('.voice-btn').forEach(btn => {
+        if (btn.dataset.target !== fieldName && !btn.disabled) {
+          btn.dataset.wasEnabled = 'true';
+          btn.disabled = true;
+          btn.style.opacity = '0.5';
+          btn.style.cursor = 'not-allowed';
+        }
+      });
+    }
+
+    function releaseActiveField() {
+      if (!AppState.activeField) return;
+
+      // Re-enable all fields
+      document.querySelectorAll('input, textarea, select').forEach(el => {
+        if (el.dataset.wasEnabled === 'true') {
+          el.disabled = false;
+          el.style.opacity = '';
+          el.style.cursor = '';
+          delete el.dataset.wasEnabled;
+        }
+      });
+
+      // Re-enable all voice buttons
+      document.querySelectorAll('.voice-btn').forEach(btn => {
+        if (btn.dataset.wasEnabled === 'true') {
+          btn.disabled = false;
+          btn.style.opacity = '';
+          btn.style.cursor = '';
+          delete btn.dataset.wasEnabled;
+        }
+      });
+
+      AppState.activeField = null;
+      AppState.activeFieldReleased = true;
+    }
+
+    // Global voice controller - single source of truth
+    function startVoiceSession(fieldName) {
+      if (AppState.voiceSession) {
+        // Cancel existing session
+        cancelVoiceSession();
+      }
+
+      AppState.voiceSession = {
+        fieldName,
+        state: 'requesting',
+        audioBlob: null,
+        mediaRecorder: null,
+        mediaStream: null,
+        timer: null,
+        deadline: null,
+        chunks: []
+      };
+
+      // Set as active field
+      setActiveField(fieldName);
+
+      return AppState.voiceSession;
+    }
+
+    function updateVoiceSession(updates) {
+      if (!AppState.voiceSession) return;
+      Object.assign(AppState.voiceSession, updates);
+    }
+
+    function endVoiceSession() {
+      if (!AppState.voiceSession) return;
+
+      const session = AppState.voiceSession;
+
+      // Cleanup
+      if (session.timer) {
+        clearInterval(session.timer);
+      }
+      if (session.mediaRecorder && session.mediaRecorder.state !== 'inactive') {
+        session.mediaRecorder.stop();
+      }
+      if (session.mediaStream) {
+        session.mediaStream.getTracks().forEach(track => track.stop());
+      }
+
+      // Clear session
+      AppState.voiceSession = null;
+
+      // Release active field
+      releaseActiveField();
+    }
+
+    function cancelVoiceSession() {
+      if (!AppState.voiceSession) return;
+
+      const fieldName = AppState.voiceSession.fieldName;
+
+      // Cleanup without triggering callbacks
+      if (AppState.voiceSession.timer) {
+        clearInterval(AppState.voiceSession.timer);
+      }
+      if (AppState.voiceSession.mediaRecorder) {
+        AppState.voiceSession.mediaRecorder.onstop = null;
+        AppState.voiceSession.mediaRecorder.ondataavailable = null;
+        if (AppState.voiceSession.mediaRecorder.state !== 'inactive') {
+          AppState.voiceSession.mediaRecorder.stop();
+        }
+      }
+      if (AppState.voiceSession.mediaStream) {
+        AppState.voiceSession.mediaStream.getTracks().forEach(track => track.stop());
+      }
+
+      // Clear state
+      AppState.voiceSession = null;
+      AppState.voiceStates[fieldName] = 'idle';
+      delete AppState.voiceRecordings[fieldName];
+
+      // Release active field
+      releaseActiveField();
+
+      // Update UI
+      updateVoiceUI(fieldName);
+    }
+
     function setupVoiceInputs() {
       document.querySelectorAll('.voice-btn').forEach(btn => {
         setupVoiceButton(btn);
@@ -1905,30 +2108,44 @@
       const btn = e.currentTarget;
       const fieldName = btn.dataset.target;
       const input = document.getElementById(fieldName);
-      const currentState = AppState.voiceStates[fieldName];
-      if (currentState === 'recording') return finishAndSendVoiceRecording(fieldName);
-      if (currentState === 'recorded') return sendVoiceRecording(fieldName);
-      if (currentState === 'requesting') return;
-      if (!input || input.readOnly || currentState === 'processing') return;
-      if (AppState.microphoneRequests[fieldName]) return;
-      AppState.microphoneRequests[fieldName] = true;
-      btn.disabled = false;
-      btn.setAttribute('aria-label', 'Requesting microphone permission');
-      AppState.voiceStates[fieldName] = 'requesting';
+
+      // Check if this field is already in a voice session
+      if (AppState.voiceSession && AppState.voiceSession.fieldName === fieldName) {
+        const state = AppState.voiceSession.state;
+        if (state === 'recording') return finishAndSendVoiceRecording(fieldName);
+        if (state === 'recorded') return sendVoiceRecording(fieldName);
+        if (state === 'requesting') return;
+      }
+
+      // Check if another field is active
+      if (AppState.activeField && AppState.activeField !== fieldName) {
+        // Another field is active - prevent this action
+        return;
+      }
+
+      if (!input || input.readOnly) return;
+
+      // Start new voice session
+      const session = startVoiceSession(fieldName);
+      session.state = 'requesting';
       updateVoiceUI(fieldName);
+
       let stream;
       let permissionTimeout;
       let permissionRequestTimedOut = false;
+
       try {
         if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
           const error = new Error('Voice recording is not supported in this browser.');
           error.name = 'NotSupportedError';
           throw error;
         }
+
         const microphoneRequest = navigator.mediaDevices.getUserMedia({ audio: true });
         microphoneRequest.then(lateStream => {
           if (permissionRequestTimedOut) lateStream.getTracks().forEach(track => track.stop());
         }, () => {});
+
         const permissionWait = new Promise((resolve, reject) => {
           permissionTimeout = setTimeout(() => {
             permissionRequestTimedOut = true;
@@ -1937,33 +2154,37 @@
             reject(error);
           }, 15000);
         });
+
         stream = await Promise.race([microphoneRequest, permissionWait]);
         clearTimeout(permissionTimeout);
+
         const feedback = document.getElementById(`voiceFeedback-${fieldName}`);
         if (feedback) {
           feedback.textContent = 'Preparing microphone...';
           feedback.classList.add('info');
         }
+
         const mimeType = getSupportedMimeType();
         const mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
-        AppState.mediaRecorders[fieldName] = mediaRecorder;
-        AppState.mediaStreams[fieldName] = stream;
-        AppState.audioChunks[fieldName] = [];
-        AppState.recordingSecondsRemaining[fieldName] = 60000;
-        AppState.recordingDeadlines[fieldName] = Date.now() + 60000;
-        delete AppState.voiceErrors[fieldName];
+
+        // Update session with recorder and stream
+        updateVoiceSession({
+          mediaRecorder,
+          mediaStream: stream,
+          chunks: [],
+          deadline: Date.now() + 60000
+        });
         
         mediaRecorder.ondataavailable = (event) => {
-          if (event.data.size > 0) {
-            AppState.audioChunks[fieldName].push(event.data);
+          if (event.data.size > 0 && AppState.voiceSession === session) {
+            session.chunks.push(event.data);
           }
         };
         
         mediaRecorder.onstop = () => {
+          if (AppState.voiceSession !== session) return;
           stream.getTracks().forEach(track => track.stop());
-          delete AppState.mediaStreams[fieldName];
-          delete AppState.mediaRecorders[fieldName];
-          const audioBlob = new Blob(AppState.audioChunks[fieldName], {
+          const audioBlob = new Blob(session.chunks, {
             type: mediaRecorder.mimeType || mimeType || 'audio/webm'
           });
           if (!audioBlob.size) {
@@ -1971,30 +2192,29 @@
             return;
           }
           AppState.voiceRecordings[fieldName] = audioBlob;
-          AppState.voiceStates[fieldName] = 'recorded';
+          session.state = 'recorded';
+          session.audioBlob = audioBlob;
           updateVoiceUI(fieldName);
         };
-        mediaRecorder.onerror = event => handleVoiceError(fieldName, event.error || new Error('The recording could not be completed.'));
+
+        mediaRecorder.onerror = event => {
+          if (AppState.voiceSession === session) {
+            handleVoiceError(fieldName, event.error || new Error('The recording could not be completed.'));
+          }
+        };
+
         mediaRecorder.onstart = () => {
-          delete AppState.microphoneRequests[fieldName];
-          AppState.recordingSecondsRemaining[fieldName] = 60000;
-          AppState.recordingDeadlines[fieldName] = Date.now() + 60000;
-          delete AppState.voiceErrors[fieldName];
-          AppState.voiceStates[fieldName] = 'recording';
+          if (AppState.voiceSession !== session) return;
+          updateVoiceSession({ state: 'recording' });
           updateVoiceUI(fieldName);
           startRecordingTimer(fieldName);
         };
         
-        mediaRecorder.start(100); // Collect data every 100ms
+        mediaRecorder.start(100);
       } catch (error) {
         clearTimeout(permissionTimeout);
-        delete AppState.microphoneRequests[fieldName];
-        stopRecordingTimer(fieldName);
         stream?.getTracks().forEach(track => track.stop());
-        AppState.mediaStreams[fieldName]?.getTracks().forEach(track => track.stop());
-        delete AppState.mediaStreams[fieldName];
-        delete AppState.mediaRecorders[fieldName];
-        AppState.audioChunks[fieldName] = [];
+        if (AppState.voiceSession !== session) return;
         handleVoiceError(fieldName, error);
       }
     }
@@ -2017,10 +2237,11 @@
     }
 
     function finishAndSendVoiceRecording(fieldName) {
-      const recorder = AppState.mediaRecorders[fieldName];
-      if (recorder && recorder.state !== 'inactive') {
+      if (!AppState.voiceSession || AppState.voiceSession.fieldName !== fieldName) return;
+      const session = AppState.voiceSession;
+      if (session.mediaRecorder && session.mediaRecorder.state !== 'inactive') {
         stopRecordingTimer(fieldName);
-        recorder.stop();
+        session.mediaRecorder.stop();
         return;
       }
       sendVoiceRecording(fieldName);
@@ -2122,7 +2343,8 @@
     }
 
     async function sendVoiceRecording(fieldName) {
-      const audioBlob = AppState.voiceRecordings[fieldName];
+      if (!AppState.voiceSession || AppState.voiceSession.fieldName !== fieldName) return;
+      const audioBlob = AppState.voiceSession.audioBlob || AppState.voiceRecordings[fieldName];
       if (!audioBlob) return;
       const input = document.getElementById(fieldName);
       if (!input) return;
@@ -2137,7 +2359,7 @@
         : cursorStart;
       AppState.voiceCursorPositions[fieldName] = { start: cursorStart, end: cursorEnd };
       input.readOnly = true;
-      AppState.voiceStates[fieldName] = 'processing';
+      updateVoiceSession({ state: 'processing' });
       updateVoiceUI(fieldName);
       try {
         const bytes = new Uint8Array(await audioBlob.arrayBuffer());
@@ -2193,17 +2415,35 @@
         }
         input.readOnly = false;
         input.dispatchEvent(new Event('input', { bubbles: true }));
-        AppState.voiceStates[fieldName] = 'completed';
+        updateVoiceSession({ state: 'completed' });
         delete AppState.voiceErrors[fieldName];
         updateVoiceUI(fieldName);
+        // End session after successful transcription
+        endVoiceSession();
       } catch (error) {
         input.readOnly = false;
-        if (error.code === 'NO_SPEECH') {
+        const errorCode = error.code || '';
+        const errorMessage = error.message || '';
+        if (errorCode === 'NO_SPEECH' || /no speech/i.test(errorMessage)) {
           showNoSpeechFeedback(fieldName);
           return;
         }
+        // Specific error messages for different failure types
+        if (error.name === 'NotAllowedError') {
+          AppState.voiceErrors[fieldName] = 'Microphone permission was denied. Allow microphone access in your browser settings, then retry.';
+        } else if (error.name === 'NotFoundError') {
+          AppState.voiceErrors[fieldName] = 'No microphone was found on this device.';
+        } else if (error.name === 'NotSupportedError') {
+          AppState.voiceErrors[fieldName] = 'Voice recording is not supported by this browser or microphone device.';
+        } else if (error.name === 'MicrophoneTimeoutError') {
+          AppState.voiceErrors[fieldName] = errorMessage;
+        } else if (errorMessage.includes('quota') || errorMessage.includes('rate limit') || errorMessage.includes('429')) {
+          AppState.voiceErrors[fieldName] = 'Transcription service is temporarily unavailable due to high demand. Please try again later.';
+        } else {
+          AppState.voiceErrors[fieldName] = errorMessage || 'Voice recording failed. Please try again.';
+        }
         AppState.voiceStates[fieldName] = 'idle';
-        AppState.voiceErrors[fieldName] = 'Voice recording is temporarily unavailable. Please type your response.';
+        endVoiceSession();
         updateVoiceUI(fieldName);
         document.getElementById(`voiceFeedback-${fieldName}`)?.classList.add('info');
       }
@@ -2211,26 +2451,36 @@
 
     function startRecordingTimer(fieldName) {
       stopRecordingTimer(fieldName);
-      AppState.recordingDeadlines[fieldName] ||= Date.now() + AppState.recordingSecondsRemaining[fieldName];
+      if (!AppState.voiceSession || AppState.voiceSession.fieldName !== fieldName) return;
+      AppState.voiceSession.deadline = AppState.voiceSession.deadline || Date.now() + 60000;
       const btn = document.querySelector(`.voice-btn[data-target="${fieldName}"]`);
       btn?.querySelector('.voice-progress-ring')?.style.setProperty('--voice-progress', '360deg');
       const updateTimer = () => {
+        if (!AppState.voiceSession || AppState.voiceSession.fieldName !== fieldName) {
+          stopRecordingTimer(fieldName);
+          return;
+        }
         const timerEl = document.getElementById(`voiceTimer-${fieldName}`);
-        const remaining = Math.max(0, AppState.recordingDeadlines[fieldName] - Date.now());
+        const remaining = Math.max(0, AppState.voiceSession.deadline - Date.now());
         const progress = Math.max(0, Math.min(360, (remaining / 60000) * 360));
         const btn = document.querySelector(`.voice-btn[data-target="${fieldName}"]`);
         btn?.querySelector('.voice-progress-ring')?.style.setProperty('--voice-progress', `${progress}deg`);
         if (remaining === 0) {
           stopRecordingTimer(fieldName);
-          const recorder = AppState.mediaRecorders[fieldName];
-          if (recorder?.state !== 'inactive') recorder?.stop();
+          if (AppState.voiceSession.mediaRecorder?.state !== 'inactive') {
+            AppState.voiceSession.mediaRecorder.stop();
+          }
         }
       };
       updateTimer();
-      AppState.recordingTimers[fieldName] = setInterval(updateTimer, 200);
+      AppState.voiceSession.timer = setInterval(updateTimer, 200);
     }
 
     function stopRecordingTimer(fieldName) {
+      if (AppState.voiceSession && AppState.voiceSession.fieldName === fieldName && AppState.voiceSession.timer) {
+        clearInterval(AppState.voiceSession.timer);
+        AppState.voiceSession.timer = null;
+      }
       if (AppState.recordingTimers[fieldName]) {
         clearInterval(AppState.recordingTimers[fieldName]);
         delete AppState.recordingTimers[fieldName];
@@ -2242,7 +2492,15 @@
       const feedback = document.getElementById(`voiceFeedback-${fieldName}`);
       const dots = document.getElementById(`voiceLoading-${fieldName}`);
       const input = document.getElementById(fieldName);
-      const state = AppState.voiceStates[fieldName] || 'idle';
+
+      // Get state from global session if this field is active, otherwise from legacy state
+      let state = 'idle';
+      if (AppState.voiceSession && AppState.voiceSession.fieldName === fieldName) {
+        state = AppState.voiceSession.state;
+      } else {
+        state = AppState.voiceStates[fieldName] || 'idle';
+      }
+
       if (!btn) return;
       btn.classList.remove('requesting', 'recording', 'ready', 'processing');
       dots?.classList.remove('visible');
@@ -2366,6 +2624,7 @@
       }
       AppState.voiceErrors[fieldName] = message;
       AppState.voiceStates[fieldName] = 'idle';
+      endVoiceSession();
       updateVoiceUI(fieldName);
     }
 
@@ -2373,6 +2632,7 @@
       delete AppState.voiceRecordings[fieldName];
       AppState.voiceStates[fieldName] = 'idle';
       AppState.voiceErrors[fieldName] = "It seems you didn't speak anything. Press mic and try again.";
+      endVoiceSession();
       updateVoiceUI(fieldName);
       document.getElementById(`voiceFeedback-${fieldName}`)?.classList.add('info');
     }

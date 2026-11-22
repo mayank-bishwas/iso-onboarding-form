@@ -14,6 +14,56 @@ function isGeminiQuotaLimitError(statusCode, providerError = {}) {
     /(quota|rate.?limit|too many requests)/i.test(providerError.message || '');
 }
 
+const TRANSCRIPTION_FAILURE_MESSAGE = 'Transcription service is temporarily unavailable.';
+
+function parseProviderResponseBody(bodyText) {
+  try {
+    return JSON.parse(bodyText);
+  } catch (_) {
+    return bodyText;
+  }
+}
+
+function redactProviderDiagnostic(value, env, key = '') {
+  if (/api.?key|authorization|access.?token|refresh.?token|secret|input_audio|audio|base64|transcript|email|user|account|organization|workspace|session_id|^data$/i.test(key)) {
+    return '[REDACTED]';
+  }
+  if (Array.isArray(value)) {
+    return value.map(item => redactProviderDiagnostic(item, env));
+  }
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([childKey, childValue]) => [
+        childKey,
+        redactProviderDiagnostic(childValue, env, childKey)
+      ])
+    );
+  }
+  if (typeof value !== 'string') return value;
+
+  let safeValue = value;
+  for (const secret of [env.GEMINI_API_KEY, env.OPENROUTER_API_KEY].filter(Boolean)) {
+    safeValue = safeValue.split(secret).join('[REDACTED]');
+  }
+  return safeValue
+    .replace(/Bearer\s+[^\s"',}]+/gi, 'Bearer [REDACTED]')
+    .replace(/\b(?:sk-or-v1-|AIza)[A-Za-z0-9_-]{20,}\b/g, '[REDACTED]')
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[REDACTED]')
+    .replace(/[A-Za-z0-9+/]{160,}={0,2}/g, '[REDACTED]');
+}
+
+function logProviderFailure(provider, status, responseBody, env, error) {
+  const diagnostic = {
+    provider,
+    ...(status ? { status } : {}),
+    ...(responseBody !== undefined ? { response: redactProviderDiagnostic(responseBody, env) } : {}),
+    ...(error ? {
+      error: redactProviderDiagnostic({ name: error.name, message: error.message }, env)
+    } : {})
+  };
+  console.error('[transcription diagnostic]', JSON.stringify(diagnostic));
+}
+
 function getAudioFormat(mimeType) {
   const mediaType = String(mimeType || '').split(';', 1)[0].trim().toLowerCase();
   if (!mediaType.startsWith('audio/')) return null;
@@ -24,11 +74,16 @@ function getAudioFormat(mimeType) {
 
 async function transcribeWithOpenRouter({ env, audioBuffer, mimeType }) {
   if (!env.OPENROUTER_API_KEY) {
-    return { success: false, error: 'Transcription service is temporarily unavailable.' };
+    logProviderFailure('OpenRouter', null, { error: 'API key is not configured' }, env);
+    return {
+      success: false,
+      error: TRANSCRIPTION_FAILURE_MESSAGE
+    };
   }
   const format = getAudioFormat(mimeType);
   if (!format) {
-    return { success: false, error: 'The recording format is not supported for transcription.' };
+    logProviderFailure('OpenRouter', null, { error: 'Unsupported audio MIME type', mimeType }, env);
+    return { success: false, error: TRANSCRIPTION_FAILURE_MESSAGE };
   }
   try {
     const response = await fetch('https://openrouter.ai/api/v1/audio/transcriptions', {
@@ -46,17 +101,27 @@ async function transcribeWithOpenRouter({ env, audioBuffer, mimeType }) {
       }),
       signal: AbortSignal.timeout(60000)
     });
+    const bodyText = await response.text();
+    const result = parseProviderResponseBody(bodyText);
     if (!response.ok) {
-      return { success: false, error: 'Transcription service is temporarily unavailable.' };
+      logProviderFailure('OpenRouter', response.status, result, env);
+      return { success: false, error: TRANSCRIPTION_FAILURE_MESSAGE };
     }
-    const result = await response.json();
+    if (!result || typeof result !== 'object' || Array.isArray(result)) {
+      logProviderFailure('OpenRouter', response.status, undefined, env, new Error('Invalid JSON response'));
+      return { success: false, error: TRANSCRIPTION_FAILURE_MESSAGE };
+    }
     const transcript = typeof result.text === 'string' ? result.text.trim() : '';
     if (!transcript) {
       return { success: false, code: 'NO_SPEECH', error: 'No speech was detected.' };
     }
     return { success: true, transcript };
-  } catch (_) {
-    return { success: false, error: 'Transcription service is temporarily unavailable.' };
+  } catch (error) {
+    logProviderFailure('OpenRouter', null, undefined, env, error);
+    return {
+      success: false,
+      error: TRANSCRIPTION_FAILURE_MESSAGE
+    };
   }
 }
 
@@ -77,9 +142,10 @@ function createTranscriptionMiddleware(env) {
       }
 
       if (!env.GEMINI_API_KEY) {
+        logProviderFailure('Gemini', null, { error: 'API key is not configured' }, env);
         return sendJson(response, 503, {
           success: false,
-          error: 'Transcription service is temporarily unavailable.'
+          error: TRANSCRIPTION_FAILURE_MESSAGE
         });
       }
 
@@ -115,12 +181,10 @@ function createTranscriptionMiddleware(env) {
             signal: AbortSignal.timeout(60000)
           }
         );
-        let result = {};
-        try {
-          result = await apiResponse.json();
-        } catch (_) {}
+        const result = parseProviderResponseBody(await apiResponse.text());
 
         if (!apiResponse.ok) {
+          logProviderFailure('Gemini', apiResponse.status, result, env);
           if (isGeminiQuotaLimitError(apiResponse.status, result.error)) {
             const fallback = await transcribeWithOpenRouter({ env, audioBuffer, mimeType });
             const statusCode = fallback.success ? 200 : fallback.code === 'NO_SPEECH' ? 422 : 502;
@@ -128,7 +192,7 @@ function createTranscriptionMiddleware(env) {
           }
           return sendJson(response, 502, {
             success: false,
-            error: 'Transcription service is temporarily unavailable.'
+            error: TRANSCRIPTION_FAILURE_MESSAGE
           });
         }
 
@@ -138,18 +202,22 @@ function createTranscriptionMiddleware(env) {
           .trim();
         if (!transcript) {
           const hasTranscriptParts = Array.isArray(result.candidates?.[0]?.content?.parts);
+          if (!hasTranscriptParts) {
+            logProviderFailure('Gemini', apiResponse.status, { error: 'No transcript in successful response' }, env);
+          }
           return sendJson(response, hasTranscriptParts ? 422 : 502, {
             success: false,
             ...(hasTranscriptParts ? { code: 'NO_SPEECH' } : {}),
-            error: hasTranscriptParts ? 'No speech was detected.' : 'Transcription service is temporarily unavailable.'
+            error: hasTranscriptParts ? 'No speech was detected.' : TRANSCRIPTION_FAILURE_MESSAGE
           });
         }
 
         return sendJson(response, 200, { success: true, transcript });
       } catch (error) {
-        return sendJson(response, 500, {
+        logProviderFailure('Gemini', null, undefined, env, error);
+        return sendJson(response, 502, {
           success: false,
-          error: 'Transcription service is temporarily unavailable.'
+          error: TRANSCRIPTION_FAILURE_MESSAGE
         });
       }
     });
