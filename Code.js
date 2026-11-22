@@ -6,6 +6,7 @@
 // ===== CONFIGURATION =====
 const CONFIG = {
   GEMINI_API_KEY: PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY'),
+  GEMINI_MODEL: PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL'),
   SUPABASE_URL: PropertiesService.getScriptProperties().getProperty('SUPABASE_URL'),
   SUPABASE_SERVICE_ROLE_KEY: PropertiesService.getScriptProperties().getProperty('SUPABASE_SERVICE_ROLE_KEY'),
   SHEETS_SPREADSHEET_ID: PropertiesService.getScriptProperties().getProperty('SHEETS_SPREADSHEET_ID'),
@@ -38,17 +39,7 @@ function doPost(e) {
 // ===== GEMINI TRANSCRIPTION =====
 function handleTranscription(e) {
   try {
-    const audioBase64 = e.parameter.audio;
-    const mimeType = e.parameter.mimeType || 'audio/webm';
-    
-    if (!audioBase64) {
-      return createErrorResponse('Audio data is required');
-    }
-    
-    const audioBytes = Utilities.base64Decode(audioBase64);
-    const audioBlob = Utilities.newBlob([audioBytes], mimeType, 'recording.webm');
-    
-    const response = callGeminiTranscription(audioBlob);
+    const response = transcribeAudio(e.parameter.audio, e.parameter.mimeType);
     
     return ContentService
       .createTextOutput(JSON.stringify(response))
@@ -59,37 +50,64 @@ function handleTranscription(e) {
   }
 }
 
+function transcribeAudio(audioBase64, mimeType) {
+  if (!audioBase64) {
+    throw new Error('Audio data is required');
+  }
+
+  const audioBytes = Utilities.base64Decode(audioBase64);
+  const audioBlob = Utilities.newBlob(audioBytes, mimeType || 'audio/webm', 'recording');
+  return callGeminiTranscription(audioBlob);
+}
+
 function callGeminiTranscription(audioBlob) {
   const model = CONFIG.GEMINI_MODEL || 'gemini-3.5-transcribe';
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${CONFIG.GEMINI_API_KEY}`;
+  if (!CONFIG.GEMINI_API_KEY) {
+    throw new Error('GEMINI_API_KEY is not configured in Apps Script Properties');
+  }
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   
   const payload = {
     contents: [{
       parts: [{
+        text: 'Transcribe the audio verbatim. Return only the spoken words, without commentary.'
+      }, {
         inlineData: {
           mimeType: audioBlob.getContentType(),
-          data: audioBlob.getBytes().toString('base64')
+          data: Utilities.base64Encode(audioBlob.getBytes())
         }
       }]
     }],
-    config: {
-      speechConfig: {
-        languageCode: 'en-US'
-      }
+    generationConfig: {
+      temperature: 0
     }
   };
   
   const options = {
     method: 'post',
     contentType: 'application/json',
+    headers: {
+      'x-goog-api-key': CONFIG.GEMINI_API_KEY
+    },
+    muteHttpExceptions: true,
     payload: JSON.stringify(payload)
   };
   
   const response = UrlFetchApp.fetch(url, options);
   const responseJson = JSON.parse(response.getContentText());
+  if (response.getResponseCode() >= 400) {
+    throw new Error(`Gemini API request failed (${response.getResponseCode()}): ${responseJson.error?.message || 'Unknown error'}`);
+  }
   
   if (responseJson.candidates && responseJson.candidates[0]?.content?.parts) {
-    const transcript = responseJson.candidates[0].content.parts[0]?.text || '';
+    const transcript = responseJson.candidates[0].content.parts
+      .map(part => part.text || '')
+      .join('')
+      .trim();
+    if (!transcript) {
+      throw new Error('Gemini returned an empty transcription');
+    }
     return { transcript, success: true };
   }
   

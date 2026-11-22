@@ -205,9 +205,9 @@
       right: 8px;
       top: 50%;
       transform: translateY(-50%);
-      width: 36px;
-      height: 36px;
-      border-radius: var(--radius-md);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
       border: 1px solid var(--color-border);
       background: var(--color-surface);
       display: flex;
@@ -215,27 +215,62 @@
       justify-content: center;
       color: var(--color-text-secondary);
       transition: all var(--transition);
+      z-index: 3;
+      overflow: visible;
     }
-    .voice-btn:hover:not(:disabled) { background: var(--color-primary-light); color: var(--color-primary); border-color: var(--color-primary); }
+    .voice-btn:hover:not(:disabled) { background: var(--color-bg); color: #4b5563; border-color: #6b7280; }
+    .voice-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
     .voice-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .voice-btn.recording { background: var(--color-error); color: white; border-color: var(--color-error); animation: pulse 1s infinite; }
-    .voice-btn.paused { background: var(--color-warning); color: var(--color-text); border-color: var(--color-warning); }
-    .voice-btn.processing { background: var(--color-primary); color: white; border-color: var(--color-primary); }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
-    .voice-btn svg { width: 20px; height: 20px; }
+    .voice-btn.requesting { background: var(--color-surface); color: var(--color-primary); border-color: var(--color-primary); animation: voice-preparing 0.9s ease-in-out infinite; }
+    .voice-btn.requesting:disabled { opacity: 1; cursor: wait; }
+    .voice-btn.recording { background: var(--color-surface); color: var(--color-primary); border-color: var(--color-primary); animation: voice-recording-pulse 1.8s ease-in-out infinite; }
+    .voice-btn.ready { background: var(--color-primary); color: white; border-color: var(--color-primary); }
+    .voice-btn.processing { background: #9ca3af; color: white; border-color: #9ca3af; }
+    .voice-btn.requesting:hover:not(:disabled), .voice-btn.recording:hover:not(:disabled) { background: var(--color-surface); color: var(--color-primary); border-color: var(--color-primary); }
+    .voice-btn.ready:hover:not(:disabled) { background: var(--color-primary-hover); color: white; border-color: var(--color-primary-hover); }
+    @keyframes voice-preparing { 0%, 100% { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0.1); } 50% { box-shadow: 0 0 0 5px rgba(26, 115, 232, 0.18); } }
+    @keyframes voice-recording-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0.12); } 50% { box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.2); } }
+    .voice-progress-ring {
+      display: none;
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: conic-gradient(var(--color-primary) var(--voice-progress, 360deg), #d2e3fc 0deg);
+    }
+    .voice-progress-ring::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: var(--color-surface);
+    }
+    .voice-btn.recording .voice-progress-ring { display: block; }
+    .voice-btn > svg { position: relative; z-index: 1; }
+    .voice-btn svg { width: 16px; height: 16px; }
 
-    /* Voice recording states */
-    .voice-controls { display: none; gap: 8px; margin-top: 8px; }
-    .voice-controls.visible { display: flex; }
-    .voice-btn-small { padding: 8px 14px; border-radius: var(--radius-sm); font-size: 0.8125rem; font-weight: 500; transition: all var(--transition); }
-    .voice-btn-small.primary { background: var(--color-primary); color: white; }
-    .voice-btn-small.primary:hover:not(:disabled) { background: var(--color-primary-hover); }
-    .voice-btn-small.secondary { background: var(--color-bg); color: var(--color-text); border: 1px solid var(--color-border); }
-    .voice-btn-small.secondary:hover:not(:disabled) { background: var(--color-border); }
-    .voice-btn-small.danger { background: var(--color-error); color: white; }
-    .voice-btn-small.danger:hover:not(:disabled) { background: #c5221f; }
-    .voice-status { font-size: 0.8125rem; color: var(--color-text-secondary); align-self: center; padding: 0 8px; }
-    .voice-timer { font-variant-numeric: tabular-nums; font-family: 'SF Mono', 'Monaco', monospace; }
+    .voice-loading-dots {
+      display: none;
+      position: absolute;
+      z-index: 4;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+      color: #6b7280;
+      line-height: 1;
+    }
+    .voice-loading-dots.visible { display: flex; }
+    .voice-loading-dots span { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: voice-dot 0.9s infinite ease-in-out; }
+    .voice-loading-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .voice-loading-dots span:nth-child(3) { animation-delay: 0.30s; }
+    .voice-feedback { min-height: 1.25em; margin: 4px 0 0; color: var(--color-error); font-size: 0.8125rem; }
+    .voice-feedback.info { color: var(--color-text-secondary); }
+    .voice-processing-dots { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+    .voice-processing-dots span { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: voice-dot 0.9s infinite ease-in-out; }
+    .voice-processing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .voice-processing-dots span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes voice-dot { 0%, 60%, 100% { opacity: 0.35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+    .draft-save-status { position: fixed; right: 16px; bottom: 16px; z-index: 900; max-width: min(360px, calc(100vw - 32px)); padding: 10px 14px; border-radius: var(--radius-md); background: #fce8e6; color: #b3261e; box-shadow: var(--shadow-md); font-size: 0.875rem; }
 
     /* ===== FILE UPLOAD ===== */
     .file-upload { border: 2px dashed var(--color-border); border-radius: var(--radius-md); padding: 24px; text-align: center; transition: all var(--transition); }
@@ -340,8 +375,8 @@
       .review-item { flex-direction: column; gap: 4px; }
       .review-label { min-width: auto; }
       .file-preview { width: 80px; height: 80px; }
-      .voice-controls { flex-wrap: wrap; }
-      .voice-status { width: 100%; text-align: center; padding: 8px 0 0; }
+      .voice-controls.visible { inset: 0 44px 0 4px; }
+      .voice-btn-small { width: 28px; height: 28px; }
     }
     @media (max-width: 480px) {
       .section-title { font-size: 1.25rem; }
@@ -861,6 +896,8 @@
     </main>
   </div>
 
+  <p class="draft-save-status hidden" id="draftSaveStatus" role="alert" aria-live="assertive"></p>
+
   <!-- Submission Modal -->
   <div class="submission-overlay" id="submissionOverlay" role="dialog" aria-modal="true" aria-labelledby="submissionTitle">
     <div class="submission-modal">
@@ -897,10 +934,17 @@
       formData: {},
       voiceRecordings: {}, // Stores original audio blobs
       voiceStates: {}, // Tracks recording state per field
+      voiceErrors: {},
+      voiceCursorPositions: {},
+      pendingVoiceSend: {},
+      discardingVoice: {},
+      microphoneRequests: {},
       mediaRecorders: {}, // Active MediaRecorders
+      mediaStreams: {},
       audioChunks: {}, // Accumulated audio chunks
       recordingTimers: {}, // Timer intervals
-      recordingStartTimes: {}, // Start timestamps
+      recordingDeadlines: {},
+      recordingSecondsRemaining: {},
       uploadedFiles: {}, // Track uploaded files by field
       productServiceCount: 0,
       licenceCount: 0,
@@ -940,6 +984,7 @@
       updateProgress();
       updateNavigation();
       loadDraft();
+      setupAutoSave();
     }
 
     // ===== NAVIGATION =====
@@ -1200,6 +1245,7 @@
           handleUndoRedoInput(e.target.id);
         }
         updateProgress();
+        queueDraftSave();
       }
     });
 
@@ -1207,6 +1253,7 @@
       if (e.target.matches('input, textarea, select')) {
         clearFieldError(e.target);
         updateProgress();
+        queueDraftSave();
       }
     });
 
@@ -1417,17 +1464,7 @@
           }
         });
         
-        // Update voice controls
-        const voiceControls = recordEl.querySelectorAll('[id^="voiceControls-"]');
-        voiceControls.forEach(vc => {
-          vc.id = vc.id.replace(/\d+$/, newIndex);
-        });
-        
-        // Update voice status/timer IDs
-        const statusEls = recordEl.querySelectorAll('[id^="voiceStatus-"], [id^="voiceTimer-"]');
-        statusEls.forEach(el => {
-          el.id = el.id.replace(/\d+$/, newIndex);
-        });
+        reindexVoiceIdentifiers(recordEl, newIndex);
         
         // Update hint ID
         const hintEl = recordEl.querySelector('[id^="ps_hint_"]');
@@ -1438,6 +1475,15 @@
         if (removeBtn) removeBtn.dataset.index = newIndex;
       });
       AppState.productServiceCount = records.length;
+    }
+
+    function reindexVoiceIdentifiers(recordEl, newIndex) {
+      recordEl.querySelectorAll('[data-target]').forEach(element => {
+        element.dataset.target = element.dataset.target.replace(/\d+$/, newIndex);
+      });
+      recordEl.querySelectorAll('[id^="voiceControls-"], [id^="voiceStatus-"], [id^="voiceTimer-"], [id^="voiceFeedback-"]').forEach(element => {
+        element.id = element.id.replace(/\d+$/, newIndex);
+      });
     }
 
     function addLicenceRecord() {
@@ -1543,11 +1589,7 @@
           if (oldFor) label.setAttribute('for', oldFor.replace(/\d+$/, newIndex));
         });
         
-        const voiceControls = recordEl.querySelectorAll('[id^="voiceControls-"]');
-        voiceControls.forEach(vc => vc.id = vc.id.replace(/\d+$/, newIndex));
-        
-        const statusEls = recordEl.querySelectorAll('[id^="voiceStatus-"], [id^="voiceTimer-"]');
-        statusEls.forEach(el => el.id = el.id.replace(/\d+$/, newIndex));
+        reindexVoiceIdentifiers(recordEl, newIndex);
         
         const removeBtn = recordEl.querySelector('.remove-record-btn');
         if (removeBtn) removeBtn.dataset.index = newIndex;
@@ -1764,10 +1806,7 @@
     // ===== VOICE INPUT =====
     function setupVoiceInputs() {
       document.querySelectorAll('.voice-btn').forEach(btn => {
-        if (!btn.dataset.initialized) {
-          btn.dataset.initialized = 'true';
-          btn.addEventListener('click', startVoiceRecording);
-        }
+        setupVoiceButton(btn);
       });
       
       // Undo/redo buttons
@@ -1786,29 +1825,11 @@
         }
       });
       
-      // Voice control buttons
-      document.addEventListener('click', (e) => {
-        const target = e.target.closest('[data-target]');
-        if (!target) return;
-        
-        const fieldName = target.dataset.target;
-        
-        if (target.classList.contains('pause-btn')) {
-          pauseVoiceRecording(fieldName);
-        } else if (target.classList.contains('cancel-btn')) {
-          cancelVoiceRecording(fieldName);
-        } else if (target.classList.contains('send-btn')) {
-          sendVoiceRecording(fieldName);
-        }
-      });
     }
 
     function setupVoiceInputsForElement(element) {
       element.querySelectorAll('.voice-btn').forEach(btn => {
-        if (!btn.dataset.initialized) {
-          btn.dataset.initialized = 'true';
-          btn.addEventListener('click', startVoiceRecording);
-        }
+        setupVoiceButton(btn);
       });
       
       element.querySelectorAll('.undo-redo-btn').forEach(btn => {
@@ -1827,27 +1848,110 @@
       });
     }
 
+    function setupVoiceButton(btn) {
+      if (!btn.dataset.initialized) {
+        btn.dataset.initialized = 'true';
+        btn.dataset.initialAriaLabel = btn.getAttribute('aria-label') || 'Voice input';
+        btn.disabled = false;
+        btn.addEventListener('click', startVoiceRecording);
+      }
+      const fieldName = btn.dataset.target;
+      const wrapper = btn.closest('.input-wrapper');
+      document.getElementById(`voiceControls-${fieldName}`)?.remove();
+      document.getElementById(`voiceStatus-${fieldName}`)?.remove();
+      wrapper?.querySelectorAll('.voice-loading-dots').forEach(el => el.remove());
+
+      if (wrapper && !document.getElementById(`voiceFeedback-${fieldName}`)) {
+        const feedback = document.createElement('p');
+        feedback.className = 'voice-feedback';
+        feedback.id = `voiceFeedback-${fieldName}`;
+        feedback.setAttribute('role', 'status');
+        feedback.setAttribute('aria-live', 'polite');
+        wrapper.parentElement?.insertBefore(feedback, wrapper.nextSibling);
+      }
+
+      if (wrapper && !wrapper.querySelector('.voice-loading-dots')) {
+        const dots = document.createElement('span');
+        dots.className = 'voice-loading-dots';
+        dots.id = `voiceLoading-${fieldName}`;
+        dots.setAttribute('aria-hidden', 'true');
+        dots.innerHTML = '<span></span><span></span><span></span>';
+        wrapper.appendChild(dots);
+      }
+
+      btn.querySelector('.mic-icon')?.classList.remove('hidden');
+      if (!btn.querySelector('.mic-icon')) {
+        btn.innerHTML =
+          '<svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>' +
+          '<svg class="stop-icon hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+      } else if (!btn.querySelector('.stop-icon')) {
+        const actionIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        actionIcon.setAttribute('class', 'stop-icon hidden');
+        actionIcon.setAttribute('viewBox', '0 0 24 24');
+        actionIcon.setAttribute('fill', 'currentColor');
+        actionIcon.setAttribute('aria-hidden', 'true');
+        actionIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+        btn.appendChild(actionIcon);
+      }
+      if (!btn.querySelector('.voice-progress-ring')) {
+        const ring = document.createElement('span');
+        ring.className = 'voice-progress-ring';
+        ring.setAttribute('aria-hidden', 'true');
+        btn.insertBefore(ring, btn.firstChild);
+      }
+    }
+
     async function startVoiceRecording(e) {
       const btn = e.currentTarget;
       const fieldName = btn.dataset.target;
       const input = document.getElementById(fieldName);
-      
-      if (!input || input.readOnly) return;
-      if (input.value.trim()) {
-        // Don't show voice input if field already has content
-        return;
-      }
-      
+      const currentState = AppState.voiceStates[fieldName];
+      if (currentState === 'recording') return finishAndSendVoiceRecording(fieldName);
+      if (currentState === 'recorded') return sendVoiceRecording(fieldName);
+      if (currentState === 'requesting') return;
+      if (!input || input.readOnly || currentState === 'processing') return;
+      if (AppState.microphoneRequests[fieldName]) return;
+      AppState.microphoneRequests[fieldName] = true;
+      btn.disabled = false;
+      btn.setAttribute('aria-label', 'Requesting microphone permission');
+      AppState.voiceStates[fieldName] = 'requesting';
+      updateVoiceUI(fieldName);
+      let stream;
+      let permissionTimeout;
+      let permissionRequestTimedOut = false;
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        
-        // Determine best MIME type
+        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+          const error = new Error('Voice recording is not supported in this browser.');
+          error.name = 'NotSupportedError';
+          throw error;
+        }
+        const microphoneRequest = navigator.mediaDevices.getUserMedia({ audio: true });
+        microphoneRequest.then(lateStream => {
+          if (permissionRequestTimedOut) lateStream.getTracks().forEach(track => track.stop());
+        }, () => {});
+        const permissionWait = new Promise((resolve, reject) => {
+          permissionTimeout = setTimeout(() => {
+            permissionRequestTimedOut = true;
+            const error = new Error('Microphone access did not complete. Allow access in your browser settings, then try again.');
+            error.name = 'MicrophoneTimeoutError';
+            reject(error);
+          }, 15000);
+        });
+        stream = await Promise.race([microphoneRequest, permissionWait]);
+        clearTimeout(permissionTimeout);
+        const feedback = document.getElementById(`voiceFeedback-${fieldName}`);
+        if (feedback) {
+          feedback.textContent = 'Preparing microphone...';
+          feedback.classList.add('info');
+        }
         const mimeType = getSupportedMimeType();
-        
-        const mediaRecorder = new MediaRecorder(stream, { mimeType });
+        const mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
         AppState.mediaRecorders[fieldName] = mediaRecorder;
+        AppState.mediaStreams[fieldName] = stream;
         AppState.audioChunks[fieldName] = [];
-        AppState.recordingStartTimes[fieldName] = Date.now();
+        AppState.recordingSecondsRemaining[fieldName] = 60000;
+        AppState.recordingDeadlines[fieldName] = Date.now() + 60000;
+        delete AppState.voiceErrors[fieldName];
         
         mediaRecorder.ondataavailable = (event) => {
           if (event.data.size > 0) {
@@ -1857,21 +1961,42 @@
         
         mediaRecorder.onstop = () => {
           stream.getTracks().forEach(track => track.stop());
-          const audioBlob = new Blob(AppState.audioChunks[fieldName], { type: mimeType });
+          delete AppState.mediaStreams[fieldName];
+          delete AppState.mediaRecorders[fieldName];
+          const audioBlob = new Blob(AppState.audioChunks[fieldName], {
+            type: mediaRecorder.mimeType || mimeType || 'audio/webm'
+          });
+          if (!audioBlob.size) {
+            AppState.voiceStates[fieldName] = 'idle';
+            AppState.voiceErrors[fieldName] = 'The recording was empty. Please try again.';
+            updateVoiceUI(fieldName);
+            return;
+          }
           AppState.voiceRecordings[fieldName] = audioBlob;
           AppState.voiceStates[fieldName] = 'recorded';
           updateVoiceUI(fieldName);
         };
+        mediaRecorder.onerror = event => handleVoiceError(fieldName, event.error || new Error('The recording could not be completed.'));
+        mediaRecorder.onstart = () => {
+          delete AppState.microphoneRequests[fieldName];
+          AppState.recordingSecondsRemaining[fieldName] = 60000;
+          AppState.recordingDeadlines[fieldName] = Date.now() + 60000;
+          delete AppState.voiceErrors[fieldName];
+          AppState.voiceStates[fieldName] = 'recording';
+          updateVoiceUI(fieldName);
+          startRecordingTimer(fieldName);
+        };
         
         mediaRecorder.start(100); // Collect data every 100ms
-        AppState.voiceStates[fieldName] = 'recording';
-        
-        // Start timer
-        startRecordingTimer(fieldName);
-        
-        updateVoiceUI(fieldName);
-        
       } catch (error) {
+        clearTimeout(permissionTimeout);
+        delete AppState.microphoneRequests[fieldName];
+        stopRecordingTimer(fieldName);
+        stream?.getTracks().forEach(track => track.stop());
+        AppState.mediaStreams[fieldName]?.getTracks().forEach(track => track.stop());
+        delete AppState.mediaStreams[fieldName];
+        delete AppState.mediaRecorders[fieldName];
+        AppState.audioChunks[fieldName] = [];
         handleVoiceError(fieldName, error);
       }
     }
@@ -1886,44 +2011,21 @@
       ];
       
       for (const type of types) {
-        if (MediaRecorder.isTypeSupported(type)) {
+        if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(type)) {
           return type;
         }
       }
-      return 'audio/webm'; // fallback
+      return '';
     }
 
-    function pauseVoiceRecording(fieldName) {
+    function finishAndSendVoiceRecording(fieldName) {
       const recorder = AppState.mediaRecorders[fieldName];
-      if (!recorder || recorder.state !== 'recording') return;
-      
-      recorder.pause();
-      AppState.voiceStates[fieldName] = 'paused';
-      stopRecordingTimer(fieldName);
-      updateVoiceUI(fieldName);
-    }
-
-    function resumeVoiceRecording(fieldName) {
-      const recorder = AppState.mediaRecorders[fieldName];
-      if (!recorder || recorder.state !== 'paused') return;
-      
-      recorder.resume();
-      AppState.voiceStates[fieldName] = 'recording';
-      startRecordingTimer(fieldName);
-      updateVoiceUI(fieldName);
-    }
-
-    function cancelVoiceRecording(fieldName) {
-      const recorder = AppState.mediaRecorders[fieldName];
-      if (recorder) {
+      if (recorder && recorder.state !== 'inactive') {
+        stopRecordingTimer(fieldName);
         recorder.stop();
-        delete AppState.mediaRecorders[fieldName];
+        return;
       }
-      AppState.audioChunks[fieldName] = [];
-      delete AppState.voiceRecordings[fieldName];
-      delete AppState.voiceStates[fieldName];
-      stopRecordingTimer(fieldName);
-      updateVoiceUI(fieldName);
+      sendVoiceRecording(fieldName);
     }
 
     // ===== UNDO/REDO =====
@@ -2024,88 +2126,102 @@
     async function sendVoiceRecording(fieldName) {
       const audioBlob = AppState.voiceRecordings[fieldName];
       if (!audioBlob) return;
-      
       const input = document.getElementById(fieldName);
       if (!input) return;
-      
-      // Freeze input
+
+      const supportsSelection = input.tagName === 'TEXTAREA' ||
+        ['text', 'search', 'tel', 'url', 'password'].includes(input.type);
+      const cursorStart = supportsSelection && typeof input.selectionStart === 'number'
+        ? input.selectionStart
+        : input.value.length;
+      const cursorEnd = supportsSelection && typeof input.selectionEnd === 'number'
+        ? input.selectionEnd
+        : cursorStart;
+      AppState.voiceCursorPositions[fieldName] = { start: cursorStart, end: cursorEnd };
       input.readOnly = true;
       AppState.voiceStates[fieldName] = 'processing';
       updateVoiceUI(fieldName);
-      
       try {
-        // Convert to base64
-        const arrayBuffer = await audioBlob.arrayBuffer();
-        const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
-        
-        // Check if running in local development (no google.script.run)
-        if (typeof google === 'undefined' || !google.script || !google.script.run) {
-          // Use local transcription server
-          const response = await fetch('http://localhost:3002/api/transcribe', {
+        const bytes = new Uint8Array(await audioBlob.arrayBuffer());
+        let binary = '';
+        for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+          binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+        }
+        const base64 = btoa(binary);
+        const mimeType = audioBlob.type.split(';', 1)[0] || 'audio/webm';
+        const host = location.hostname;
+        const isLocalDevelopment = location.port === '3001' ||
+          host === 'localhost' || host === '127.0.0.1' ||
+          host.endsWith('.localhost') || host.endsWith('.devtunnels.ms');
+        let result;
+
+        if (isLocalDevelopment) {
+          const response = await fetch('/api/transcribe', {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ audio: base64, mimeType: audioBlob.type })
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ audio: base64, mimeType })
           });
-          
-          const result = await response.json();
-          
-          if (result.success && result.transcript) {
-            // Preserve original audio
-            // Populate transcript
-            input.value = result.transcript;
-            input.readOnly = false;
-            input.dispatchEvent(new Event('input', { bubbles: true }));
-            
-            // Clear recording state but keep audio
-            AppState.voiceStates[fieldName] = 'completed';
-            updateVoiceUI(fieldName);
-          } else {
-            throw new Error(result.error || 'Transcription failed');
+          result = await response.json();
+          if (!response.ok) {
+            throw new Error(result.error || `Transcription request failed (${response.status}).`);
           }
         } else {
-          // Call Apps Script transcription endpoint (production)
-          const response = await google.script.run
-            .withSuccessHandler((result) => {
-              if (result.success && result.transcript) {
-                // Preserve original audio
-                // Populate transcript
-                input.value = result.transcript;
-                input.readOnly = false;
-                input.dispatchEvent(new Event('input', { bubbles: true }));
-                
-                // Clear recording state but keep audio
-                AppState.voiceStates[fieldName] = 'completed';
-                updateVoiceUI(fieldName);
-              } else {
-                throw new Error(result.error || 'Transcription failed');
-              }
-            })
-            .withFailureHandler((error) => {
-              throw new Error(error.message || 'Transcription request failed');
-            })
-            .handleTranscription(base64, audioBlob.type);
+          if (typeof google === 'undefined' || !google.script?.run) {
+            throw new Error('The transcription service is unavailable.');
+          }
+          result = await new Promise((resolve, reject) => {
+            google.script.run
+              .withSuccessHandler(resolve)
+              .withFailureHandler(error => reject(new Error(error.message || 'Transcription request failed.')))
+              .transcribeAudio(base64, mimeType);
+          });
         }
-      } catch (error) {
+
+        if (!result?.success || !result.transcript?.trim()) {
+          throw new Error(result?.error || 'No transcription was returned.');
+        }
+        const transcript = result.transcript.trim();
+        const position = AppState.voiceCursorPositions[fieldName] || { start: input.value.length, end: input.value.length };
+        input.value = input.value.slice(0, position.start) + transcript + input.value.slice(position.end);
+        const nextCursor = position.start + transcript.length;
+        if (supportsSelection) {
+          try {
+            input.setSelectionRange(nextCursor, nextCursor);
+          } catch (_) {}
+        }
         input.readOnly = false;
-        AppState.voiceStates[fieldName] = 'error';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        AppState.voiceStates[fieldName] = 'completed';
+        delete AppState.voiceErrors[fieldName];
         updateVoiceUI(fieldName);
-        alert(`Transcription failed: ${error.message}. Your recording is preserved.`);
+      } catch {
+        input.readOnly = false;
+        AppState.voiceStates[fieldName] = 'idle';
+        AppState.voiceErrors[fieldName] = 'Voice recording is temporarily unavailable. Please type your response.';
+        updateVoiceUI(fieldName);
+        document.getElementById(`voiceFeedback-${fieldName}`)?.classList.add('info');
       }
     }
 
     function startRecordingTimer(fieldName) {
-      const timerEl = document.getElementById(`voiceTimer-${fieldName}`);
-      if (!timerEl) return;
-      
-      const startTime = AppState.recordingStartTimes[fieldName] || Date.now();
-      AppState.recordingTimers[fieldName] = setInterval(() => {
-        const elapsed = Date.now() - startTime;
-        const minutes = Math.floor(elapsed / 60000);
-        const seconds = Math.floor((elapsed % 60000) / 1000);
-        timerEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-      }, 1000);
+      stopRecordingTimer(fieldName);
+      AppState.recordingDeadlines[fieldName] ||= Date.now() + AppState.recordingSecondsRemaining[fieldName];
+      const btn = document.querySelector(`.voice-btn[data-target="${fieldName}"]`);
+      btn?.querySelector('.voice-progress-ring')?.style.setProperty('--voice-progress', '360deg');
+      const updateTimer = () => {
+        const timerEl = document.getElementById(`voiceTimer-${fieldName}`);
+        const remaining = Math.max(0, AppState.recordingDeadlines[fieldName] - Date.now());
+        const progress = Math.max(0, Math.min(360, (remaining / 60000) * 360));
+        const btn = document.querySelector(`.voice-btn[data-target="${fieldName}"]`);
+        btn?.querySelector('.voice-progress-ring')?.style.setProperty('--voice-progress', `${progress}deg`);
+        if (remaining === 0) {
+          stopRecordingTimer(fieldName);
+          const recorder = AppState.mediaRecorders[fieldName];
+          if (recorder?.state !== 'inactive') recorder?.stop();
+        }
+      };
+      updateTimer();
+      AppState.recordingTimers[fieldName] = setInterval(updateTimer, 200);
     }
 
     function stopRecordingTimer(fieldName) {
@@ -2117,92 +2233,133 @@
 
     function updateVoiceUI(fieldName) {
       const btn = document.querySelector(`.voice-btn[data-target="${fieldName}"]`);
-      const controls = document.getElementById(`voiceControls-${fieldName}`);
-      const status = document.getElementById(`voiceStatus-${fieldName}`);
-      const pauseBtn = controls?.querySelector('.pause-btn');
-      const cancelBtn = controls?.querySelector('.cancel-btn');
-      const sendBtn = controls?.querySelector('.send-btn');
+      const feedback = document.getElementById(`voiceFeedback-${fieldName}`);
+      const dots = document.getElementById(`voiceLoading-${fieldName}`);
+      const input = document.getElementById(fieldName);
       const state = AppState.voiceStates[fieldName] || 'idle';
-      
-      if (!btn || !controls) return;
-      
-      // Reset classes
-      btn.classList.remove('recording', 'paused', 'processing');
-      controls.classList.remove('visible');
-      pauseBtn?.classList.remove('hidden');
-      cancelBtn?.classList.remove('hidden');
-      sendBtn?.classList.add('hidden');
-      
+      if (!btn) return;
+      btn.classList.remove('requesting', 'recording', 'ready', 'processing');
+      dots?.classList.remove('visible');
+      if (input && state !== 'processing') {
+        if (input.dataset.voiceOriginalPlaceholder !== undefined) {
+          input.placeholder = input.dataset.voiceOriginalPlaceholder;
+          delete input.dataset.voiceOriginalPlaceholder;
+        }
+      }
+      if (feedback) feedback.textContent = AppState.voiceErrors[fieldName] || '';
+      feedback?.classList.remove('info');
+      const micIcon = btn.querySelector('.mic-icon');
+      const actionIcon = btn.querySelector('.stop-icon');
+
       if (state === 'idle') {
-        btn.querySelector('.mic-icon').classList.remove('hidden');
-        btn.querySelector('.stop-icon').classList.add('hidden');
+        micIcon?.classList.remove('hidden');
+        actionIcon?.classList.add('hidden');
         btn.disabled = false;
-        status.textContent = '';
+        btn.setAttribute('aria-label', btn.dataset.initialAriaLabel || 'Voice input');
+      } else if (state === 'requesting') {
+        btn.classList.add('requesting');
+        if (feedback) {
+          feedback.textContent = 'Waiting for microphone access...';
+          feedback.classList.add('info');
+        }
+        micIcon?.classList.add('hidden');
+        if (actionIcon) {
+          actionIcon.setAttribute('fill', 'none');
+          actionIcon.setAttribute('stroke', 'currentColor');
+          actionIcon.setAttribute('stroke-width', '2');
+          actionIcon.setAttribute('stroke-linecap', 'round');
+          actionIcon.setAttribute('stroke-linejoin', 'round');
+          actionIcon.innerHTML = '<path d="M8 5v14"/><path d="M16 5v14"/>';
+          actionIcon.classList.remove('hidden');
+        }
+        btn.disabled = true;
+        btn.setAttribute('aria-label', 'Waiting for microphone');
       } else if (state === 'recording') {
         btn.classList.add('recording');
-        btn.querySelector('.mic-icon').classList.add('hidden');
-        btn.querySelector('.stop-icon').classList.remove('hidden');
-        btn.disabled = true;
-        controls.classList.add('visible');
-        pauseBtn.textContent = 'Pause';
-        pauseBtn.querySelector('svg').innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
-        status.innerHTML = '<span class="voice-timer" id="voiceTimer-' + fieldName + '">00:00</span>';
-      } else if (state === 'paused') {
-        btn.classList.add('paused');
-        btn.querySelector('.mic-icon').classList.add('hidden');
-        btn.querySelector('.stop-icon').classList.remove('hidden');
-        btn.disabled = true;
-        controls.classList.add('visible');
-        pauseBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Resume</span>';
-        cancelBtn.classList.remove('hidden');
-        sendBtn.classList.remove('hidden');
-        status.innerHTML = '<span class="voice-timer" id="voiceTimer-' + fieldName + '">00:00</span> (paused)';
+        micIcon?.classList.add('hidden');
+        if (actionIcon) {
+          actionIcon.setAttribute('fill', 'none');
+          actionIcon.setAttribute('stroke', 'currentColor');
+          actionIcon.setAttribute('stroke-width', '2');
+          actionIcon.setAttribute('stroke-linecap', 'round');
+          actionIcon.setAttribute('stroke-linejoin', 'round');
+          actionIcon.innerHTML = '<path d="M8 5v14"/><path d="M16 5v14"/>';
+          actionIcon.classList.remove('hidden');
+        }
+        btn.disabled = false;
+        btn.setAttribute('aria-label', 'Stop recording and prepare to send');
+      } else if (state === 'recorded') {
+        micIcon?.classList.remove('hidden');
+        actionIcon?.classList.add('hidden');
+        if (actionIcon) {
+          actionIcon.setAttribute('fill', 'none');
+          actionIcon.setAttribute('stroke', 'currentColor');
+          actionIcon.setAttribute('stroke-width', '2');
+          actionIcon.setAttribute('stroke-linecap', 'round');
+          actionIcon.setAttribute('stroke-linejoin', 'round');
+          actionIcon.innerHTML = '<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>';
+          actionIcon.classList.remove('hidden');
+          micIcon?.classList.add('hidden');
+        }
+        btn.classList.add('ready');
+        btn.disabled = false;
+        btn.setAttribute('aria-label', 'Send recording for transcription');
       } else if (state === 'processing') {
         btn.classList.add('processing');
-        btn.querySelector('.mic-icon').classList.add('hidden');
-        btn.querySelector('.stop-icon').classList.remove('hidden');
+        micIcon?.classList.add('hidden');
+        actionIcon?.classList.add('hidden');
         btn.disabled = true;
-        controls.classList.add('visible');
-        pauseBtn.classList.add('hidden');
-        cancelBtn.classList.add('hidden');
-        sendBtn.classList.add('hidden');
-        status.textContent = 'Transcribing...';
+        btn.setAttribute('aria-label', 'Transcribing');
+        dots?.classList.add('visible');
+        positionVoiceLoadingDots(fieldName);
       } else if (state === 'completed') {
-        btn.querySelector('.mic-icon').classList.remove('hidden');
-        btn.querySelector('.stop-icon').classList.add('hidden');
+        micIcon?.classList.remove('hidden');
+        actionIcon?.classList.add('hidden');
         btn.disabled = false;
-        controls.classList.remove('visible');
-        status.innerHTML = '<span style="color: var(--color-success);">✓ Transcribed</span>';
-      } else if (state === 'error') {
-        btn.querySelector('.mic-icon').classList.remove('hidden');
-        btn.querySelector('.stop-icon').classList.add('hidden');
-        btn.disabled = false;
-        controls.classList.remove('visible');
-        status.innerHTML = '<span style="color: var(--color-error);">✗ Failed - recording preserved</span>';
+        btn.setAttribute('aria-label', btn.dataset.initialAriaLabel || 'Voice input');
       }
-      
-      // Re-attach timer element if needed
-      if (state === 'recording' || state === 'paused') {
-        const timerEl = document.getElementById(`voiceTimer-${fieldName}`);
-        if (timerEl && AppState.recordingTimers[fieldName]) {
-          // Timer is running, element exists
-        }
+      if (state !== 'recording') {
+        btn.querySelector('.voice-progress-ring')?.style.setProperty('--voice-progress', '360deg');
       }
     }
 
-    function handleVoiceError(fieldName, error) {
-      let message = 'Unable to access microphone. ';
-      if (error.name === 'NotAllowedError') {
-        message += 'Please allow microphone access in your browser settings.';
-      } else if (error.name === 'NotFoundError') {
-        message += 'No microphone found on this device.';
-      } else if (error.name === 'NotSupportedError') {
-        message += 'Voice recording is not supported in this browser.';
-      } else {
-        message += error.message;
+    function positionVoiceLoadingDots(fieldName) {
+      const dots = document.getElementById(`voiceLoading-${fieldName}`);
+      const input = document.getElementById(fieldName);
+      if (!dots || !input) return;
+
+      const wrapper = input.closest('.input-wrapper');
+      if (!input.value) {
+        if (input.dataset.voiceOriginalPlaceholder === undefined) {
+          input.dataset.voiceOriginalPlaceholder = input.placeholder || '';
+        }
+        input.placeholder = '';
+        dots.style.left = '12px';
+        dots.style.top = '50%';
+        dots.style.transform = 'translateY(-50%)';
+        return;
       }
-      alert(message);
-      AppState.voiceStates[fieldName] = 'error';
+      dots.style.left = '12px';
+      dots.style.top = 'calc(100% + 6px)';
+      dots.style.transform = 'none';
+    }
+
+    function handleVoiceError(fieldName, error) {
+      stopRecordingTimer(fieldName);
+      let message = '';
+      if (error.name === 'NotAllowedError') {
+        message = 'Microphone permission was denied. Allow microphone access in your browser settings, then retry.';
+      } else if (error.name === 'NotFoundError') {
+        message = 'No microphone was found on this device.';
+      } else if (error.name === 'NotSupportedError') {
+        message = error.message || 'Voice recording is not supported in this browser.';
+      } else if (error.name === 'MicrophoneTimeoutError') {
+        message = error.message;
+      } else {
+        message = `Recording failed: ${error.message || 'Please try again.'}`;
+      }
+      AppState.voiceErrors[fieldName] = message;
+      AppState.voiceStates[fieldName] = 'idle';
       updateVoiceUI(fieldName);
     }
 
@@ -2456,6 +2613,38 @@
     }
 
     // ===== DRAFT PERSISTENCE =====
+    let draftSaveTimeout;
+
+    function setupAutoSave() {
+      document.addEventListener('click', event => {
+        if (event.target.closest('.add-record-btn, .remove-record-btn')) {
+          window.setTimeout(captureAndSaveDraft, 0);
+        }
+      });
+      window.addEventListener('pagehide', flushDraftSave);
+    }
+
+    function queueDraftSave() {
+      window.clearTimeout(draftSaveTimeout);
+      draftSaveTimeout = window.setTimeout(captureAndSaveDraft, 200);
+    }
+
+    function flushDraftSave() {
+      window.clearTimeout(draftSaveTimeout);
+      captureAndSaveDraft();
+    }
+
+    function captureAndSaveDraft() {
+      if (form) {
+        form.querySelectorAll('input:not([type="file"]), textarea, select').forEach(field => {
+          if (field.name) AppState.formData[field.name] = field.value;
+        });
+      }
+      if (productServiceRecords) AppState.formData.productsServices = getProductServiceRecords();
+      if (licenceRecords) AppState.formData.licences = getLicenceRecords();
+      saveDraft();
+    }
+
     function saveDraft() {
       const draft = {
         formData: AppState.formData,
@@ -2469,8 +2658,17 @@
       };
       try {
         localStorage.setItem('isellonline_onboarding_draft', JSON.stringify(draft));
+        const status = document.getElementById('draftSaveStatus');
+        status?.classList.add('hidden');
+        return true;
       } catch (e) {
-        console.warn('Failed to save draft:', e);
+        console.error('Failed to save draft:', e);
+        const status = document.getElementById('draftSaveStatus');
+        if (status) {
+          status.textContent = `Your latest changes could not be saved in this browser: ${e.message || 'storage is unavailable'}.`;
+          status.classList.remove('hidden');
+        }
+        return false;
       }
     }
 
@@ -2559,15 +2757,6 @@
     style.textContent = '@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }';
     document.head.appendChild(style);
 
-    // ===== BEFORE UNLOAD WARNING =====
-    window.addEventListener('beforeunload', (e) => {
-      const hasData = Object.keys(AppState.formData).some(k => AppState.formData[k]) ||
-                     Object.values(AppState.uploadedFiles).some(arr => arr.length > 0);
-      if (hasData && AppState.currentSection < 8) {
-        e.preventDefault();
-        e.returnValue = 'You have unsaved changes. Are you sure you want to leave?';
-      }
-    });
   </script>
 </body>
 </html>

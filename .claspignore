@@ -20,6 +20,8 @@ __MACOSX
 dist/
 build/
 *.min.js
+local-transcription-server*.js
+vite.config.js
 
 # Temporary and cache
 *.tmp
