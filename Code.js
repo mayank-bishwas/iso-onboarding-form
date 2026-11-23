@@ -6,13 +6,23 @@
 // ===== CONFIGURATION =====
 const CONFIG = {
   GEMINI_API_KEY: PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY'),
+  GEMINI_TRANSCRIBE_MODEL: PropertiesService.getScriptProperties().getProperty('GEMINI_TRANSCRIBE_MODEL'),
   GEMINI_MODEL: PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL'),
   OPENROUTER_API_KEY: PropertiesService.getScriptProperties().getProperty('OPENROUTER_API_KEY'),
+  OPENROUTER_ASR_MODELS: PropertiesService.getScriptProperties().getProperty('OPENROUTER_ASR_MODELS'),
   OPENROUTER_MODEL: PropertiesService.getScriptProperties().getProperty('OPENROUTER_MODEL'),
   SUPABASE_URL: PropertiesService.getScriptProperties().getProperty('SUPABASE_URL'),
   SUPABASE_SERVICE_ROLE_KEY: PropertiesService.getScriptProperties().getProperty('SUPABASE_SERVICE_ROLE_KEY'),
   SHEETS_SPREADSHEET_ID: PropertiesService.getScriptProperties().getProperty('SHEETS_SPREADSHEET_ID'),
 };
+const DEFAULT_OPENROUTER_ASR_MODELS = [
+  'openai/whisper-large-v3-turbo',
+  'nvidia/nemotron-3.5-asr-streaming-multilingual-0.6b',
+  'qwen/qwen3-asr-0.6b'
+];
+const TRANSCRIPTION_FAILURE_MESSAGE = "Oops! That didn't work. Try again or just type your response.";
+const NO_SPEECH_MESSAGE = "It seems you didn't speak anything. Press mic and try again.";
+var OPENROUTER_ASR_ROTATION_INDEX = 0;
 
 // ===== WEB APP ENTRY POINT =====
 function doGet() {
@@ -48,13 +58,13 @@ function handleTranscription(e) {
       .setMimeType(ContentService.MimeType.JSON);
       
   } catch (error) {
-    logTranscriptionProviderFailure('Transcription', null, undefined, error);
-    return createErrorResponse('Transcription service is temporarily unavailable.');
+    logTranscriptionProviderFailure('Transcription', null, null, undefined, error);
+    return createErrorResponse(TRANSCRIPTION_FAILURE_MESSAGE);
   }
 }
 
 function redactTranscriptionDiagnostic(value, key) {
-  if (/(api.?key|authorization|access.?token|refresh.?token|secret|input_audio|audio|base64|transcript|email|user|account|organization|workspace|session_id|^data$)/i.test(key || '')) {
+  if (/(api.?key|authorization|access.?token|refresh.?token|secret|input_audio|audio|base64|transcript|text|content|parts|inlineData|email|user|account|organization|workspace|session_id|^data$)/i.test(key || '')) {
     return '[REDACTED]';
   }
   if (Array.isArray(value)) {
@@ -80,9 +90,19 @@ function redactTranscriptionDiagnostic(value, key) {
     .replace(/[A-Za-z0-9+/]{160,}={0,2}/g, '[REDACTED]');
 }
 
-function logTranscriptionProviderFailure(provider, status, responseBody, error) {
+function logTranscriptionProviderEvent(provider, model, outcome, status) {
+  console.info('[transcription]', JSON.stringify({
+    provider: provider,
+    model: model,
+    outcome: outcome,
+    status: status || undefined
+  }));
+}
+
+function logTranscriptionProviderFailure(provider, model, status, responseBody, error) {
   const diagnostic = {
     provider: provider,
+    model: model,
     status: status || undefined,
     response: responseBody === undefined
       ? undefined
@@ -95,32 +115,38 @@ function logTranscriptionProviderFailure(provider, status, responseBody, error) 
 }
 
 function transcribeAudio(audioBase64, mimeType) {
-  if (!audioBase64) {
+  if (typeof audioBase64 !== 'string') {
     throw new Error('Audio data is required');
   }
 
   const audioBytes = Utilities.base64Decode(audioBase64);
+  if (!audioBytes.length) {
+    return { success: false, code: 'NO_SPEECH', error: NO_SPEECH_MESSAGE };
+  }
   const audioBlob = Utilities.newBlob(audioBytes, mimeType || 'audio/webm', 'recording');
   try {
-    return callGeminiTranscription(audioBlob);
+    const result = callGeminiTranscription(audioBlob);
+    if (result.success || result.code === 'NO_SPEECH') return result;
   } catch (error) {
-    if (!isGeminiQuotaLimitError(error)) {
-      throw new Error('Transcription service is temporarily unavailable.');
-    }
-    try {
-      return callOpenRouterTranscription(audioBlob);
-    } catch (fallbackError) {
-      logTranscriptionProviderFailure('OpenRouter', null, undefined, fallbackError);
-      throw new Error('Transcription service is temporarily unavailable.');
-    }
+    // Any Gemini failure proceeds to exactly one selected paid fallback.
+  }
+
+  const model = selectOpenRouterAsrModel();
+  logTranscriptionProviderEvent('OpenRouter', model, 'selected');
+  try {
+    return callOpenRouterTranscription(audioBlob, model);
+  } catch (fallbackError) {
+    logTranscriptionProviderFailure('OpenRouter', model, null, undefined, fallbackError);
+    throw new Error(TRANSCRIPTION_FAILURE_MESSAGE);
   }
 }
 
 function callGeminiTranscription(audioBlob) {
-  const model = CONFIG.GEMINI_MODEL || 'gemini-3.5-transcribe';
+  const model = CONFIG.GEMINI_TRANSCRIBE_MODEL || CONFIG.GEMINI_MODEL || 'gemini-3.5-transcribe';
+  logTranscriptionProviderEvent('Gemini', model, 'attempted');
   if (!CONFIG.GEMINI_API_KEY) {
-    logTranscriptionProviderFailure('Gemini', null, { error: 'API key is not configured' }, null);
-    throw new Error('Transcription service is temporarily unavailable.');
+    logTranscriptionProviderFailure('Gemini', model, null, { error: 'API key is not configured' }, null);
+    throw new Error(TRANSCRIPTION_FAILURE_MESSAGE);
   }
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
@@ -155,7 +181,7 @@ function callGeminiTranscription(audioBlob) {
   try {
     response = UrlFetchApp.fetch(url, options);
   } catch (error) {
-    logTranscriptionProviderFailure('Gemini', null, undefined, error);
+    logTranscriptionProviderFailure('Gemini', model, null, undefined, error);
     throw error;
   }
   const responseText = response.getContentText();
@@ -168,6 +194,7 @@ function callGeminiTranscription(audioBlob) {
   if (response.getResponseCode() >= 400) {
     logTranscriptionProviderFailure(
       'Gemini',
+      model,
       response.getResponseCode(),
       responseJson,
       null
@@ -186,22 +213,27 @@ function callGeminiTranscription(audioBlob) {
       .join('')
       .trim();
     if (!transcript) {
-      return { success: false, code: 'NO_SPEECH', error: 'No speech was detected.' };
+      logTranscriptionProviderEvent('Gemini', model, 'no-speech', response.getResponseCode());
+      return { success: false, code: 'NO_SPEECH', error: NO_SPEECH_MESSAGE };
     }
+    logTranscriptionProviderEvent('Gemini', model, 'succeeded', response.getResponseCode());
     return { transcript, success: true };
   }
   
   const error = new Error('No transcription returned from Gemini API');
-  logTranscriptionProviderFailure('Gemini', response.getResponseCode(), { error: error.message }, null);
+  logTranscriptionProviderFailure('Gemini', model, response.getResponseCode(), { error: error.message }, null);
   throw error;
 }
 
-function isGeminiQuotaLimitError(error) {
-  const providerError = error.providerError || {};
-  return error.statusCode === 429 ||
-    Number(providerError.code) === 429 ||
-    /^(RESOURCE_EXHAUSTED|TOO_MANY_REQUESTS)$/i.test(providerError.status || '') ||
-    /(quota|rate.?limit|too many requests)/i.test(providerError.message || '');
+function selectOpenRouterAsrModel() {
+  const configuredModels = String(CONFIG.OPENROUTER_ASR_MODELS || '')
+    .split(',')
+    .map(model => model.trim())
+    .filter(Boolean);
+  const models = configuredModels.length ? configuredModels : DEFAULT_OPENROUTER_ASR_MODELS;
+  const model = models[OPENROUTER_ASR_ROTATION_INDEX % models.length];
+  OPENROUTER_ASR_ROTATION_INDEX = (OPENROUTER_ASR_ROTATION_INDEX + 1) % models.length;
+  return model;
 }
 
 function getAudioFormat(mimeType) {
@@ -218,13 +250,14 @@ function getAudioFormat(mimeType) {
   return formats[subtype] || subtype;
 }
 
-function callOpenRouterTranscription(audioBlob) {
+function callOpenRouterTranscription(audioBlob, model) {
+  logTranscriptionProviderEvent('OpenRouter', model, 'attempted');
   if (!CONFIG.OPENROUTER_API_KEY) {
-    logTranscriptionProviderFailure('OpenRouter', null, { error: 'API key is not configured' }, null);
-    throw new Error('Transcription service is temporarily unavailable.');
+    logTranscriptionProviderFailure('OpenRouter', model, null, { error: 'API key is not configured' }, null);
+    throw new Error(TRANSCRIPTION_FAILURE_MESSAGE);
   }
   const payload = {
-    model: CONFIG.OPENROUTER_MODEL || 'qwen/qwen3-asr-0.6b',
+    model: model,
     input_audio: {
       data: Utilities.base64Encode(audioBlob.getBytes()),
       format: getAudioFormat(audioBlob.getContentType())
@@ -242,7 +275,7 @@ function callOpenRouterTranscription(audioBlob) {
       payload: JSON.stringify(payload)
     });
   } catch (error) {
-    logTranscriptionProviderFailure('OpenRouter', null, undefined, error);
+    logTranscriptionProviderFailure('OpenRouter', model, null, undefined, error);
     throw error;
   }
   const responseBody = response.getContentText();
@@ -255,6 +288,7 @@ function callOpenRouterTranscription(audioBlob) {
   if (response.getResponseCode() >= 400) {
     logTranscriptionProviderFailure(
       'OpenRouter',
+      model,
       response.getResponseCode(),
       responseJson === null ? responseBody : responseJson,
       null
@@ -264,6 +298,7 @@ function callOpenRouterTranscription(audioBlob) {
   if (!responseJson || typeof responseJson !== 'object' || Array.isArray(responseJson)) {
     logTranscriptionProviderFailure(
       'OpenRouter',
+      model,
       response.getResponseCode(),
       undefined,
       new Error('Invalid JSON response')
@@ -272,8 +307,10 @@ function callOpenRouterTranscription(audioBlob) {
   }
   const transcript = String(responseJson.text || '').trim();
   if (!transcript) {
-    return { success: false, code: 'NO_SPEECH', error: 'No speech was detected.' };
+    logTranscriptionProviderEvent('OpenRouter', model, 'no-speech', response.getResponseCode());
+    return { success: false, code: 'NO_SPEECH', error: NO_SPEECH_MESSAGE };
   }
+  logTranscriptionProviderEvent('OpenRouter', model, 'succeeded', response.getResponseCode());
   return { transcript, success: true };
 }
 

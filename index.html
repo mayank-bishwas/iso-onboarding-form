@@ -1411,6 +1411,9 @@
           <label class="field-label" for="ps_desc_${index}">Description <span class="required" aria-hidden="true">*</span></label>
           <div class="input-wrapper">
             <textarea id="ps_desc_${index}" name="ps_desc_${index}" required placeholder="Describe naturally: varieties, sizes, packaging, prices for products; duration, frequency, format, location, prices for services"></textarea>
+            <button type="button" class="voice-btn" data-target="ps_desc_${index}" aria-label="Voice input">
+              <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+            </button>
             <button type="button" class="undo-redo-btn" data-target="ps_desc_${index}" title="Undo" aria-label="Undo last edit">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
               <span class="undo-redo-tooltip">Undo</span>
