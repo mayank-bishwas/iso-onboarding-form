@@ -620,7 +620,7 @@
             <div class="field-group">
               <label class="field-label" for="serviceAreas">What areas do you serve? <span class="required" aria-hidden="true">*</span></label>
               <div class="input-wrapper">
-                <input type="text" id="serviceAreas" name="serviceAreas" required placeholder="e.g. Mumbai, Delhi, Pan-India, Worldwide">
+                <input type="text" id="serviceAreas" name="serviceAreas" required placeholder="e.g Mumbai, Delhi, Pan-India, Worldwide">
                 <button type="button" class="voice-btn" data-target="serviceAreas" aria-label="Voice input for service areas" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
                 </button>
@@ -637,7 +637,7 @@
             <div class="field-group">
               <label class="field-label" for="businessHours">Business hours <span class="required" aria-hidden="true">*</span></label>
               <div class="input-wrapper">
-                <input type="text" id="businessHours" name="businessHours" required placeholder="e.g. Mon-Sat 10am-8pm, Sun closed">
+                <input type="text" id="businessHours" name="businessHours" required placeholder="e.g Mon-Sat 10am-8pm, Sun closed">
                 <button type="button" class="voice-btn" data-target="businessHours" aria-label="Voice input for business hours" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
                 </button>
@@ -703,7 +703,7 @@
             <div class="field-group">
               <label class="field-label" for="otherContact">Another way customers can contact you</label>
               <div class="input-wrapper">
-                <input type="text" id="otherContact" name="otherContact" placeholder="e.g. Instagram DM, contact form link, etc.">
+                <input type="text" id="otherContact" name="otherContact" placeholder="e.g Instagram DM, contact form link, etc.">
                 <button type="button" class="voice-btn" data-target="otherContact" aria-label="Voice input for other contact" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
                 </button>
@@ -780,32 +780,26 @@
           <!-- Section 5: Products and/or Services -->
           <section class="section" id="section5" data-section="5" aria-labelledby="section5-title">
             <header class="section-header">
-              <p class="section-number">Section 5 of 7</p>
+              <p class="section-number">Section 4 of 6</p>
               <h2 class="section-title" id="section5-title">Products and/or Services</h2>
-              <div class="section-description">Add between 3 and 9 products or services. Keep descriptions natural — include varieties, sizes, packaging, prices for products; duration, frequency, format, location, prices for services.</div>
+              <div class="section-description">Tell about your top 3 products or services (or add more; up to 9). Describe each naturally, as you would to your customer: name, varieties, sizes, and price for products. For services, can mention  duration, format, location, and price. Feel free to add any other details that help customers understand what you offer.</div>
             </header>
 
             <div class="repeatable-section">
-              <div class="repeatable-header">
-                <h3 class="repeatable-title">Products & Services</h3>
-                <button type="button" class="add-record-btn" id="addProductService" aria-label="Add product or service">
+              <div id="productServiceRecords"></div>
+              <div class="add-record-wrapper" id="addProductServiceWrapper">
+                <button type="button" class="add-record-btn" id="addProductService" aria-label="Add more products or services">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                  Add Product / Service
+                  Add More
                 </button>
               </div>
-              <div id="productServiceRecords"></div>
             </div>
-
-            <p class="field-hint" style="margin-top: 16px;">
-              <strong>Product example:</strong> Hoshigaki, Japanese traditional dry fruit eaten specially in wedding customs, 1 packet, INR 1,200.<br>
-              <strong>Service example:</strong> 30-Day Breathing Reset Exercise, guided breathing techniques for energizing after waking up and calming down before bed, 5 days a week for 30 days, online, INR 3,000.
-            </p>
           </section>
 
           <!-- Section 6: Licences and Certifications -->
           <section class="section" id="section6" data-section="6" aria-labelledby="section6-title">
             <header class="section-header">
-              <p class="section-number">Section 6 of 7</p>
+              <p class="section-number">Section 5 of 6</p>
               <h2 class="section-title" id="section6-title">Licences and Certifications</h2>
               <div class="section-description">Add any licences, certifications, or registrations. Each record can have one attachment (image OR PDF).</div>
             </header>
@@ -829,7 +823,7 @@
           <!-- Section 7: Something Extra -->
           <section class="section" id="section7" data-section="7" aria-labelledby="section7-title">
             <header class="section-header">
-              <p class="section-number">Section 7 of 7</p>
+              <p class="section-number">Section 6 of 6</p>
               <h2 class="section-title" id="section7-title">Something Extra</h2>
               <div class="section-description">Share the story behind your business, unique products, trending services, upcoming promotions, or anything else you'd like us to know.</div>
             </header>
@@ -1320,11 +1314,10 @@
     function getProductServiceRecords() {
       const records = [];
       productServiceRecords.querySelectorAll('.record').forEach((recordEl, index) => {
-        const type = recordEl.querySelector('[name^="ps_type_"]').value;
-        const name = recordEl.querySelector('[name^="ps_name_"]').value;
+        const type = recordEl.querySelector('[name^="ps_type_"]:checked')?.value || 'product';
         const description = recordEl.querySelector('[name^="ps_desc_"]').value;
         const images = AppState.uploadedFiles[`ps_images_${index}`] || [];
-        records.push({ type, name, description, images });
+        records.push({ type, description, images });
       });
       return records;
     }
@@ -1347,52 +1340,42 @@
       // Add initial records (3 minimum for products/services)
       for (let i = 0; i < 3; i++) addProductServiceRecord();
       addLicenceRecord(); // At least one for licences
+      updateAddButtonStates();
     }
 
     function addProductServiceRecord() {
-      const index = AppState.productServiceCount++;
+      const index = AppState.productServiceCount;
       if (index >= 9) return;
+      AppState.productServiceCount += 1;
 
       const recordEl = document.createElement('div');
       recordEl.className = 'record';
       recordEl.dataset.index = index;
       recordEl.innerHTML = `
         <div class="record-header">
-          <span class="record-number">Product/Service #${index + 1}</span>
-          <button type="button" class="remove-record-btn" aria-label="Remove this record" data-index="${index}">
+          <span class="record-number">Product/Service #${index + 1}${index < 3 ? ' *' : ''}</span>
+          <button type="button" class="remove-record-btn" aria-label="Remove this record" data-index="${index}" style="${index < 3 ? 'display:none;' : ''}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
         <div class="field-group">
           <label class="field-label">Type <span class="required" aria-hidden="true">*</span></label>
-          <select name="ps_type_${index}" required>
-            <option value="">Select type</option>
-            <option value="product">Product</option>
-            <option value="service">Service</option>
-          </select>
+          <div class="type-radio-group">
+            <label class="type-radio-label">
+              <input type="radio" name="ps_type_${index}" value="product" checked>
+              <span>Product</span>
+            </label>
+            <label class="type-radio-label">
+              <input type="radio" name="ps_type_${index}" value="service">
+              <span>Service</span>
+            </label>
+          </div>
           <p class="field-error">Please select a type.</p>
         </div>
         <div class="field-group">
-          <label class="field-label" for="ps_name_${index}">Name <span class="required" aria-hidden="true">*</span></label>
+          <label class="field-label" for="ps_desc_${index}">Description <span class="required" aria-hidden="true" style="${index < 3 ? '' : 'display:none;'}">*</span></label>
           <div class="input-wrapper">
-            <input type="text" id="ps_name_${index}" name="ps_name_${index}" required placeholder="Product or service name">
-            <button type="button" class="voice-btn" data-target="ps_name_${index}" aria-label="Voice input" disabled>
-              <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
-              <svg class="stop-icon hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
-            </button>
-          </div>
-          <div class="voice-controls" id="voiceControls-ps_name_${index}">
-            <button type="button" class="voice-btn-small secondary pause-btn" data-target="ps_name_${index}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
-            <button type="button" class="voice-btn-small danger cancel-btn" data-target="ps_name_${index}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
-            <button type="button" class="voice-btn-small primary send-btn hidden" data-target="ps_name_${index}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
-            <span class="voice-status" id="voiceStatus-ps_name_${index}"><span class="voice-timer" id="voiceTimer-ps_name_${index}">00:00</span></span>
-          </div>
-          <p class="field-error">Please enter a name.</p>
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="ps_desc_${index}">Description <span class="required" aria-hidden="true">*</span></label>
-          <div class="input-wrapper">
-            <textarea id="ps_desc_${index}" name="ps_desc_${index}" required placeholder="Describe naturally: varieties, sizes, packaging, prices for products; duration, frequency, format, location, prices for services"></textarea>
+            <textarea id="ps_desc_${index}" name="ps_desc_${index}" ${index < 3 ? 'required' : ''} placeholder="Example: Hoshigaki, Japanese traditional dried persimmon, specially enjoyed during wedding celebrations, 1 packet, INR 1,200."></textarea>
             <button type="button" class="voice-btn" data-target="ps_desc_${index}" aria-label="Voice input">
               <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
             </button>
@@ -1403,7 +1386,6 @@
             <button type="button" class="voice-btn-small primary send-btn hidden" data-target="ps_desc_${index}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
             <span class="voice-status" id="voiceStatus-ps_desc_${index}"><span class="voice-timer" id="voiceTimer-ps_desc_${index}">00:00</span></span>
           </div>
-          <p class="field-hint" id="ps_hint_${index}">Include all relevant details in a natural description.</p>
           <p class="field-error">Please enter a description.</p>
         </div>
         <div class="field-group">
@@ -1414,6 +1396,10 @@
 
       productServiceRecords.appendChild(recordEl);
 
+      // Move add button wrapper after the new record
+      const wrapper = document.getElementById('addProductServiceWrapper');
+      if (wrapper) productServiceRecords.appendChild(wrapper);
+
       // Setup remove button
       recordEl.querySelector('.remove-record-btn').addEventListener('click', () => removeProductServiceRecord(Number(recordEl.dataset.index)));
 
@@ -1423,16 +1409,16 @@
       // Setup voice inputs for this record
       setupVoiceInputsForElement(recordEl);
 
-      // Update type-specific hint
-      recordEl.querySelector(`[name="ps_type_${index}"]`).addEventListener('change', (e) => {
-        const hintEl = document.getElementById(`ps_hint_${index}`);
-        if (e.target.value === 'product') {
-          hintEl.textContent = 'Example: Hoshigaki, Japanese traditional dry fruit eaten specially in wedding customs, 1 packet, INR 1,200.';
-        } else if (e.target.value === 'service') {
-          hintEl.textContent = 'Example: 30-Day Breathing Reset Exercise, guided breathing techniques for energizing after waking up and calming down before bed, 5 days a week for 30 days, online, INR 3,000.';
-        } else {
-          hintEl.textContent = 'Include all relevant details in a natural description.';
-        }
+      // Setup type change listener for placeholder switching
+      const typeRadios = recordEl.querySelectorAll(`[name="ps_type_${index}"]`);
+      const descTextarea = recordEl.querySelector(`#ps_desc_${index}`);
+      typeRadios.forEach(radio => {
+        radio.addEventListener('change', (e) => {
+          const isProduct = e.target.value === 'product';
+          descTextarea.placeholder = isProduct
+            ? 'Example: Hoshigaki, Japanese traditional dried persimmon, specially enjoyed during wedding celebrations, 1 packet, INR 1,200.'
+            : 'Example: 30-Day Breathing Reset Exercise, guided breathing techniques for energizing after waking up and calming down before bed, 5 days a week for 30 days, online, INR 3,000.';
+        });
       });
 
       updateAddButtonStates();
@@ -1466,7 +1452,11 @@
 
       records.forEach((recordEl, newIndex) => {
         recordEl.dataset.index = newIndex;
-        recordEl.querySelector('.record-number').textContent = `Product/Service #${newIndex + 1}`;
+        recordEl.querySelector('.record-number').textContent = `Product/Service #${newIndex + 1}${newIndex < 3 ? ' *' : ''}`;
+        const description = recordEl.querySelector('[name^="ps_desc_"]');
+        description.required = newIndex < 3;
+        const requiredMarker = recordEl.querySelector('.field-label .required');
+        if (requiredMarker) requiredMarker.style.display = newIndex < 3 ? '' : 'none';
 
         // Update all name attributes and IDs
         const inputs = recordEl.querySelectorAll('input, textarea, select');
@@ -1481,6 +1471,10 @@
             uploadEl.id = `upload-${input.id}`;
             uploadEl.querySelector('label').setAttribute('for', input.id);
             uploadEl.parentElement.querySelector('.file-previews').id = `previews-${input.id}`;
+            return;
+          }
+          if (input.type === 'radio') {
+            input.name = `ps_type_${newIndex}`;
             return;
           }
           const oldName = input.name;
@@ -1503,13 +1497,12 @@
 
         reindexVoiceIdentifiers(recordEl, newIndex);
 
-        // Update hint ID
-        const hintEl = recordEl.querySelector('[id^="ps_hint_"]');
-        if (hintEl) hintEl.id = `ps_hint_${newIndex}`;
-
-        // Update remove button
+        // Update remove button visibility and index
         const removeBtn = recordEl.querySelector('.remove-record-btn');
-        if (removeBtn) removeBtn.dataset.index = newIndex;
+        if (removeBtn) {
+          removeBtn.dataset.index = newIndex;
+          removeBtn.style.display = newIndex < 3 ? 'none' : '';
+        }
       });
       AppState.productServiceCount = records.length;
     }
@@ -1539,7 +1532,7 @@
         <div class="field-group">
           <label class="field-label" for="lic_desc_${index}">Description</label>
           <div class="input-wrapper">
-            <textarea id="lic_desc_${index}" name="lic_desc_${index}" placeholder="Licence/certification name, registration number, issuing institution, year, verification link e.g. GST UDYAM FSSAI Sales Tax Permit and FDA registrations Trade Licence VAT TRN and food safety permits Professional qualifications and industry certifications"></textarea>
+            <textarea id="lic_desc_${index}" name="lic_desc_${index}" placeholder="Licence/certification name, registration number, issuing institution, year, verification link e.g GST UDYAM FSSAI Sales Tax Permit and FDA registrations Trade Licence VAT TRN and food safety permits Professional qualifications and industry certifications"></textarea>
             <button type="button" class="voice-btn" data-target="lic_desc_${index}" aria-label="Voice input">
               <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
             </button>
@@ -1635,7 +1628,10 @@
 
     function updateAddButtonStates() {
       const addBtn = document.getElementById('addProductService');
-      addBtn.disabled = AppState.productServiceCount >= 9;
+      const wrapper = document.getElementById('addProductServiceWrapper');
+      const count = AppState.productServiceCount;
+      addBtn.disabled = count >= 9;
+      if (wrapper) wrapper.style.display = count >= 9 ? 'none' : '';
     }
 
     // ===== FILE UPLOADS =====
@@ -2533,7 +2529,7 @@
       let psHtml = '';
       productsServices.forEach((ps, i) => {
         psHtml += `<div style="margin-bottom: 16px; padding: 12px; background: var(--color-bg); border-radius: var(--radius-md);">
-          <strong>${ps.type === 'product' ? 'Product' : 'Service'} #${i + 1}: ${ps.name}</strong><br>
+          <strong>${ps.type === 'product' ? 'Product' : 'Service'} #${i + 1}</strong><br>
           <small style="color: var(--color-text-secondary);">${ps.description}</small><br>
           <small>Images: ${ps.images?.length || 0}</small>
         </div>`;
@@ -2839,17 +2835,25 @@
 
         // Restore repeatable sections
         if (AppState.formData.productsServices) {
-          // Clear default records
-          productServiceRecords.innerHTML = '';
+          // Remove cards without discarding the Add More wrapper nested among them.
+          productServiceRecords.querySelectorAll('.record').forEach(recordEl => recordEl.remove());
           AppState.productServiceCount = 0;
-          AppState.formData.productsServices.forEach(() => addProductServiceRecord());
+          const productsServices = Array.isArray(AppState.formData.productsServices)
+            ? AppState.formData.productsServices.slice(0, 9)
+            : [];
+          for (let i = 0; i < Math.max(3, productsServices.length); i++) addProductServiceRecord();
           // Fill in values
-          AppState.formData.productsServices.forEach((ps, i) => {
-            const typeEl = document.querySelector(`[name="ps_type_${i}"]`);
-            const nameEl = document.querySelector(`[name="ps_name_${i}"]`);
+          productsServices.forEach((ps, i) => {
+            const typeEl = document.querySelector(`[name="ps_type_${i}"][value="${ps.type === 'service' ? 'service' : 'product'}"]`);
             const descEl = document.querySelector(`[name="ps_desc_${i}"]`);
-            if (typeEl) typeEl.value = ps.type;
-            if (nameEl) nameEl.value = ps.name;
+            if (typeEl) {
+              typeEl.checked = true;
+              if (descEl) {
+                descEl.placeholder = ps.type === 'service'
+                  ? 'Example: 30-Day Breathing Reset Exercise, guided breathing techniques for energizing after waking up and calming down before bed, 5 days a week for 30 days, online, INR 3,000.'
+                  : 'Example: Hoshigaki, Japanese traditional dried persimmon, specially enjoyed during wedding celebrations, 1 packet, INR 1,200.';
+              }
+            }
             if (descEl) descEl.value = ps.description;
           });
         }
