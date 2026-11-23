@@ -109,32 +109,32 @@
     .progress-step { width: 28px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; cursor: pointer; position: relative; }
     .progress-step:disabled { cursor: not-allowed; opacity: 0.5; }
     .progress-step-dot { width: 24px; height: 24px; flex: 0 0 24px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--color-border); background: var(--color-surface); color: var(--color-text-muted); font-size: 0.75rem; font-weight: 600; display: flex; align-items: center; justify-content: center; transition: all var(--transition); position: relative; }
-    
+
     /* Not visited (default) - grey outline, grey dot, grey label */
     .progress-step-dot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--color-text-muted); position: absolute; }
-    
+
     /* Currently viewing - solid blue circle, white dot, blue label */
     .progress-step.current .progress-step-dot { border-color: var(--color-primary); background: var(--color-primary); }
     .progress-step.current .progress-step-dot::before { background: white; }
     .progress-step.current .progress-step-label { color: var(--color-primary); font-weight: 600; }
-    
+
     /* Visited but incomplete - blue outline, grey dot, grey label */
     .progress-step.visited .progress-step-dot { border-color: var(--color-primary); background: var(--color-surface); }
     .progress-step.visited .progress-step-dot::before { background: var(--color-text-muted); }
     .progress-step.visited .progress-step-label { color: var(--color-text-muted); }
-    
+
     /* Completed - solid blue circle, white tick, blue label */
     .progress-step.completed .progress-step-dot { border-color: var(--color-primary); background: var(--color-primary); }
     .progress-step.completed .progress-step-dot::before { display: none; }
     .progress-step.completed .progress-step-dot::after { content: '✓'; font-size: 0.65rem; color: white; }
     .progress-step.completed .progress-step-label { color: var(--color-primary); font-weight: 600; }
-    
+
     /* Missing info after submission attempt - orange circle, white exclamation, orange label */
     .progress-step.error .progress-step-dot { border-color: #f59e0b; background: #f59e0b; }
     .progress-step.error .progress-step-dot::before { display: none; }
     .progress-step.error .progress-step-dot::after { content: '!'; font-size: 0.75rem; color: white; font-weight: 700; }
     .progress-step.error .progress-step-label { color: #f59e0b; font-weight: 600; }
-    
+
     .progress-step-label { width: 48px; height: 16px; font-size: 0.625rem; line-height: 16px; color: var(--color-text-muted); text-align: center; white-space: nowrap; transition: color var(--transition); }
 
     /* ===== HELP POPOVER ===== */
@@ -149,13 +149,6 @@
     .help-contact-icon svg { width: 24px; height: 24px; }
     .help-contact-value { font-size: 0.875rem; font-weight: 600; }
 
-    /* ===== UNDO/REDO ===== */
-    .undo-redo-btn { width: 32px; height: 32px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all var(--transition); flex-shrink: 0; }
-    .undo-redo-btn:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); background: var(--color-primary-light); }
-    .undo-redo-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .undo-redo-btn svg { width: 18px; height: 18px; }
-    .undo-redo-tooltip { position: absolute; background: var(--color-text); color: white; padding: 4px 8px; border-radius: var(--radius-sm); font-size: 0.75rem; white-space: nowrap; pointer-events: none; z-index: 2000; opacity: 0; transition: opacity 0.2s; }
-    .undo-redo-tooltip.show { opacity: 1; }
 
     .main { flex: 1; padding: 32px 16px; }
     .form-container { max-width: var(--max-width); margin: 0 auto; background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
@@ -199,7 +192,7 @@
     input[readonly], textarea[readonly] { background: var(--color-bg); cursor: not-allowed; }
 
     .input-wrapper { position: relative; display: flex; align-items: flex-start; }
-    .input-wrapper input, .input-wrapper textarea { flex: 1; padding-right: 48px; }
+    .input-wrapper input, .input-wrapper textarea { flex: 1; }
     .voice-btn {
       position: absolute;
       right: 8px;
@@ -445,7 +438,7 @@
     <main class="main" role="main">
       <div class="form-container">
         <form id="onboardingForm" novalidate>
-          
+
           <!-- Section 1: Introduction -->
           <section class="section active" id="section1" data-section="1" aria-labelledby="section1-title">
             <header class="section-header">
@@ -460,7 +453,7 @@
                 <p>Contact: <a href="tel:+918521567359">+91-8521567359</a> / <a href="mailto:hello@isellonline.in">hello@isellonline.in</a></p>
               </div>
             </header>
-            
+
             <div class="field-group">
               <label class="field-label" for="email">Email address <span class="required" aria-hidden="true">*</span></label>
               <div class="input-wrapper">
@@ -488,7 +481,7 @@
               <h2 class="section-title" id="section2-title">About You</h2>
               <div class="section-description">Tell us about yourself as the business owner.</div>
             </header>
-            
+
             <div class="field-group">
               <label class="field-label" for="fullName">Full name <span class="required" aria-hidden="true">*</span></label>
               <div class="input-wrapper">
@@ -553,7 +546,7 @@
               <h2 class="section-title" id="section3-title">About Your Business</h2>
               <div class="section-description">Help us understand your business better.</div>
             </header>
-            
+
             <div class="field-group">
               <label class="field-label" for="businessName">Business / Shop name <span class="required" aria-hidden="true">*</span></label>
               <div class="input-wrapper">
@@ -577,10 +570,6 @@
                 <textarea id="businessAbout" name="businessAbout" required placeholder="Describe your business, what you sell, your specialty..."></textarea>
                 <button type="button" class="voice-btn" data-target="businessAbout" aria-label="Voice input for business description" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
-                </button>
-                <button type="button" class="undo-redo-btn" data-target="businessAbout" title="Undo" aria-label="Undo last edit">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
-                  <span class="undo-redo-tooltip">Undo</span>
                 </button>
               </div>
               <div class="voice-controls" id="voiceControls-businessAbout">
@@ -726,7 +715,7 @@
               <h2 class="section-title" id="section4-title">Existing Online Presence</h2>
               <div class="section-description">All fields in this section are optional. Share links where your business already exists online.</div>
             </header>
-            
+
             <div class="field-group">
               <label class="field-label" for="website">Website</label>
               <div class="input-wrapper">
@@ -751,10 +740,6 @@
                 <button type="button" class="voice-btn" data-target="socialMedia" aria-label="Voice input for social media" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
                 </button>
-                <button type="button" class="undo-redo-btn" data-target="socialMedia" title="Undo" aria-label="Undo last edit">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
-                  <span class="undo-redo-tooltip">Undo</span>
-                </button>
               </div>
               <div class="voice-controls" id="voiceControls-socialMedia">
                 <button type="button" class="voice-btn-small secondary pause-btn" data-target="socialMedia"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
@@ -771,10 +756,6 @@
                 <textarea id="marketplaces" name="marketplaces" placeholder="Amazon: https://amazon.in/yourstore&#10;Flipkart: https://flipkart.com/yourstore&#10;IndiaMART: https://indiamart.com/yourcompany"></textarea>
                 <button type="button" class="voice-btn" data-target="marketplaces" aria-label="Voice input for marketplaces" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
-                </button>
-                <button type="button" class="undo-redo-btn" data-target="marketplaces" title="Undo" aria-label="Undo last edit">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
-                  <span class="undo-redo-tooltip">Undo</span>
                 </button>
               </div>
               <div class="voice-controls" id="voiceControls-marketplaces">
@@ -794,7 +775,7 @@
               <h2 class="section-title" id="section5-title">Products and/or Services</h2>
               <div class="section-description">Add between 3 and 9 products or services. Keep descriptions natural — include varieties, sizes, packaging, prices for products; duration, frequency, format, location, prices for services.</div>
             </header>
-            
+
             <div class="repeatable-section">
               <div class="repeatable-header">
                 <h3 class="repeatable-title">Products & Services</h3>
@@ -805,7 +786,7 @@
               </div>
               <div id="productServiceRecords"></div>
             </div>
-            
+
             <p class="field-hint" style="margin-top: 16px;">
               <strong>Product example:</strong> Hoshigaki, Japanese traditional dry fruit eaten specially in wedding customs, 1 packet, INR 1,200.<br>
               <strong>Service example:</strong> 30-Day Breathing Reset Exercise, guided breathing techniques for energizing after waking up and calming down before bed, 5 days a week for 30 days, online, INR 3,000.
@@ -819,7 +800,7 @@
               <h2 class="section-title" id="section6-title">Licences and Certifications</h2>
               <div class="section-description">Add any licences, certifications, or registrations. Each record can have one attachment (image OR PDF).</div>
             </header>
-            
+
             <div class="repeatable-section">
               <div class="repeatable-header">
                 <h3 class="repeatable-title">Licences & Certifications</h3>
@@ -830,7 +811,7 @@
               </div>
               <div id="licenceRecords"></div>
             </div>
-            
+
             <p class="field-hint" style="margin-top: 16px;">
               Examples: GST, UDYAM, FSSAI; Sales Tax Permit and FDA registrations; Trade Licence, VAT TRN and food safety permits; Professional qualifications and industry certifications.
             </p>
@@ -843,17 +824,13 @@
               <h2 class="section-title" id="section7-title">Something Extra</h2>
               <div class="section-description">Share the story behind your business, unique products, trending services, upcoming promotions, or anything else you'd like us to know.</div>
             </header>
-            
+
             <div class="field-group">
               <label class="field-label" for="story">Personal / Business story</label>
               <div class="input-wrapper">
                 <textarea id="story" name="story" placeholder="Tell us your story... What inspired you to start? What makes your products unique? Any upcoming promotions or seasonal specials?"></textarea>
                 <button type="button" class="voice-btn" data-target="story" aria-label="Voice input for story" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
-                </button>
-                <button type="button" class="undo-redo-btn" data-target="story" title="Undo" aria-label="Undo last edit">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
-                  <span class="undo-redo-tooltip">Undo</span>
                 </button>
               </div>
               <div class="voice-controls" id="voiceControls-story">
@@ -878,7 +855,7 @@
               <h2 class="section-title" id="section8-title">Review Your Application</h2>
               <div class="section-description">Please review all your answers before submitting. You can go back to any section to make changes.</div>
             </header>
-            
+
             <div id="reviewContent"></div>
           </section>
 
@@ -960,8 +937,6 @@
       uploadedFiles: {}, // Track uploaded files by field
       productServiceCount: 0,
       licenceCount: 0,
-      undoRedoStates: {}, // One-step undo/redo history per field
-      undoRedoIndex: {}, // Current index per field
       visitedSections: new Set(), // Sections the user has navigated to
       completedSections: new Set(), // Sections with all required fields valid
       errorSections: new Set(), // Sections with missing required info after submission attempt
@@ -1057,7 +1032,7 @@
       submissionOverlay.addEventListener('click', (e) => {
         if (e.target === submissionOverlay) closeSubmissionModal();
       });
-      
+
       // Add click handlers for progress steps
       const progressSteps = document.getElementById('progressSteps');
       if (progressSteps) {
@@ -1081,19 +1056,19 @@
       document.getElementById(`section${AppState.currentSection}`).classList.remove('active');
       document.getElementById(`section${targetSection}`).classList.add('active');
       AppState.currentSection = targetSection;
-      
+
       updateProgress();
       updateNavigation();
-      
+
       // Scroll to top
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      
+
     }
 
     function renderProgressSteps() {
       const container = document.getElementById('progressSteps');
       if (!container) return;
-      
+
       const steps = [
         { label: 'Intro', target: 1 },
         { label: '1', target: 2 },
@@ -1104,7 +1079,7 @@
         { label: '6', target: 7 },
         { label: 'Submit', target: 8 },
       ];
-      
+
       if (container.children.length !== steps.length) {
         container.innerHTML = '';
         steps.forEach(step => {
@@ -1134,7 +1109,7 @@
         } else if (AppState.visitedSections.has(step.target)) {
           stepClass += ' visited';
         }
-        
+
         stepEl.className = stepClass;
       });
     }
@@ -1188,7 +1163,7 @@
       prevBtn.style.display = AppState.currentSection === 1 ? 'none' : 'inline-flex';
       nextBtn.style.display = AppState.currentSection === AppState.totalSections ? 'none' : 'inline-flex';
       submitBtn.style.display = AppState.currentSection === AppState.totalSections ? 'inline-flex' : 'none';
-      
+
       // Disable next if current section has validation errors
       const currentSectionEl = document.getElementById(`section${AppState.currentSection}`);
       const hasErrors = currentSectionEl?.querySelector('.field-group.has-error');
@@ -1199,10 +1174,10 @@
     function validateCurrentSection() {
       const sectionEl = document.getElementById(`section${AppState.currentSection}`);
       if (!sectionEl) return true;
-      
+
       let isValid = true;
       const requiredFields = sectionEl.querySelectorAll('[required]');
-      
+
       requiredFields.forEach(field => {
         const fieldGroup = field.closest('.field-group');
         if (!field.value.trim()) {
@@ -1217,7 +1192,7 @@
           }
         }
       });
-      
+
       // Special validation for Section 5: need 3-9 records
       if (AppState.currentSection === 5) {
         const records = productServiceRecords.querySelectorAll('.record');
@@ -1229,7 +1204,7 @@
           isValid = false;
         }
       }
-      
+
       updateNavigation();
       return isValid;
     }
@@ -1239,10 +1214,10 @@
       for (let i = 1; i <= 7; i++) {
         const sectionEl = document.getElementById(`section${i}`);
         if (!sectionEl) continue;
-        
+
         const requiredFields = sectionEl.querySelectorAll('[required]');
         let sectionValid = true;
-        
+
         requiredFields.forEach(field => {
           const fieldGroup = field.closest('.field-group');
           if (!field.value.trim()) {
@@ -1257,7 +1232,7 @@
             }
           }
         });
-        
+
         // Special validation for Section 5: need 3-9 records
         if (i === 5) {
           const records = productServiceRecords.querySelectorAll('.record');
@@ -1269,12 +1244,12 @@
             return i;
           }
         }
-        
+
         if (!sectionValid) {
           return i;
         }
       }
-      
+
       return null; // No errors found
     }
 
@@ -1292,14 +1267,10 @@
       if (fieldGroup) fieldGroup.classList.remove('has-error');
     }
 
-    // Add real-time validation clearing and undo/redo tracking
+    // Add real-time validation clearing
     document.addEventListener('input', (e) => {
       if (e.target.matches('input, textarea, select')) {
         clearFieldError(e.target);
-        // Track undo/redo for long-text fields
-        if (['businessAbout', 'socialMedia', 'marketplaces', 'story'].includes(e.target.id)) {
-          handleUndoRedoInput(e.target.id);
-        }
         updateProgress();
         queueDraftSave();
       }
@@ -1317,14 +1288,14 @@
     function saveSectionData(sectionNum) {
       const sectionEl = document.getElementById(`section${sectionNum}`);
       if (!sectionEl) return;
-      
+
       const inputs = sectionEl.querySelectorAll('input:not([type="file"]), textarea, select');
       inputs.forEach(input => {
         if (input.name) {
           AppState.formData[input.name] = input.value;
         }
       });
-      
+
       // Save repeatable records
       if (sectionNum === 5) {
         AppState.formData.productsServices = getProductServiceRecords();
@@ -1332,7 +1303,7 @@
       if (sectionNum === 6) {
         AppState.formData.licences = getLicenceRecords();
       }
-      
+
       saveDraft();
     }
 
@@ -1362,7 +1333,7 @@
     function setupRepeatableSections() {
       document.getElementById('addProductService').addEventListener('click', () => addProductServiceRecord());
       document.getElementById('addLicence').addEventListener('click', () => addLicenceRecord());
-      
+
       // Add initial records (3 minimum for products/services)
       for (let i = 0; i < 3; i++) addProductServiceRecord();
       addLicenceRecord(); // At least one for licences
@@ -1371,7 +1342,7 @@
     function addProductServiceRecord() {
       const index = AppState.productServiceCount++;
       if (index >= 9) return;
-      
+
       const recordEl = document.createElement('div');
       recordEl.className = 'record';
       recordEl.dataset.index = index;
@@ -1397,6 +1368,7 @@
             <input type="text" id="ps_name_${index}" name="ps_name_${index}" required placeholder="Product or service name">
             <button type="button" class="voice-btn" data-target="ps_name_${index}" aria-label="Voice input" disabled>
               <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+              <svg class="stop-icon hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
             </button>
           </div>
           <div class="voice-controls" id="voiceControls-ps_name_${index}">
@@ -1414,10 +1386,6 @@
             <button type="button" class="voice-btn" data-target="ps_desc_${index}" aria-label="Voice input">
               <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
             </button>
-            <button type="button" class="undo-redo-btn" data-target="ps_desc_${index}" title="Undo" aria-label="Undo last edit">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
-              <span class="undo-redo-tooltip">Undo</span>
-            </button>
           </div>
           <div class="voice-controls" id="voiceControls-ps_desc_${index}">
             <button type="button" class="voice-btn-small secondary pause-btn" data-target="ps_desc_${index}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
@@ -1433,18 +1401,18 @@
           <div class="upload-slots" data-upload-slots data-field-name="ps_images_${index}" data-slot-count="2" data-accept="image/png,image/jpeg" data-kind="image"></div>
         </div>
       `;
-      
+
       productServiceRecords.appendChild(recordEl);
-      
+
       // Setup remove button
       recordEl.querySelector('.remove-record-btn').addEventListener('click', () => removeProductServiceRecord(Number(recordEl.dataset.index)));
-      
+
       // Setup file upload for this record
       setupUploadSlotsForElement(recordEl.querySelector('.upload-slots'));
-      
+
       // Setup voice inputs for this record
       setupVoiceInputsForElement(recordEl);
-      
+
       // Update type-specific hint
       recordEl.querySelector(`[name="ps_type_${index}"]`).addEventListener('change', (e) => {
         const hintEl = document.getElementById(`ps_hint_${index}`);
@@ -1456,7 +1424,7 @@
           hintEl.textContent = 'Include all relevant details in a natural description.';
         }
       });
-      
+
       updateAddButtonStates();
       updateProgress();
     }
@@ -1489,7 +1457,7 @@
       records.forEach((recordEl, newIndex) => {
         recordEl.dataset.index = newIndex;
         recordEl.querySelector('.record-number').textContent = `Product/Service #${newIndex + 1}`;
-        
+
         // Update all name attributes and IDs
         const inputs = recordEl.querySelectorAll('input, textarea, select');
         inputs.forEach(input => {
@@ -1512,7 +1480,7 @@
             input.id = newName;
           }
         });
-        
+
         // Update labels
         const labels = recordEl.querySelectorAll('label[for]');
         labels.forEach(label => {
@@ -1522,13 +1490,13 @@
             label.setAttribute('for', oldFor.replace(/\d+$/, newIndex));
           }
         });
-        
+
         reindexVoiceIdentifiers(recordEl, newIndex);
-        
+
         // Update hint ID
         const hintEl = recordEl.querySelector('[id^="ps_hint_"]');
         if (hintEl) hintEl.id = `ps_hint_${newIndex}`;
-        
+
         // Update remove button
         const removeBtn = recordEl.querySelector('.remove-record-btn');
         if (removeBtn) removeBtn.dataset.index = newIndex;
@@ -1547,7 +1515,7 @@
 
     function addLicenceRecord() {
       const index = AppState.licenceCount++;
-      
+
       const recordEl = document.createElement('div');
       recordEl.className = 'record';
       recordEl.dataset.index = index;
@@ -1565,10 +1533,6 @@
             <button type="button" class="voice-btn" data-target="lic_desc_${index}" aria-label="Voice input">
               <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
             </button>
-            <button type="button" class="undo-redo-btn" data-target="lic_desc_${index}" title="Undo" aria-label="Undo last edit">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3"/><path d="M9 10v8"/><path d="M12 3v5l3 3"/></svg>
-              <span class="undo-redo-tooltip">Undo</span>
-            </button>
           </div>
           <div class="voice-controls" id="voiceControls-lic_desc_${index}">
             <button type="button" class="voice-btn-small secondary pause-btn" data-target="lic_desc_${index}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
@@ -1583,15 +1547,15 @@
           <div class="upload-slots" data-upload-slots data-field-name="lic_attachment_${index}" data-slot-count="2" data-accept="image/png,image/jpeg,application/pdf" data-kind="document"></div>
         </div>
       `;
-      
+
       licenceRecords.appendChild(recordEl);
-      
+
       // Setup remove button
       recordEl.querySelector('.remove-record-btn').addEventListener('click', () => removeLicenceRecord(Number(recordEl.dataset.index)));
-      
+
       // Setup file upload
       setupUploadSlotsForElement(recordEl.querySelector('.upload-slots'));
-      
+
       // Setup voice inputs
       setupVoiceInputsForElement(recordEl);
     }
@@ -1621,7 +1585,7 @@
       records.forEach((recordEl, newIndex) => {
         recordEl.dataset.index = newIndex;
         recordEl.querySelector('.record-number').textContent = `Licence/Certification #${newIndex + 1}`;
-        
+
         const inputs = recordEl.querySelectorAll('input, textarea, select');
         inputs.forEach(input => {
           if (input.type === 'file') {
@@ -1643,16 +1607,16 @@
             input.id = newName;
           }
         });
-        
+
         const labels = recordEl.querySelectorAll('label[for]');
         labels.forEach(label => {
           if (label.closest('.file-upload')) return;
           const oldFor = label.getAttribute('for');
           if (oldFor) label.setAttribute('for', oldFor.replace(/\d+$/, newIndex));
         });
-        
+
         reindexVoiceIdentifiers(recordEl, newIndex);
-        
+
         const removeBtn = recordEl.querySelector('.remove-record-btn');
         if (removeBtn) removeBtn.dataset.index = newIndex;
       });
@@ -1709,41 +1673,41 @@
     function setupFileUploadForElement(uploadEl) {
       if (!uploadEl || uploadEl.dataset.initialized) return;
       uploadEl.dataset.initialized = 'true';
-      
+
       const input = uploadEl.querySelector('input[type="file"]');
       const slotEl = uploadEl.closest('.upload-slot');
       const previewsEl = slotEl.querySelector('.file-previews');
       const maxFiles = parseInt(input.dataset.maxFiles) || 1;
       const getFieldName = () => input.dataset.fieldName || input.name;
       const getSlotIndex = () => parseInt(input.dataset.slotIndex, 10);
-      
+
       if (!AppState.uploadedFiles[getFieldName()]) {
         AppState.uploadedFiles[getFieldName()] = [];
       }
-      
+
       // Drag and drop
       uploadEl.addEventListener('dragover', (e) => {
         e.preventDefault();
         uploadEl.classList.add('drag-over');
       });
-      
+
       uploadEl.addEventListener('dragleave', () => {
         uploadEl.classList.remove('drag-over');
       });
-      
+
       uploadEl.addEventListener('drop', (e) => {
         e.preventDefault();
         uploadEl.classList.remove('drag-over');
         handleFiles(e.dataTransfer.files, maxFiles, previewsEl, getSlotIndex(), input);
       });
-      
+
       // File input change
       input.addEventListener('change', (e) => {
         handleFiles(e.target.files, maxFiles, previewsEl, getSlotIndex(), input);
         // Reset input to allow same file selection again
         e.target.value = '';
       });
-      
+
       // Render existing previews
       renderPreviews(getFieldName(), previewsEl, maxFiles, getSlotIndex());
     }
@@ -1757,11 +1721,11 @@
         alert('Remove the current file before adding another to this slot.');
         return;
       }
-      
+
       const filesArray = Array.from(files).slice(0, 1);
       if (!filesArray.length) return;
       if (files.length > 1) alert('Each upload slot accepts one file.');
-      
+
       filesArray.forEach(file => {
         // Validate file type
         const allowedTypes = input.accept.split(',').map(t => t.trim());
@@ -1769,18 +1733,18 @@
           if (type.endsWith('/*')) return file.type.startsWith(type.slice(0, -1));
           return file.type === type;
         });
-        
+
         if (!isValidType) {
           alert(`File type not allowed: ${file.name}`);
           return;
         }
-        
+
         const maxSize = 5 * 1024 * 1024;
         if (file.size > maxSize) {
           alert(`File too large: ${file.name} (max 5MB)`);
           return;
         }
-        
+
         // Create preview
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -1792,7 +1756,7 @@
             lastModified: file.lastModified,
             slotIndex
           };
-          
+
           AppState.uploadedFiles[fieldName] = [...(AppState.uploadedFiles[fieldName] || []), fileData];
           renderPreviews(fieldName, previewsEl, maxFiles, slotIndex);
           saveDraft();
@@ -1803,7 +1767,7 @@
 
     function renderPreviews(fieldName, previewsEl, maxFiles, slotIndex) {
       if (!previewsEl) return;
-      
+
       const files = AppState.uploadedFiles[fieldName] || [];
       previewsEl.innerHTML = '';
       const fileIndex = files.findIndex((file, index) => (file.slotIndex ?? index) === slotIndex);
@@ -2010,47 +1974,17 @@
       updateVoiceUI(fieldName);
     }
 
+    // Undo/Redo functionality removed
+
     function setupVoiceInputs() {
       document.querySelectorAll('.voice-btn').forEach(btn => {
         setupVoiceButton(btn);
       });
-      
-      // Undo/redo buttons
-      document.querySelectorAll('.undo-redo-btn').forEach(btn => {
-        if (!btn.dataset.initialized) {
-          btn.dataset.initialized = 'true';
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const fieldName = btn.dataset.target;
-            if (AppState.undoRedoIndex[fieldName] > 0) {
-              handleUndoRedoUndo(fieldName);
-            } else if (AppState.undoRedoIndex[fieldName] >= 0 && AppState.undoRedoStates[fieldName].redo) {
-              handleUndoRedoRedo(fieldName);
-            }
-          });
-        }
-      });
-      
     }
 
     function setupVoiceInputsForElement(element) {
       element.querySelectorAll('.voice-btn').forEach(btn => {
         setupVoiceButton(btn);
-      });
-      
-      element.querySelectorAll('.undo-redo-btn').forEach(btn => {
-        if (!btn.dataset.initialized) {
-          btn.dataset.initialized = 'true';
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const fieldName = btn.dataset.target;
-            if (AppState.undoRedoIndex[fieldName] > 0) {
-              handleUndoRedoUndo(fieldName);
-            } else if (AppState.undoRedoIndex[fieldName] >= 0 && AppState.undoRedoStates[fieldName].redo) {
-              handleUndoRedoRedo(fieldName);
-            }
-          });
-        }
       });
     }
 
@@ -2177,13 +2111,13 @@
           chunks: [],
           deadline: Date.now() + 60000
         });
-        
+
         mediaRecorder.ondataavailable = (event) => {
           if (event.data.size > 0 && AppState.voiceSession === session) {
             session.chunks.push(event.data);
           }
         };
-        
+
         mediaRecorder.onstop = () => {
           if (AppState.voiceSession !== session) return;
           stream.getTracks().forEach(track => track.stop());
@@ -2212,7 +2146,7 @@
           updateVoiceUI(fieldName);
           startRecordingTimer(fieldName);
         };
-        
+
         mediaRecorder.start(100);
       } catch (error) {
         clearTimeout(permissionTimeout);
@@ -2230,7 +2164,7 @@
         'audio/mp4',
         'audio/wav'
       ];
-      
+
       for (const type of types) {
         if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(type)) {
           return type;
@@ -2248,101 +2182,6 @@
         return;
       }
       sendVoiceRecording(fieldName);
-    }
-
-    // ===== UNDO/REDO =====
-    function getUndoRedoState(fieldName) {
-      if (!AppState.undoRedoStates[fieldName]) {
-        AppState.undoRedoStates[fieldName] = { undo: null, redo: null };
-        AppState.undoRedoIndex[fieldName] = -1;
-      }
-      return AppState.undoRedoStates[fieldName];
-    }
-
-    function handleUndoRedoInput(fieldName, value) {
-      const state = getUndoRedoState(fieldName);
-      const index = AppState.undoRedoIndex[fieldName];
-      
-      // Save current state as undo if not already saved
-      if (index === -1) {
-        state.undo = { value: value };
-        state.redo = null;
-        AppState.undoRedoIndex[fieldName] = 0;
-      } else if (index === 0) {
-        // Replace undo with new current state
-        state.undo = { value: value };
-        state.redo = null;
-      } else {
-        // Discard redo, save new undo
-        state.redo = null;
-        state.undo = { value: value };
-        AppState.undoRedoIndex[fieldName] = index - 1;
-      }
-      
-      updateUndoRedoUI(fieldName);
-    }
-
-    function handleUndoRedoUndo(fieldName) {
-      const state = getUndoRedoState(fieldName);
-      const index = AppState.undoRedoIndex[fieldName];
-      
-      if (index <= 0) return;
-      
-      // Save current state as redo
-      state.redo = { value: document.getElementById(fieldName)?.value || '' };
-      state.undo = { value: state.undo.value };
-      AppState.undoRedoIndex[fieldName] = index - 1;
-      
-      // Restore undo
-      const input = document.getElementById(fieldName);
-      if (input) {
-        input.value = state.undo.value;
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      
-      updateUndoRedoUI(fieldName);
-    }
-
-    function handleUndoRedoRedo(fieldName) {
-      const state = getUndoRedoState(fieldName);
-      const index = AppState.undoRedoIndex[fieldName];
-      
-      if (index < 0) return;
-      
-      // Save current state as undo
-      state.undo = { value: document.getElementById(fieldName)?.value || '' };
-      state.redo = state.redo ? { value: state.redo.value } : null;
-      AppState.undoRedoIndex[fieldName] = index + 1;
-      
-      // Restore redo
-      const input = document.getElementById(fieldName);
-      if (input && state.redo) {
-        input.value = state.redo.value;
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      
-      updateUndoRedoUI(fieldName);
-    }
-
-    function updateUndoRedoUI(fieldName) {
-      const btn = document.querySelector(`.undo-redo-btn[data-target="${fieldName}"]`);
-      const tooltip = btn?.querySelector('.undo-redo-tooltip');
-      const state = getUndoRedoState(fieldName);
-      const index = AppState.undoRedoIndex[fieldName];
-      
-      const canUndo = index > 0;
-      const canRedo = index >= 0 && state.redo !== null;
-      
-      if (btn) {
-        btn.disabled = !canUndo;
-        btn.setAttribute('title', canUndo ? 'Undo' : 'Undo');
-        btn.querySelector('svg').setAttribute('d', canUndo ? 'M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3M9 10v8M12 3v5l3 3' : 'M3 12a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2h-3M9 10v8M12 3v5l3 3');
-      }
-      
-      if (tooltip) {
-        tooltip.textContent = canUndo ? 'Undo' : 'Redo';
-        tooltip.classList.toggle('show', canRedo);
-      }
     }
 
     async function sendVoiceRecording(fieldName) {
@@ -2644,12 +2483,12 @@
     function buildReview() {
       const data = AppState.formData;
       let html = '';
-      
+
       // Section 1
       html += buildReviewGroup('Introduction', [
         { label: 'Email', value: data.email }
       ]);
-      
+
       // Section 2
       html += buildReviewGroup('About You', [
         { label: 'Full Name', value: data.fullName },
@@ -2657,7 +2496,7 @@
         { label: 'Personal Phone/WhatsApp', value: data.personalPhone },
         { label: 'Owner Photos', value: formatFileCount(data.ownerPhotos) }
       ]);
-      
+
       // Section 3
       html += buildReviewGroup('About Your Business', [
         { label: 'Business Name', value: data.businessName },
@@ -2671,14 +2510,14 @@
         { label: 'Other Contact', value: data.otherContact || '—' },
         { label: 'Business Photos', value: formatFileCount(data.businessPhotos) }
       ]);
-      
+
       // Section 4
       html += buildReviewGroup('Existing Online Presence', [
         { label: 'Website', value: data.website || '—' },
         { label: 'Social Media', value: data.socialMedia || '—' },
         { label: 'Marketplaces', value: data.marketplaces || '—' }
       ]);
-      
+
       // Section 5
       const productsServices = data.productsServices || [];
       let psHtml = '';
@@ -2692,7 +2531,7 @@
       html += buildReviewGroup('Products & Services', [
         { label: 'Records', value: psHtml || '—', isHtml: true }
       ]);
-      
+
       // Section 6
       const licences = data.licences || [];
       let licHtml = '';
@@ -2705,13 +2544,13 @@
       html += buildReviewGroup('Licences & Certifications', [
         { label: 'Records', value: licHtml || '—', isHtml: true }
       ]);
-      
+
       // Section 7
       html += buildReviewGroup('Something Extra', [
         { label: 'Story', value: data.story || '—' },
         { label: 'Additional Photos', value: formatFileCount(data.extraPhotos) }
       ]);
-      
+
       reviewContent.innerHTML = html;
     }
 
@@ -2748,14 +2587,14 @@
         navigate(firstErrorSection);
         return;
       }
-      
+
       // Save all data
       saveSectionData(AppState.currentSection);
-      
+
       // Show loading
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite; width: 18px; height: 18px;"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-opacity="1"/></svg><span>Submitting...</span>';
-      
+
       // Prepare submission data
       const submissionData = {
         ...AppState.formData,
@@ -2764,18 +2603,18 @@
         files: AppState.uploadedFiles,
         voiceRecordings: Object.keys(AppState.voiceRecordings).length
       };
-      
+
       try {
         // Upload all files first
         const uploadedFiles = await uploadAllFiles();
         submissionData.uploadedFiles = uploadedFiles;
-        
+
         // Submit to backend
         const result = await submitToBackend(submissionData);
-        
+
         // Show success
         showSubmissionSuccess(result);
-        
+
       } catch (error) {
         showSubmissionError(error);
       } finally {
@@ -2786,12 +2625,12 @@
 
     async function uploadAllFiles() {
       const results = {};
-      
+
       for (const [fieldName, files] of Object.entries(AppState.uploadedFiles)) {
         if (!files || files.length === 0) continue;
-        
+
         results[fieldName] = [];
-        
+
         for (const file of files) {
           try {
             // Convert base64 to blob for upload
@@ -2800,7 +2639,7 @@
               .withSuccessHandler((result) => result)
               .withFailureHandler((error) => { throw new Error(error.message); })
               .handleFileUpload(file.name, base64, file.type, 'onboarding-uploads');
-            
+
             results[fieldName].push({
               originalName: file.name,
               type: file.type,
@@ -2819,7 +2658,7 @@
           }
         }
       }
-      
+
       return results;
     }
 
@@ -2846,7 +2685,7 @@
         <p>Our team will review your application and contact you at the email provided.</p>
       `;
       submissionOverlay.classList.add('visible');
-      
+
       // Clear draft
       clearDraft();
     }
@@ -2954,7 +2793,7 @@
         const draft = JSON.parse(localStorage.getItem('isellonline_onboarding_draft') || '{}');
         AppState.currentSection = 1;
         if (!draft.formData) return;
-        
+
         // Restore form data
         AppState.formData = draft.formData || {};
         AppState.uploadedFiles = draft.uploadedFiles || {};
@@ -2968,7 +2807,7 @@
             if (!Number.isInteger(file.slotIndex)) file.slotIndex = index;
           });
         });
-        
+
         // Restore form fields
         Object.entries(AppState.formData).forEach(([name, value]) => {
           const field = document.querySelector(`[name="${name}"]`);
@@ -2976,14 +2815,14 @@
             field.value = value;
           }
         });
-        
+
         // Restore file previews
         document.querySelectorAll('.upload-slot').forEach(slotEl => {
           const input = slotEl.querySelector('input[type="file"]');
           const previewsEl = slotEl.querySelector('.file-previews');
           renderPreviews(input.dataset.fieldName || input.name, previewsEl, parseInt(input.dataset.maxFiles, 10) || 1, parseInt(input.dataset.slotIndex, 10));
         });
-        
+
         // Restore repeatable sections
         if (AppState.formData.productsServices) {
           // Clear default records
@@ -3000,7 +2839,7 @@
             if (descEl) descEl.value = ps.description;
           });
         }
-        
+
         if (AppState.formData.licences) {
           licenceRecords.innerHTML = '';
           AppState.licenceCount = 0;
@@ -3010,10 +2849,10 @@
             if (descEl) descEl.value = lic.description;
           });
         }
-        
+
         updateProgress();
         updateNavigation();
-        
+
       } catch (e) {
         console.warn('Failed to load draft:', e);
       }
