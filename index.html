@@ -801,23 +801,18 @@
             <header class="section-header">
               <p class="section-number">Section 5 of 6</p>
               <h2 class="section-title" id="section6-title">Licences and Certifications</h2>
-              <div class="section-description">Add any licences, certifications, or registrations. Each record can have one attachment (image OR PDF).</div>
+              <div class="section-description">Share licences, certifications, registrations or professional qualifications that demonstrate your business's expertise, credibility and legitimacy. Add up to 9 entries. Or, just leave this section entirely empty if none apply.</div>
             </header>
 
             <div class="repeatable-section">
-              <div class="repeatable-header">
-                <h3 class="repeatable-title">Licences & Certifications</h3>
-                <button type="button" class="add-record-btn" id="addLicence" aria-label="Add licence or certification">
+              <div id="licenceRecords"></div>
+              <div class="add-record-wrapper" id="addLicenceWrapper">
+                <button type="button" class="add-record-btn" id="addLicence" aria-label="Add more licences or certifications">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                  Add Licence / Certification
+                  Add More
                 </button>
               </div>
-              <div id="licenceRecords"></div>
             </div>
-
-            <p class="field-hint" style="margin-top: 16px;">
-              Examples: GST, UDYAM, FSSAI; Sales Tax Permit and FDA registrations; Trade Licence, VAT TRN and food safety permits; Professional qualifications and industry certifications.
-            </p>
           </section>
 
           <!-- Section 7: Something Extra -->
@@ -1335,12 +1330,14 @@
     // ===== REPEATABLE SECTIONS =====
     function setupRepeatableSections() {
       document.getElementById('addProductService').addEventListener('click', () => addProductServiceRecord());
-      document.getElementById('addLicence').addEventListener('click', () => addLicenceRecord());
+      const addLicenceButton = document.getElementById('addLicence');
+      if (addLicenceButton) addLicenceButton.addEventListener('click', () => addLicenceRecord());
 
       // Add initial records (3 minimum for products/services)
       for (let i = 0; i < 3; i++) addProductServiceRecord();
-      addLicenceRecord(); // At least one for licences
+      addLicenceRecord();
       updateAddButtonStates();
+      updateAddLicenceButtonStates();
     }
 
     function addProductServiceRecord() {
@@ -1516,23 +1513,39 @@
       });
     }
 
+    const licenceDescriptionExamples = [
+      'e.g. GST Registration (GSTIN: 22AAAAA0000A1Z5), issued by the GST Department, 2025; FSSAI Licence for food businesses; ISO 9001:2015 Quality Management certification.',
+      'e.g. State Sales Tax Permit or Certificate of Authority, issued by the relevant state tax department; State Contractor Licence; FDA Food Facility Registration.',
+      'e.g. UAE VAT Registration (TRN), issued by the Federal Tax Authority; Saudi Arabia VAT Registration and VAT Account Number (ZATCA); Dubai Trade Licence.'
+    ];
+
     function addLicenceRecord() {
-      const index = AppState.licenceCount++;
+      const index = AppState.licenceCount;
+      if (index >= 9) return;
+      AppState.licenceCount += 1;
+      const existingRecords = licenceRecords.querySelectorAll('.record');
+      const lastExampleIndex = existingRecords.length
+        ? Number(existingRecords[existingRecords.length - 1].dataset.exampleIndex)
+        : -1;
+      const exampleIndex = Number.isInteger(lastExampleIndex) && lastExampleIndex >= 0
+        ? (lastExampleIndex + 1) % licenceDescriptionExamples.length
+        : existingRecords.length % licenceDescriptionExamples.length;
 
       const recordEl = document.createElement('div');
       recordEl.className = 'record';
       recordEl.dataset.index = index;
+      recordEl.dataset.exampleIndex = exampleIndex;
       recordEl.innerHTML = `
         <div class="record-header">
           <span class="record-number">Licence/Certification #${index + 1}</span>
-          <button type="button" class="remove-record-btn" aria-label="Remove this record" data-index="${index}">
+          <button type="button" class="remove-record-btn" aria-label="Remove this record" data-index="${index}" style="${index === 0 ? 'display:none;' : ''}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
         <div class="field-group">
           <label class="field-label" for="lic_desc_${index}">Description</label>
           <div class="input-wrapper">
-            <textarea id="lic_desc_${index}" name="lic_desc_${index}" placeholder="Licence/certification name, registration number, issuing institution, year, verification link e.g GST UDYAM FSSAI Sales Tax Permit and FDA registrations Trade Licence VAT TRN and food safety permits Professional qualifications and industry certifications"></textarea>
+            <textarea id="lic_desc_${index}" name="lic_desc_${index}" placeholder="${licenceDescriptionExamples[exampleIndex]}"></textarea>
             <button type="button" class="voice-btn" data-target="lic_desc_${index}" aria-label="Voice input">
               <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
             </button>
@@ -1543,15 +1556,16 @@
             <button type="button" class="voice-btn-small primary send-btn hidden" data-target="lic_desc_${index}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
             <span class="voice-status" id="voiceStatus-lic_desc_${index}"><span class="voice-timer" id="voiceTimer-lic_desc_${index}">00:00</span></span>
           </div>
-          <p class="field-hint">Include name, registration number, issuing institution, year, verification link. Not all details required.</p>
         </div>
         <div class="field-group">
-          <label class="field-label">Attachment (1 image OR 1 PDF)</label>
+          <label class="field-label">Attachment</label>
           <div class="upload-slots" data-upload-slots data-field-name="lic_attachment_${index}" data-slot-count="2" data-accept="image/png,image/jpeg,application/pdf" data-kind="document"></div>
         </div>
       `;
 
       licenceRecords.appendChild(recordEl);
+      const addButtonWrapper = document.getElementById('addLicenceWrapper');
+      if (addButtonWrapper) licenceRecords.appendChild(addButtonWrapper);
 
       // Setup remove button
       recordEl.querySelector('.remove-record-btn').addEventListener('click', () => removeLicenceRecord(Number(recordEl.dataset.index)));
@@ -1561,9 +1575,12 @@
 
       // Setup voice inputs
       setupVoiceInputsForElement(recordEl);
+      updateAddLicenceButtonStates();
     }
 
     function removeLicenceRecord(index) {
+      if (index < 1) return;
+
       const recordEl = licenceRecords.querySelector(`.record[data-index="${index}"]`);
       if (recordEl) {
         delete AppState.uploadedFiles[`lic_attachment_${index}`];
@@ -1572,6 +1589,7 @@
         AppState.formData.licences = getLicenceRecords();
         saveDraft();
       }
+      updateAddLicenceButtonStates();
     }
 
     function reindexLicenceRecords() {
@@ -1621,9 +1639,13 @@
         reindexVoiceIdentifiers(recordEl, newIndex);
 
         const removeBtn = recordEl.querySelector('.remove-record-btn');
-        if (removeBtn) removeBtn.dataset.index = newIndex;
+        if (removeBtn) {
+          removeBtn.dataset.index = newIndex;
+          removeBtn.style.display = newIndex === 0 ? 'none' : '';
+        }
       });
       AppState.licenceCount = records.length;
+      updateAddLicenceButtonStates();
     }
 
     function updateAddButtonStates() {
@@ -1632,6 +1654,14 @@
       const count = AppState.productServiceCount;
       addBtn.disabled = count >= 9;
       if (wrapper) wrapper.style.display = count >= 9 ? 'none' : '';
+    }
+
+    function updateAddLicenceButtonStates() {
+      const addBtn = document.getElementById('addLicence');
+      const wrapper = document.getElementById('addLicenceWrapper');
+      const atLimit = AppState.licenceCount >= 9;
+      if (addBtn) addBtn.disabled = atLimit;
+      if (wrapper) wrapper.style.display = atLimit ? 'none' : '';
     }
 
     // ===== FILE UPLOADS =====
@@ -2859,10 +2889,13 @@
         }
 
         if (AppState.formData.licences) {
-          licenceRecords.innerHTML = '';
+          licenceRecords.querySelectorAll('.record').forEach(recordEl => recordEl.remove());
           AppState.licenceCount = 0;
-          AppState.formData.licences.forEach(() => addLicenceRecord());
-          AppState.formData.licences.forEach((lic, i) => {
+          const licences = Array.isArray(AppState.formData.licences)
+            ? AppState.formData.licences.slice(0, 9)
+            : [];
+          for (let i = 0; i < Math.max(1, licences.length); i++) addLicenceRecord();
+          licences.forEach((lic, i) => {
             const descEl = document.querySelector(`[name="lic_desc_${i}"]`);
             if (descEl) descEl.value = lic.description;
           });
