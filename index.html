@@ -220,6 +220,12 @@
       z-index: 3;
       overflow: visible;
     }
+    /* For textareas: position microphone at bottom-right */
+    .input-wrapper textarea + .voice-btn {
+      top: auto;
+      bottom: 8px;
+      transform: none;
+    }
     .voice-btn:hover:not(:disabled) { background: var(--color-bg); color: #4b5563; border-color: #6b7280; }
     .voice-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
     .voice-btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -555,7 +561,7 @@
           <!-- Section 3: About Your Business -->
           <section class="section" id="section3" data-section="3" aria-labelledby="section3-title">
             <header class="section-header">
-              <p class="section-number">Section 3 of 7</p>
+              <p class="section-number">Section 2 of 6</p>
               <h2 class="section-title" id="section3-title">About Your Business</h2>
               <div class="section-description">Help us understand your business better.</div>
             </header>
@@ -563,7 +569,7 @@
             <div class="field-group">
               <label class="field-label" for="businessName">Business / Shop name <span class="required" aria-hidden="true">*</span></label>
               <div class="input-wrapper">
-                <input type="text" id="businessName" name="businessName" required autocomplete="organization" placeholder="Shahi Meva">
+                <input type="text" id="businessName" name="businessName" required autocomplete="organization" placeholder="Jane General Store">
                 <button type="button" class="voice-btn" data-target="businessName" aria-label="Voice input for business name" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
                 </button>
@@ -580,7 +586,7 @@
             <div class="field-group">
               <label class="field-label" for="businessAbout">What's your business about? <span class="required" aria-hidden="true">*</span></label>
               <div class="input-wrapper">
-                <textarea id="businessAbout" name="businessAbout" required placeholder="Describe your business, what you sell, your specialty..."></textarea>
+                <textarea id="businessAbout" name="businessAbout" required placeholder="We sell handcrafted leather bags and accessories, specializing in vegetable-tanned leather with traditional stitching techniques."></textarea>
                 <button type="button" class="voice-btn" data-target="businessAbout" aria-label="Voice input for business description" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
                 </button>
@@ -591,7 +597,6 @@
                 <button type="button" class="voice-btn-small primary send-btn hidden" data-target="businessAbout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
                 <span class="voice-status" id="voiceStatus-businessAbout"><span class="voice-timer" id="voiceTimer-businessAbout">00:00</span></span>
               </div>
-              <p class="field-hint">Example: We sell handcrafted leather bags and accessories, specializing in vegetable-tanned leather with traditional stitching techniques.</p>
               <p class="field-error" id="error-businessAbout">Please describe your business.</p>
             </div>
 
@@ -615,7 +620,7 @@
             <div class="field-group">
               <label class="field-label" for="serviceAreas">What areas do you serve? <span class="required" aria-hidden="true">*</span></label>
               <div class="input-wrapper">
-                <input type="text" id="serviceAreas" name="serviceAreas" required placeholder="e.g., Mumbai, Delhi, Pan-India, Worldwide">
+                <input type="text" id="serviceAreas" name="serviceAreas" required placeholder="e.g. Mumbai, Delhi, Pan-India, Worldwide">
                 <button type="button" class="voice-btn" data-target="serviceAreas" aria-label="Voice input for service areas" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
                 </button>
@@ -626,14 +631,13 @@
                 <button type="button" class="voice-btn-small primary send-btn hidden" data-target="serviceAreas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
                 <span class="voice-status" id="voiceStatus-serviceAreas"><span class="voice-timer" id="voiceTimer-serviceAreas">00:00</span></span>
               </div>
-              <p class="field-hint">Example: Pan-India delivery, or specific cities like Mumbai, Pune, Bangalore.</p>
               <p class="field-error" id="error-serviceAreas">Please enter the areas you serve.</p>
             </div>
 
             <div class="field-group">
               <label class="field-label" for="businessHours">Business hours <span class="required" aria-hidden="true">*</span></label>
               <div class="input-wrapper">
-                <input type="text" id="businessHours" name="businessHours" required placeholder="e.g., Mon-Sat 10am-8pm, Sun closed">
+                <input type="text" id="businessHours" name="businessHours" required placeholder="e.g. Mon-Sat 10am-8pm, Sun closed">
                 <button type="button" class="voice-btn" data-target="businessHours" aria-label="Voice input for business hours" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
                 </button>
@@ -678,7 +682,6 @@
                 <button type="button" class="voice-btn-small primary send-btn hidden" data-target="businessEmail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
                 <span class="voice-status" id="voiceStatus-businessEmail"><span class="voice-timer" id="voiceTimer-businessEmail">00:00</span></span>
               </div>
-              <p class="field-hint">Optional: For customer inquiries.</p>
             </div>
 
             <div class="field-group">
@@ -695,13 +698,12 @@
                 <button type="button" class="voice-btn-small primary send-btn hidden" data-target="businessWhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
                 <span class="voice-status" id="voiceStatus-businessWhatsApp"><span class="voice-timer" id="voiceTimer-businessWhatsApp">00:00</span></span>
               </div>
-              <p class="field-hint">Optional: For quick customer communication.</p>
             </div>
 
             <div class="field-group">
               <label class="field-label" for="otherContact">Another way customers can contact you</label>
               <div class="input-wrapper">
-                <input type="text" id="otherContact" name="otherContact" placeholder="e.g., Instagram DM, contact form link, etc.">
+                <input type="text" id="otherContact" name="otherContact" placeholder="e.g. Instagram DM, contact form link, etc.">
                 <button type="button" class="voice-btn" data-target="otherContact" aria-label="Voice input for other contact" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
                 </button>
@@ -712,8 +714,7 @@
                 <button type="button" class="voice-btn-small primary send-btn hidden" data-target="otherContact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
                 <span class="voice-status" id="voiceStatus-otherContact"><span class="voice-timer" id="voiceTimer-otherContact">00:00</span></span>
               </div>
-              <p class="field-hint">Optional: Any other contact method.</p>
-            </div>
+                          </div>
 
             <div class="field-group">
               <label class="field-label">Business photographs</label>
@@ -724,7 +725,7 @@
           <!-- Section 4: Existing Online Presence -->
           <section class="section" id="section4" data-section="4" aria-labelledby="section4-title">
             <header class="section-header">
-              <p class="section-number">Section 4 of 7</p>
+              <p class="section-number">Section 3 of 6</p>
               <h2 class="section-title" id="section4-title">Existing Online Presence</h2>
               <div class="section-description">All fields in this section are optional. Share links where your business already exists online.</div>
             </header>
@@ -743,7 +744,6 @@
                 <button type="button" class="voice-btn-small primary send-btn hidden" data-target="website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
                 <span class="voice-status" id="voiceStatus-website"><span class="voice-timer" id="voiceTimer-website">00:00</span></span>
               </div>
-              <p class="field-hint">Optional: Your business website URL.</p>
             </div>
 
             <div class="field-group">
@@ -758,9 +758,7 @@
                 <button type="button" class="voice-btn-small secondary pause-btn" data-target="socialMedia"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
                 <button type="button" class="voice-btn-small danger cancel-btn" data-target="socialMedia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
                 <button type="button" class="voice-btn-small primary send-btn hidden" data-target="socialMedia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
-                <span class="voice-status" id="voiceStatus-socialMedia"><span class="voice-timer" id="voiceTimer-socialMedia">00:00</span></span>
               </div>
-              <p class="field-hint">Optional: One per line with platform name and full URL.</p>
             </div>
 
             <div class="field-group">
@@ -775,9 +773,7 @@
                 <button type="button" class="voice-btn-small secondary pause-btn" data-target="marketplaces"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
                 <button type="button" class="voice-btn-small danger cancel-btn" data-target="marketplaces"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
                 <button type="button" class="voice-btn-small primary send-btn hidden" data-target="marketplaces"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
-                <span class="voice-status" id="voiceStatus-marketplaces"><span class="voice-timer" id="voiceTimer-marketplaces">00:00</span></span>
               </div>
-              <p class="field-hint">Optional: One per line with platform name and full URL.</p>
             </div>
           </section>
 
@@ -1543,7 +1539,7 @@
         <div class="field-group">
           <label class="field-label" for="lic_desc_${index}">Description</label>
           <div class="input-wrapper">
-            <textarea id="lic_desc_${index}" name="lic_desc_${index}" placeholder="Licence/certification name, registration number, issuing institution, year, verification link (e.g., GST, UDYAM, FSSAI; Sales Tax Permit and FDA registrations; Trade Licence, VAT TRN and food safety permits; Professional qualifications and industry certifications)"></textarea>
+            <textarea id="lic_desc_${index}" name="lic_desc_${index}" placeholder="Licence/certification name, registration number, issuing institution, year, verification link e.g. GST UDYAM FSSAI Sales Tax Permit and FDA registrations Trade Licence VAT TRN and food safety permits Professional qualifications and industry certifications"></textarea>
             <button type="button" class="voice-btn" data-target="lic_desc_${index}" aria-label="Voice input">
               <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
             </button>
