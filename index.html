@@ -335,7 +335,7 @@
     /* ===== NAVIGATION ===== */
     .form-navigation { display: flex; align-items: center; justify-content: flex-end; max-width: var(--max-width); margin: 0 auto; padding: 16px 0; flex-wrap: wrap; gap: 12px; }
     .nav-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: var(--radius-md); font-weight: 500; font-size: 0.9375rem; transition: all var(--transition); min-width: 120px; justify-content: center; }
-    .nav-btn.next { width: 33%; }
+    .nav-btn.next, .nav-btn.submit { width: 33%; }
     .nav-btn.primary { background: var(--color-primary); color: white; }
     .nav-btn.primary:hover:not(:disabled) { background: var(--color-primary-hover); }
     .nav-btn.secondary { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); }
@@ -386,7 +386,7 @@
       .review-section { padding: 24px 16px; }
       .form-navigation { padding: 16px; }
       .nav-btn { flex: 1; padding: 14px; }
-      .nav-btn.next { width: auto; }
+      .nav-btn.next, .nav-btn.submit { width: auto; }
       .review-item { flex-direction: column; gap: 4px; }
       .review-label { min-width: auto; }
       .file-preview { width: 80px; height: 80px; }
@@ -850,10 +850,16 @@
             <header class="section-header">
               <p class="section-number">Review & Submit</p>
               <h2 class="section-title" id="section8-title">Review Your Application</h2>
-              <div class="section-description">Please review all your answers before submitting. You can go back to any section to make changes.</div>
+              <div class="section-description" id="submissionRequirementsMessage">Before submitting, please complete the mandatory information in the following sections:</div>
             </header>
 
-            <div id="reviewContent"></div>
+            <ul id="missingRequirementsList" aria-live="polite" hidden style="list-style: disc; margin: 12px 0 20px; padding-left: 1.5rem;"></ul>
+              <div class="field-group hidden" id="submissionAcknowledgementGroup">
+              <label class="field-label" for="submissionAcknowledgement">
+                <input type="checkbox" id="submissionAcknowledgement" required>
+                I agree that iSellOnline may use the information and files I provide to create my online business assets, including (but not limited to) my website, online inventory, social media accounts, AI-powered business portal & customer assistant chatbot, and 3D digital card.
+              </label>
+            </div>
           </section>
         </form>
       </div>
@@ -954,7 +960,10 @@
     const closeModalBtn = document.getElementById('closeModalBtn');
     const productServiceRecords = document.getElementById('productServiceRecords');
     const licenceRecords = document.getElementById('licenceRecords');
-    const reviewContent = document.getElementById('reviewContent');
+    const submissionAcknowledgement = document.getElementById('submissionAcknowledgement');
+    const submissionAcknowledgementGroup = document.getElementById('submissionAcknowledgementGroup');
+    const missingRequirementsList = document.getElementById('missingRequirementsList');
+    const submissionRequirementsMessage = document.getElementById('submissionRequirementsMessage');
 
     // ===== INITIALIZATION =====
     document.addEventListener('DOMContentLoaded', init);
@@ -1046,7 +1055,6 @@
       if (targetSection < 1 || targetSection > AppState.totalSections) return;
       saveSectionData(AppState.currentSection);
       AppState.visitedSections.add(AppState.currentSection);
-
       // Release any active field lock before navigating away
       releaseActiveField();
 
@@ -1114,6 +1122,85 @@
     function updateProgress() {
       recalculateProgressStates();
       renderProgressSteps();
+      updateSubmissionRequirements();
+    }
+
+    function isRequiredFieldComplete(field) {
+      const value = field.value.trim();
+      return Boolean(value) && (field.type !== 'email' || isValidEmail(value));
+    }
+
+    function getRequiredFieldName(field, sectionNumber) {
+      if (sectionNumber === 5) {
+        const recordNumber = field.closest('.record')?.querySelector('.record-number')?.textContent.trim().replace(/\s*\*$/, '');
+        return `${recordNumber || 'Product/Service'} description`;
+      }
+
+      const label = field.id
+        ? document.querySelector(`label[for="${field.id}"]`)
+        : field.closest('.field-group')?.querySelector('.field-label');
+      return (label?.textContent || field.name || 'Required information').replace(/\s*\*$/, '').trim();
+    }
+
+    function getIncompleteSubmissionSections() {
+      const incompleteSections = [];
+
+      for (let sectionNumber = 1; sectionNumber <= 7; sectionNumber++) {
+        const sectionEl = document.getElementById(`section${sectionNumber}`);
+        if (!sectionEl) continue;
+
+        const missingFields = [...sectionEl.querySelectorAll('[required]')]
+          .filter(field => !isRequiredFieldComplete(field))
+          .map(field => getRequiredFieldName(field, sectionNumber));
+
+        if (sectionNumber === 5) {
+          const recordCount = productServiceRecords.querySelectorAll('.record').length;
+          if (recordCount < 3) missingFields.push('At least 3 product/service entries');
+          else if (recordCount > 9) missingFields.push('No more than 9 product/service entries');
+        }
+
+        if (missingFields.length) {
+          if (sectionNumber === 1) {
+            incompleteSections.push({ label: 'Intro', missingFields });
+          } else {
+            const numberText = sectionEl.querySelector('.section-number')?.textContent || '';
+            const sectionLabel = numberText.match(/Section\s+(\d+)/i)?.[1];
+            incompleteSections.push({
+              label: `Section ${sectionLabel || sectionNumber}`,
+              missingFields
+            });
+          }
+        }
+      }
+
+      return incompleteSections;
+    }
+
+    function updateSubmissionRequirements() {
+      const incompleteSections = getIncompleteSubmissionSections();
+      missingRequirementsList.replaceChildren();
+
+      incompleteSections.forEach(({ label, missingFields }) => {
+        const item = document.createElement('li');
+        item.textContent = `${label}: ${missingFields.join(', ')}`;
+        missingRequirementsList.appendChild(item);
+      });
+
+      const hasMissingRequirements = incompleteSections.length > 0;
+      if (hasMissingRequirements) {
+        submissionRequirementsMessage.textContent = 'Before submitting, please complete the mandatory information in the following sections:';
+      } else {
+        submissionRequirementsMessage.replaceChildren(
+          document.createTextNode("You're all set! Yet would suggest reviewing your answers before submitting."),
+          document.createElement('br'),
+          document.createTextNode("Once you press Submit, we'll email you a copy of your responses."),
+          document.createElement('br'),
+          document.createTextNode("And, again, don't worry if something isn't quite right—we'll use this information to prepare the first draft of your online assets. Then, we'll refine it together before finalizing.")
+        );
+      }
+      missingRequirementsList.hidden = !hasMissingRequirements;
+      submissionAcknowledgementGroup.classList.toggle('hidden', hasMissingRequirements);
+      submitBtn.disabled = incompleteSections.length > 0 || !submissionAcknowledgement.checked;
     }
 
     function sectionHasMissingRequiredInformation(sectionNumber) {
@@ -1121,10 +1208,7 @@
       if (!sectionEl) return false;
 
       const requiredFields = [...sectionEl.querySelectorAll('[required]')];
-      const hasInvalidRequiredField = requiredFields.some(field => {
-        const value = field.value.trim();
-        return !value || (field.type === 'email' && !isValidEmail(value));
-      });
+      const hasInvalidRequiredField = requiredFields.some(field => !isRequiredFieldComplete(field));
 
       if (hasInvalidRequiredField) return true;
       if (sectionNumber === 5) {
@@ -1161,6 +1245,7 @@
       prevBtn.style.display = AppState.currentSection === 1 ? 'none' : 'inline-flex';
       nextBtn.style.display = AppState.currentSection === AppState.totalSections ? 'none' : 'inline-flex';
       submitBtn.style.display = AppState.currentSection === AppState.totalSections ? 'inline-flex' : 'none';
+      submitBtn.classList.toggle('hidden', AppState.currentSection !== AppState.totalSections);
 
       // Disable next if current section has validation errors
       const currentSectionEl = document.getElementById(`section${AppState.currentSection}`);
@@ -1178,16 +1263,11 @@
 
       requiredFields.forEach(field => {
         const fieldGroup = field.closest('.field-group');
-        if (!field.value.trim()) {
+        if (!isRequiredFieldComplete(field)) {
           fieldGroup.classList.add('has-error');
           isValid = false;
         } else {
           fieldGroup.classList.remove('has-error');
-          // Email validation
-          if (field.type === 'email' && !isValidEmail(field.value)) {
-            fieldGroup.classList.add('has-error');
-            isValid = false;
-          }
         }
       });
 
@@ -1218,16 +1298,11 @@
 
         requiredFields.forEach(field => {
           const fieldGroup = field.closest('.field-group');
-          if (!field.value.trim()) {
+          if (!isRequiredFieldComplete(field)) {
             fieldGroup.classList.add('has-error');
             sectionValid = false;
           } else {
             fieldGroup.classList.remove('has-error');
-            // Email validation
-            if (field.type === 'email' && !isValidEmail(field.value)) {
-              fieldGroup.classList.add('has-error');
-              sectionValid = false;
-            }
           }
         });
 
@@ -2514,98 +2589,6 @@
       document.getElementById(`voiceFeedback-${fieldName}`)?.classList.add('info');
     }
 
-    // ===== REVIEW BUILDING =====
-    function buildReview() {
-      const data = AppState.formData;
-      let html = '';
-
-      // Section 1
-      html += buildReviewGroup('Introduction', [
-        { label: 'Email', value: data.email }
-      ]);
-
-      // Section 2
-      html += buildReviewGroup('About You', [
-        { label: 'Full Name', value: data.fullName },
-        { label: 'Personal Email', value: data.personalEmail },
-        { label: 'Personal Phone/WhatsApp', value: data.personalPhone },
-        { label: 'Owner Photos', value: formatFileCount(data.ownerPhotos) }
-      ]);
-
-      // Section 3
-      html += buildReviewGroup('About Your Business', [
-        { label: 'Business Name', value: data.businessName },
-        { label: 'Business Description', value: data.businessAbout },
-        { label: 'Location', value: data.businessLocation },
-        { label: 'Service Areas', value: data.serviceAreas },
-        { label: 'Business Hours', value: data.businessHours },
-        { label: 'Business Phone', value: data.businessPhone },
-        { label: 'Business Email', value: data.businessEmail || '—' },
-        { label: 'Business WhatsApp', value: data.businessWhatsApp || '—' },
-        { label: 'Other Contact', value: data.otherContact || '—' },
-        { label: 'Business Photos', value: formatFileCount(data.businessPhotos) }
-      ]);
-
-      // Section 4
-      html += buildReviewGroup('Existing Online Presence', [
-        { label: 'Website', value: data.website || '—' },
-        { label: 'Social Media', value: data.socialMedia || '—' },
-        { label: 'Marketplaces', value: data.marketplaces || '—' }
-      ]);
-
-      // Section 5
-      const productsServices = data.productsServices || [];
-      let psHtml = '';
-      productsServices.forEach((ps, i) => {
-        psHtml += `<div style="margin-bottom: 16px; padding: 12px; background: var(--color-bg); border-radius: var(--radius-md);">
-          <strong>${ps.type === 'product' ? 'Product' : 'Service'} #${i + 1}</strong><br>
-          <small style="color: var(--color-text-secondary);">${ps.description}</small><br>
-          <small>Images: ${ps.images?.length || 0}</small>
-        </div>`;
-      });
-      html += buildReviewGroup('Products & Services', [
-        { label: 'Records', value: psHtml || '—', isHtml: true }
-      ]);
-
-      // Section 6
-      const licences = data.licences || [];
-      let licHtml = '';
-      licences.forEach((lic, i) => {
-        licHtml += `<div style="margin-bottom: 12px; padding: 12px; background: var(--color-bg); border-radius: var(--radius-md);">
-          <small style="color: var(--color-text-secondary);">${lic.description}</small><br>
-          <small>Attachment: ${lic.attachment ? 'Yes' : 'No'}</small>
-        </div>`;
-      });
-      html += buildReviewGroup('Licences & Certifications', [
-        { label: 'Records', value: licHtml || '—', isHtml: true }
-      ]);
-
-      // Section 7
-      html += buildReviewGroup('Something Extra', [
-        { label: 'Story', value: data.story || '—' },
-        { label: 'Additional Photos', value: formatFileCount(data.extraPhotos) }
-      ]);
-
-      reviewContent.innerHTML = html;
-    }
-
-    function buildReviewGroup(title, items) {
-      let html = `<div class="review-group"><h3 class="review-group-title">${title}</h3>`;
-      items.forEach(item => {
-        const value = item.value || '—';
-        const displayValue = item.isHtml ? value : escapeHtml(value);
-        const emptyClass = value === '—' || value === '' ? ' empty' : '';
-        html += `<div class="review-item"><span class="review-label">${item.label}</span><span class="review-value${emptyClass}">${displayValue}</span></div>`;
-      });
-      html += '</div>';
-      return html;
-    }
-
-    function formatFileCount(fieldName) {
-      const files = AppState.uploadedFiles[fieldName] || [];
-      return files.length > 0 ? `${files.length} file(s)` : '—';
-    }
-
     function escapeHtml(text) {
       const div = document.createElement('div');
       div.textContent = text;
@@ -2622,6 +2605,10 @@
         navigate(firstErrorSection);
         return;
       }
+      if (!submissionAcknowledgement.checked) {
+        updateSubmissionRequirements();
+        return;
+      }
 
       // Save all data
       saveSectionData(AppState.currentSection);
@@ -2633,6 +2620,7 @@
       // Prepare submission data
       const submissionData = {
         ...AppState.formData,
+        acknowledgementAccepted: submissionAcknowledgement.checked,
         submittedAt: new Date().toISOString(),
         reviewStatus: 'New',
         files: AppState.uploadedFiles,
@@ -2653,7 +2641,7 @@
       } catch (error) {
         showSubmissionError(error);
       } finally {
-        submitBtn.disabled = false;
+        updateSubmissionRequirements();
         submitBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Submit</span>';
       }
     }
