@@ -962,6 +962,7 @@
     const licenceRecords = document.getElementById('licenceRecords');
     const submissionAcknowledgement = document.getElementById('submissionAcknowledgement');
     const submissionAcknowledgementGroup = document.getElementById('submissionAcknowledgementGroup');
+    const submissionHeading = document.getElementById('section8-title');
     const missingRequirementsList = document.getElementById('missingRequirementsList');
     const submissionRequirementsMessage = document.getElementById('submissionRequirementsMessage');
 
@@ -1187,15 +1188,18 @@
       });
 
       const hasMissingRequirements = incompleteSections.length > 0;
+      submissionHeading.textContent = hasMissingRequirements
+        ? 'Review Your Application'
+        : 'Submit Your Application';
       if (hasMissingRequirements) {
         submissionRequirementsMessage.textContent = 'Before submitting, please complete the mandatory information in the following sections:';
       } else {
         submissionRequirementsMessage.replaceChildren(
-          document.createTextNode("You're all set! Yet would suggest reviewing your answers before submitting."),
+          document.createTextNode("You're all set! Please review your answers before submitting."),
           document.createElement('br'),
           document.createTextNode("Once you press Submit, we'll email you a copy of your responses."),
           document.createElement('br'),
-          document.createTextNode("And, again, don't worry if something isn't quite right—we'll use this information to prepare the first draft of your online assets. Then, we'll refine it together before finalizing.")
+          document.createTextNode("And don't worry if something isn't quite right—we'll use this information to prepare the first draft of your online assets. Then, we'll refine it together before finalizing.")
         );
       }
       missingRequirementsList.hidden = !hasMissingRequirements;
