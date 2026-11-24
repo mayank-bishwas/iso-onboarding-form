@@ -317,6 +317,7 @@
     .upload-slot .document-preview .file-type-icon svg { width: 30px; height: 36px; }
     @media (min-width: 769px) {
       .upload-slot { aspect-ratio: 2 / 1; }
+      #referenceWebsite { min-height: 0; }
       .upload-slot .file-upload-label { gap: 6px; }
       .upload-slot .file-upload-icon { width: 28px; height: 28px; }
       .upload-slot .file-upload-text { font-size: 0.8125rem; }
@@ -867,6 +868,36 @@
                 <button type="button" class="voice-btn-small danger cancel-btn" data-target="story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
                 <button type="button" class="voice-btn-small primary send-btn hidden" data-target="story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
                 <span class="voice-status" id="voiceStatus-story"><span class="voice-timer" id="voiceTimer-story">00:00</span></span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="colourPreference">Colour preference</label>
+              <div class="input-wrapper">
+                <input type="text" id="colourPreference" name="colourPreference" placeholder="Think in color combos like Navy-Gold, Black-White, or Orange-Blue.">
+                <button type="button" class="voice-btn" data-target="colourPreference" aria-label="Voice input for colour preference" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="favouriteBrands">Favourite brands</label>
+              <div class="input-wrapper">
+                <input type="text" id="favouriteBrands" name="favouriteBrands" placeholder="e.g. Mint mobile, Amul, Cred — imagine those whose ads you wouldn't skip.">
+                <button type="button" class="voice-btn" data-target="favouriteBrands" aria-label="Voice input for favourite brands" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="referenceWebsite">Reference website</label>
+              <div class="input-wrapper">
+                <textarea id="referenceWebsite" name="referenceWebsite" rows="2" placeholder="Paste a link to a website/webpage or design you like (can be from Pinterest, behance, etc.)"></textarea>
+                <button type="button" class="voice-btn" data-target="referenceWebsite" aria-label="Voice input for reference website" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
               </div>
             </div>
 
