@@ -136,6 +136,7 @@
     .progress-step.error .progress-step-label { color: #f59e0b; font-weight: 600; }
 
     .progress-step-label { width: 48px; height: 16px; font-size: 0.625rem; line-height: 16px; color: var(--color-text-muted); text-align: center; white-space: nowrap; transition: color var(--transition); }
+    .progress-step-mobile-icon { display: none; }
 
     /* ===== HELP POPOVER ===== */
     .help-popover { position: absolute; top: calc(100% + 6px); right: 0; width: 300px; display: none; padding: 18px; box-sizing: border-box; background: #fff; border: 1px solid var(--color-border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.14); z-index: 1001; }
@@ -164,6 +165,10 @@
     .section-header { margin-bottom: 24px; }
     .section-number { font-size: 0.75rem; font-weight: 600; color: var(--color-primary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
     .section-title { font-size: 1.5rem; font-weight: 700; color: var(--color-text); margin-bottom: 8px; }
+    .intro-section-label { display: flex; align-items: center; gap: 4px; }
+    .intro-section-icon { display: none; width: 1em; height: 1em; flex: 0 0 1em; color: inherit; }
+    .intro-section-icon svg { display: block; width: 100%; height: 100%; }
+    .mobile-contact-break { display: none; }
     .section-description { color: var(--color-text-secondary); font-size: 0.9375rem; line-height: 1.6; }
     /* Paragraph spacing inside the Intro description.
        The universal `* { margin: 0 }` reset strips default <p> margins,
@@ -379,14 +384,35 @@
 
     /* ===== RESPONSIVE ===== */
     @media (max-width: 600px) {
-      :root { --header-height: 56px; }
-      .header-inner { padding: 0 16px; }
-      .progress-container { margin: 0 16px; max-width: none; }
+      :root { --header-height: 84px; }
+      .header-inner { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 0; padding: 0 16px; height: var(--header-height); }
+      .header-left img { width: 40px; height: 40px; }
+      .header-center { min-width: 0; margin: 0; }
+      .header-right { width: 40px; }
+      .progress-steps { width: 100%; gap: 1px; }
+      .progress-steps { align-items: center; }
+      .progress-step { flex: 0 0 22px; width: 22px; min-width: 0; height: 46px; gap: 3px; justify-content: center; }
+      .progress-step-dot { width: 18px; height: 18px; flex: 0 0 18px; font-size: 0.6875rem; border-width: 1.5px; }
+      .progress-step-label { display: flex; align-items: center; justify-content: center; width: 100%; height: 18px; font-size: 0.625rem; line-height: 18px; }
+      .progress-step-intro .progress-step-text, .progress-step-submit .progress-step-text { display: none; }
+      .progress-step-mobile-icon svg { display: block; width: 10px; height: 10px; }
+      .progress-step-intro .progress-step-mobile-icon, .progress-step-submit .progress-step-mobile-icon { display: inline-flex; align-items: center; justify-content: center; }
+      .intro-section-icon { display: inline-flex; }
+      .mobile-contact-break { display: block; }
+      #section1 .intro-contact-details { white-space: nowrap; }
       .section { padding: 24px 16px; }
       .review-section { padding: 24px 16px; }
       .form-navigation { padding: 16px; }
       .nav-btn { flex: 1; padding: 14px; }
       .nav-btn.next, .nav-btn.submit { width: auto; }
+      .form-navigation.intro-navigation #nextBtn { transform: translateX(16px); }
+      #section1 { padding: 24px 16px 16px; }
+      #section1 .section-header { margin-bottom: 20px; }
+      #section1 .section-title { font-size: 1.25rem; }
+      #section1 .section-description { font-size: 0.9rem; }
+      #section1 .section-description p { margin-bottom: 12px; }
+      #section1 .field-group { margin-bottom: 12px; }
+      #section1 .input-wrapper, #section1 input { min-width: 0; }
       .review-item { flex-direction: column; gap: 4px; }
       .review-label { min-width: auto; }
       .file-preview { width: 80px; height: 80px; }
@@ -459,7 +485,7 @@
           <!-- Section 1: Introduction -->
           <section class="section active" id="section1" data-section="1" aria-labelledby="section1-title">
             <header class="section-header">
-              <p class="section-number">INTRO</p>
+              <p class="section-number intro-section-label"><span class="intro-section-icon" id="introLabelIcon" aria-hidden="true"></span><span>INTRO</span></p>
               <h2 class="section-title" id="section1-title">iSellOnline - Pilot Onboarding</h2>
               <div class="section-description" style="line-height: 1.6;">
                 <p>Thanks for offering to onboard with the iSellOnline Pilot project!</p>
@@ -470,7 +496,7 @@
 
                 <p>And don't worry about spelling or grammar. We'll work together to polish it before final handover.</p>
 
-                <p>For any query/suggestion, contact: <a href="tel:+918521567359">+91-8521567359</a> / <a href="mailto:hello@isellonline.in">hello@isellonline.in</a></p>
+                <p>For any query/suggestion, contact:<br class="mobile-contact-break"><span class="intro-contact-details"> <a href="tel:+918521567359">+91-8521567359</a> / <a href="mailto:hello@isellonline.in">hello@isellonline.in</a></span></p>
               </div>
             </header>
 
@@ -865,7 +891,7 @@
       </div>
 
       <!-- Navigation (outside the white content box) -->
-      <nav class="form-navigation" aria-label="Form navigation">
+      <nav class="form-navigation" id="formNavigation" aria-label="Form navigation">
         <button type="button" class="nav-btn secondary prev" id="prevBtn" aria-label="Previous section">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
           <span>Back</span>
@@ -915,6 +941,7 @@
       document.head.appendChild(mockScript);
     }
     // ===== APP STATE =====
+    const NO_SPEECH_FEEDBACK_MESSAGE = "It seems you didn't speak anything. Press mic and try again.";
     const AppState = {
       currentSection: 1,
       totalSections: 8, // 7 form sections + review
@@ -965,11 +992,16 @@
     const submissionHeading = document.getElementById('section8-title');
     const missingRequirementsList = document.getElementById('missingRequirementsList');
     const submissionRequirementsMessage = document.getElementById('submissionRequirementsMessage');
+    const introLabelIcon = document.getElementById('introLabelIcon');
+    const introIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M8 11h8M8 15h8M8 19h5"/></svg>';
+    const submitIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
+    const formNavigation = document.getElementById('formNavigation');
 
     // ===== INITIALIZATION =====
     document.addEventListener('DOMContentLoaded', init);
 
     function init() {
+      introLabelIcon.innerHTML = introIconSvg;
       setupNavigation();
       setupFileUploads();
       setupVoiceInputs();
@@ -1093,9 +1125,14 @@
           stepEl.dataset.target = step.target;
           stepEl.setAttribute('role', 'tab');
           stepEl.tabIndex = 0;
+          stepEl.setAttribute('aria-label', step.label);
+          const icon = step.target === 1 ? introIconSvg : step.target === 8 ? submitIconSvg : '';
           stepEl.innerHTML = `
             <div class="progress-step-dot"></div>
-            <span class="progress-step-label">${step.label}</span>
+            <span class="progress-step-label">
+              <span class="progress-step-text">${step.label}</span>
+              ${icon ? `<span class="progress-step-mobile-icon">${icon}</span>` : ''}
+            </span>
           `;
           container.appendChild(stepEl);
         });
@@ -1106,6 +1143,8 @@
         stepEl.setAttribute('aria-selected', step.target === AppState.currentSection ? 'true' : 'false');
 
         let stepClass = 'progress-step';
+        if (step.target === 1) stepClass += ' progress-step-intro';
+        if (step.target === 8) stepClass += ' progress-step-submit';
         if (AppState.errorSections.has(step.target)) {
           stepClass += ' error';
         } else if (AppState.completedSections.has(step.target)) {
@@ -1246,8 +1285,10 @@
     }
 
     function updateNavigation() {
+      formNavigation.classList.toggle('intro-navigation', AppState.currentSection === 1);
       prevBtn.style.display = AppState.currentSection === 1 ? 'none' : 'inline-flex';
       nextBtn.style.display = AppState.currentSection === AppState.totalSections ? 'none' : 'inline-flex';
+      nextBtn.querySelector('span').textContent = AppState.currentSection === 1 ? 'Start' : 'Next';
       submitBtn.style.display = AppState.currentSection === AppState.totalSections ? 'inline-flex' : 'none';
       submitBtn.classList.toggle('hidden', AppState.currentSection !== AppState.totalSections);
 
@@ -1344,9 +1385,21 @@
       if (fieldGroup) fieldGroup.classList.remove('has-error');
     }
 
+    function clearNoSpeechFeedback(fieldName) {
+      if (AppState.voiceErrors[fieldName] !== NO_SPEECH_FEEDBACK_MESSAGE) return;
+
+      delete AppState.voiceErrors[fieldName];
+      const feedback = document.getElementById(`voiceFeedback-${fieldName}`);
+      if (feedback) {
+        feedback.textContent = '';
+        feedback.classList.remove('info');
+      }
+    }
+
     // Add real-time validation clearing
     document.addEventListener('input', (e) => {
       if (e.target.matches('input, textarea, select')) {
+        if (e.target.id) clearNoSpeechFeedback(e.target.id);
         clearFieldError(e.target);
         updateProgress();
         queueDraftSave();
@@ -2176,6 +2229,8 @@
 
       if (!input || input.readOnly) return;
 
+      clearNoSpeechFeedback(fieldName);
+
       // Start new voice session
       const session = startVoiceSession(fieldName);
       session.state = 'requesting';
@@ -2587,7 +2642,7 @@
     function showNoSpeechFeedback(fieldName) {
       delete AppState.voiceRecordings[fieldName];
       AppState.voiceStates[fieldName] = 'idle';
-      AppState.voiceErrors[fieldName] = "It seems you didn't speak anything. Press mic and try again.";
+      AppState.voiceErrors[fieldName] = NO_SPEECH_FEEDBACK_MESSAGE;
       endVoiceSession();
       updateVoiceUI(fieldName);
       document.getElementById(`voiceFeedback-${fieldName}`)?.classList.add('info');
