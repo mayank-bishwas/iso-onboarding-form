@@ -317,6 +317,7 @@
     .upload-slot .document-preview .file-type-icon svg { width: 30px; height: 36px; }
     @media (min-width: 769px) {
       .upload-slot { aspect-ratio: 2 / 1; }
+      #colourPreference, #favouriteBrands { min-height: 0; height: 46px; padding: 10px 14px; resize: none; }
       #referenceWebsite { min-height: 0; }
       .upload-slot .file-upload-label { gap: 6px; }
       .upload-slot .file-upload-icon { width: 28px; height: 28px; }
@@ -421,6 +422,8 @@
       #section1 .section-description p { margin-bottom: 12px; }
       #section1 .field-group { margin-bottom: 12px; }
       #section1 .input-wrapper, #section1 input { min-width: 0; }
+      #story { height: 140px; min-height: 140px; }
+      #colourPreference, #favouriteBrands { height: 75px; min-height: 75px; }
       .review-item { flex-direction: column; gap: 4px; }
       .review-label { min-width: auto; }
       .file-preview { width: 80px; height: 80px; }
@@ -874,7 +877,7 @@
             <div class="field-group">
               <label class="field-label" for="colourPreference">Colour preference</label>
               <div class="input-wrapper">
-                <input type="text" id="colourPreference" name="colourPreference" placeholder="Think in color combos like Navy-Gold, Black-White, or Orange-Blue.">
+                <textarea id="colourPreference" name="colourPreference" rows="1" placeholder="Think in color combos like Navy-Gold, Black-White, or Orange-Blue."></textarea>
                 <button type="button" class="voice-btn" data-target="colourPreference" aria-label="Voice input for colour preference" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
                 </button>
@@ -884,7 +887,7 @@
             <div class="field-group">
               <label class="field-label" for="favouriteBrands">Favourite brands</label>
               <div class="input-wrapper">
-                <input type="text" id="favouriteBrands" name="favouriteBrands" placeholder="e.g. Mint mobile, Amul, Cred — imagine those whose ads you wouldn't skip.">
+                <textarea id="favouriteBrands" name="favouriteBrands" rows="1" placeholder="e.g. Mint mobile, Amul, Cred — imagine those whose ads you wouldn't skip."></textarea>
                 <button type="button" class="voice-btn" data-target="favouriteBrands" aria-label="Voice input for favourite brands" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
                 </button>
