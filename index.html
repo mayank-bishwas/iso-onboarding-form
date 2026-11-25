@@ -115,8 +115,10 @@
 
     /* Currently viewing - solid blue circle, white dot, blue label */
     .progress-step.current .progress-step-dot { border-color: var(--color-primary); background: var(--color-primary); }
+    .progress-step.current .progress-step-dot { animation: progress-current-pulse 1.8s ease-in-out infinite; }
     .progress-step.current .progress-step-dot::before { background: white; }
     .progress-step.current .progress-step-label { color: var(--color-primary); font-weight: 600; }
+    @keyframes progress-current-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0.12); } 50% { box-shadow: 0 0 0 5px rgba(26, 115, 232, 0.20); } }
 
     /* Visited but incomplete - blue outline, grey dot, grey label */
     .progress-step.visited .progress-step-dot { border-color: var(--color-primary); background: var(--color-surface); }
@@ -919,7 +921,20 @@
             </header>
 
             <ul id="missingRequirementsList" aria-live="polite" hidden style="list-style: disc; margin: 12px 0 20px; padding-left: 1.5rem;"></ul>
-              <div class="field-group hidden" id="submissionAcknowledgementGroup">
+            <div class="field-group hidden" id="submitterGroup">
+              <p class="field-label">Who filled this form?</p>
+              <div style="display:flex; flex-wrap:wrap; gap:12px 20px; margin-top:10px;">
+                <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
+                  <input type="radio" name="submittedBy" value="business_owner_or_representative" checked>
+                  Business owner/representative
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
+                  <input type="radio" name="submittedBy" value="isellonline_team">
+                  iSellOnline team
+                </label>
+              </div>
+            </div>
+            <div class="field-group hidden" id="submissionAcknowledgementGroup">
               <label class="field-label" for="submissionAcknowledgement">
                 <input type="checkbox" id="submissionAcknowledgement" required>
                 I agree that iSellOnline may use the information and files I provide to create my online business assets, including (but not limited to) my website, online inventory, social media accounts, AI-powered business portal & customer assistant chatbot, and 3D digital card.
@@ -1010,6 +1025,7 @@
       completedSections: new Set(), // Sections with all required fields valid
       errorSections: new Set(), // Sections with missing required info after submission attempt
       submissionAttempted: false,
+      submittedBy: 'business_owner_or_representative',
     };
 
     // ===== DOM ELEMENTS =====
@@ -1028,6 +1044,7 @@
     const licenceRecords = document.getElementById('licenceRecords');
     const submissionAcknowledgement = document.getElementById('submissionAcknowledgement');
     const submissionAcknowledgementGroup = document.getElementById('submissionAcknowledgementGroup');
+    const submitterGroup = document.getElementById('submitterGroup');
     const submissionHeading = document.getElementById('section8-title');
     const missingRequirementsList = document.getElementById('missingRequirementsList');
     const submissionRequirementsMessage = document.getElementById('submissionRequirementsMessage');
@@ -1106,6 +1123,14 @@
         navigate(AppState.currentSection + 1);
       });
       submitBtn.addEventListener('click', handleSubmit);
+      document.querySelectorAll('input[name="submittedBy"]').forEach(radio => {
+        radio.addEventListener('change', event => {
+          if (!event.target.checked) return;
+          AppState.submittedBy = event.target.value;
+          updateSubmissionRequirements();
+          queueDraftSave();
+        });
+      });
       closeModalBtn.addEventListener('click', closeSubmissionModal);
       submissionOverlay.addEventListener('click', (e) => {
         if (e.target === submissionOverlay) closeSubmissionModal();
@@ -1267,8 +1292,8 @@
 
       const hasMissingRequirements = incompleteSections.length > 0;
       submissionHeading.textContent = hasMissingRequirements
-        ? 'Review Your Application'
-        : 'Submit Your Application';
+        ? 'Review your form'
+        : 'Submit your form';
       if (hasMissingRequirements) {
         submissionRequirementsMessage.textContent = 'Before submitting, please complete the mandatory information in the following sections:';
       } else {
@@ -1281,8 +1306,12 @@
         );
       }
       missingRequirementsList.hidden = !hasMissingRequirements;
-      submissionAcknowledgementGroup.classList.toggle('hidden', hasMissingRequirements);
-      submitBtn.disabled = incompleteSections.length > 0 || !submissionAcknowledgement.checked;
+      submitterGroup.classList.toggle('hidden', hasMissingRequirements);
+      const isOwner = AppState.submittedBy === 'business_owner_or_representative';
+      submissionAcknowledgement.required = !hasMissingRequirements && isOwner;
+      submissionAcknowledgementGroup.classList.toggle('hidden', hasMissingRequirements || !isOwner);
+      submitBtn.classList.toggle('hidden', hasMissingRequirements);
+      submitBtn.disabled = hasMissingRequirements || (isOwner && !submissionAcknowledgement.checked);
     }
 
     function sectionHasMissingRequiredInformation(sectionNumber) {
@@ -1330,6 +1359,9 @@
       nextBtn.querySelector('span').textContent = AppState.currentSection === 1 ? 'Start' : 'Next';
       submitBtn.style.display = AppState.currentSection === AppState.totalSections ? 'inline-flex' : 'none';
       submitBtn.classList.toggle('hidden', AppState.currentSection !== AppState.totalSections);
+      if (AppState.currentSection === AppState.totalSections) {
+        updateSubmissionRequirements();
+      }
 
       // Disable next if current section has validation errors
       const currentSectionEl = document.getElementById(`section${AppState.currentSection}`);
@@ -1461,7 +1493,13 @@
       const inputs = sectionEl.querySelectorAll('input:not([type="file"]), textarea, select');
       inputs.forEach(input => {
         if (input.name) {
-          AppState.formData[input.name] = input.value;
+          if (input.type === 'radio') {
+            if (input.checked) AppState.formData[input.name] = input.value;
+          } else if (input.type === 'checkbox') {
+            AppState.formData[input.name || input.id] = input.checked;
+          } else {
+            AppState.formData[input.name] = input.value;
+          }
         }
       });
 
@@ -2703,7 +2741,8 @@
         navigate(firstErrorSection);
         return;
       }
-      if (!submissionAcknowledgement.checked) {
+      const requiresAcknowledgement = AppState.submittedBy === 'business_owner_or_representative';
+      if (requiresAcknowledgement && !submissionAcknowledgement.checked) {
         updateSubmissionRequirements();
         return;
       }
@@ -2718,7 +2757,9 @@
       // Prepare submission data
       const submissionData = {
         ...AppState.formData,
-        acknowledgementAccepted: submissionAcknowledgement.checked,
+        submittedBy: AppState.submittedBy,
+        submitted_by: AppState.submittedBy,
+        acknowledgementAccepted: requiresAcknowledgement ? submissionAcknowledgement.checked : false,
         submittedAt: new Date().toISOString(),
         reviewStatus: 'New',
         files: AppState.uploadedFiles,
@@ -2892,9 +2933,19 @@
     function captureAndSaveDraft() {
       if (form) {
         form.querySelectorAll('input:not([type="file"]), textarea, select').forEach(field => {
-          if (field.name) AppState.formData[field.name] = field.value;
+          if (field.name) {
+            if (field.type === 'radio') {
+              if (field.checked) AppState.formData[field.name] = field.value;
+            } else if (field.type === 'checkbox') {
+              AppState.formData[field.name || field.id] = field.checked;
+            } else {
+              AppState.formData[field.name] = field.value;
+            }
+          }
         });
       }
+      const checkedSubmitter = document.querySelector('input[name="submittedBy"]:checked');
+      if (checkedSubmitter) AppState.submittedBy = checkedSubmitter.value;
       if (productServiceRecords) AppState.formData.productsServices = getProductServiceRecords();
       if (licenceRecords) AppState.formData.licences = getLicenceRecords();
       saveDraft();
@@ -2910,6 +2961,7 @@
         visitedSections: [...AppState.visitedSections],
         productServiceCount: AppState.productServiceCount,
         licenceCount: AppState.licenceCount,
+        submittedBy: AppState.submittedBy,
         timestamp: Date.now()
       };
       try {
@@ -2940,6 +2992,9 @@
         AppState.voiceStates = draft.voiceStates || {};
         AppState.productServiceCount = draft.productServiceCount || 0;
         AppState.licenceCount = draft.licenceCount || 0;
+        AppState.submittedBy = draft.submittedBy === 'isellonline_team'
+          ? 'isellonline_team'
+          : 'business_owner_or_representative';
         if (Array.isArray(draft.visitedSections)) {
           draft.visitedSections.forEach(s => AppState.visitedSections.add(s));
         }
@@ -2954,10 +3009,16 @@
         // Restore form fields
         Object.entries(AppState.formData).forEach(([name, value]) => {
           const field = document.querySelector(`[name="${name}"]`);
-          if (field && field.type !== 'file') {
+          if (field && field.type !== 'file' && field.type !== 'radio' && field.type !== 'checkbox') {
             field.value = value;
           }
         });
+        document.querySelectorAll('input[name="submittedBy"]').forEach(radio => {
+          radio.checked = radio.value === AppState.submittedBy;
+        });
+        if (typeof AppState.formData.submissionAcknowledgement === 'boolean') {
+          submissionAcknowledgement.checked = AppState.formData.submissionAcknowledgement;
+        }
 
         // Restore file previews
         document.querySelectorAll('.upload-slot').forEach(slotEl => {
@@ -3020,6 +3081,7 @@
       AppState.currentSection = 1;
       AppState.productServiceCount = 0;
       AppState.licenceCount = 0;
+      AppState.submittedBy = 'business_owner_or_representative';
     }
 
     // ===== SPINNER ANIMATION =====

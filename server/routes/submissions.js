@@ -73,6 +73,7 @@ function createSubmissionsRouter() {
           ${JSON.stringify({
             fullName: payload.fullName,
             email: payload.email,
+            submitted_by: payload.submitted_by,
             personalEmail: payload.personalEmail || null,
             personalPhone: payload.personalPhone || null,
             businessName: payload.businessName || null,

@@ -53,13 +53,25 @@ function validateSubmission(body) {
     }
   }
 
+  const asArray = value => (Array.isArray(value) ? value : []);
+  const submittedBy = body.submittedBy || body.submitted_by;
+  const normalizedSubmittedBy = submittedBy === 'isellonline_team'
+    ? 'isellonline_team'
+    : 'business_owner_or_representative';
+
   return {
     success: true,
     data: {
+      ...body,
       fullName: body.fullName,
       email: body.email,
+      submittedBy: normalizedSubmittedBy,
+      submitted_by: normalizedSubmittedBy,
       acknowledgementAccepted: body.acknowledgementAccepted === true,
-      submittedAt: body.submittedAt || new Date().toISOString()
+      submittedAt: body.submittedAt || new Date().toISOString(),
+      productsServices: asArray(body.productsServices),
+      licences: asArray(body.licences),
+      submissionFiles: asArray(body.submissionFiles || body.uploadedFiles)
     }
   };
 }
