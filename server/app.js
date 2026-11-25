@@ -17,6 +17,21 @@ const { createUploadsRouter } = require('./routes/uploads');
 function createApp() {
   const app = express();
 
+  const corsRoutes = new Set(['/api/submissions', '/api/uploads']);
+  app.use((req, res, next) => {
+    if (!corsRoutes.has(req.path)) return next();
+
+    if (req.get('Origin') === 'http://localhost:3001') {
+      res.setHeader('Access-Control-Allow-Origin', 'http://localhost:3001');
+      res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.vary('Origin');
+    }
+
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
+    return next();
+  });
+
   app.use(express.json({ limit: '5mb' }));
 
   app.use('/api/health', createHealthRouter());

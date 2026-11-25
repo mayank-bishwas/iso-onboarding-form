@@ -288,7 +288,7 @@
     .draft-save-status { position: fixed; right: 16px; bottom: 16px; z-index: 900; max-width: min(360px, calc(100vw - 32px)); padding: 10px 14px; border-radius: var(--radius-md); background: #fce8e6; color: #b3261e; box-shadow: var(--shadow-md); font-size: 0.875rem; }
 
     /* ===== FILE UPLOAD ===== */
-    .file-upload { border: 2px dashed var(--color-border); border-radius: var(--radius-md); padding: 24px; text-align: center; transition: all var(--transition); }
+    .file-upload { border: 2px dashed var(--color-border); border-radius: var(--radius-md); padding: 24px; text-align: center; transition: all var(--transition); cursor: pointer; }
     .file-upload:hover, .file-upload.drag-over { border-color: var(--color-primary); background: var(--color-primary-light); }
     .file-upload input[type="file"] { position: absolute; width: 0.1px; height: 0.1px; opacity: 0; overflow: hidden; z-index: -1; }
     .file-upload-label { cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--color-text-secondary); }
@@ -1924,6 +1924,11 @@
       const maxFiles = parseInt(input.dataset.maxFiles) || 1;
       const getFieldName = () => input.dataset.fieldName || input.name;
       const getSlotIndex = () => parseInt(input.dataset.slotIndex, 10);
+
+      uploadEl.addEventListener('click', event => {
+        if (event.target.closest('label, button, a, input, select, textarea')) return;
+        input.click();
+      });
 
       if (!AppState.uploadedFiles[getFieldName()]) {
         AppState.uploadedFiles[getFieldName()] = [];
