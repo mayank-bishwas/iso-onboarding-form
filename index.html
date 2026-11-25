@@ -2756,18 +2756,34 @@
           try {
             // Convert base64 to blob for upload
             const base64 = file.data.split(',')[1];
-            const response = await google.script.run
-              .withSuccessHandler((result) => result)
-              .withFailureHandler((error) => { throw new Error(error.message); })
-              .handleFileUpload(file.name, base64, file.type, 'onboarding-uploads');
-
-            results[fieldName].push({
-              originalName: file.name,
-              type: file.type,
-              size: file.size,
-              url: response.url,
-              path: response.path
+            const response = await fetch('http://localhost:3010/api/uploads', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                fieldName,
+                fileName: file.name,
+                mimeType: file.type,
+                base64Data: base64
+              })
             });
+
+            const result = await response.json();
+            if (response.ok && result.success) {
+              results[fieldName].push({
+                originalName: file.name,
+                type: file.type,
+                size: file.size,
+                url: result.data.storageUrl,
+                path: result.data.storageKey,
+                storageKey: result.data.storageKey,
+                storageUrl: result.data.storageUrl,
+                mimeType: result.data.mimeType,
+                sizeBytes: result.data.sizeBytes,
+                kind: result.data.kind
+              });
+            } else {
+              throw new Error(result.error?.message || 'Upload failed');
+            }
           } catch (error) {
             console.error(`Failed to upload ${file.name}:`, error);
             results[fieldName].push({
@@ -2783,16 +2799,18 @@
       return results;
     }
 
-    function submitToBackend(data) {
-      return new Promise((resolve, reject) => {
-        google.script.run
-          .withSuccessHandler((result) => {
-            if (result.success) resolve(result);
-            else reject(new Error(result.error || 'Submission failed'));
-          })
-          .withFailureHandler((error) => reject(new Error(error.message)))
-          .handleSubmission(JSON.stringify(data));
+    async function submitToBackend(data) {
+      const response = await fetch('http://localhost:3010/api/submissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
       });
+
+      const result = await response.json();
+      if (response.ok && result.success) {
+        return result;
+      }
+      throw new Error(result.error?.message || 'Submission failed');
     }
 
     function showSubmissionSuccess(result) {
