@@ -280,6 +280,7 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       open: false
     },
+    base: './',
     root: '.',
     publicDir: false,
   };

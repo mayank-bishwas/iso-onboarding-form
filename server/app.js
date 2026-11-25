@@ -5,6 +5,7 @@ const express = require('express');
 const { createHealthRouter } = require('./routes/health');
 const { createSubmissionsRouter } = require('./routes/submissions');
 const { createMerchantsRouter } = require('./routes/merchants');
+const { createUploadsRouter } = require('./routes/uploads');
 
 /**
  * Build the Express application.
@@ -21,6 +22,7 @@ function createApp() {
   app.use('/api/health', createHealthRouter());
   app.use('/api/submissions', createSubmissionsRouter());
   app.use('/api/merchants', createMerchantsRouter());
+  app.use('/api/uploads', createUploadsRouter());
 
   app.use((req, res) => {
     res.status(404).json({
