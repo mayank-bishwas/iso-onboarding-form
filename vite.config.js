@@ -271,6 +271,14 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [{
       name: 'local-gemini-transcription',
+      transformIndexHtml(html, context) {
+        const requestPath = new URL(context.originalUrl || context.path, 'http://localhost').pathname;
+        if (!context.server || requestPath !== '/success') return html;
+        return html.replace(
+          '<head>',
+          '<head>\n  <script>window.__ONFORM_SUCCESS_PREVIEW__ = true;</script>'
+        );
+      },
       configureServer(server) {
         server.middlewares.use('/api/transcribe', createTranscriptionMiddleware(env));
       }

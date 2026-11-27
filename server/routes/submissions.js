@@ -7,6 +7,54 @@ const { getSql } = require('../../db');
 const { toBase36, normalizeBusinessName, normalizeBusinessLocation, generateMerchantId } = require('../utils/id-generator');
 const { mimeTypeToFileType } = require('../utils/file-type');
 
+function getOwnerPhotoUrls(uploadedFiles) {
+  const ownerPhotos = Array.isArray(uploadedFiles)
+    ? uploadedFiles.filter(file => (file.field_name || file.fieldName) === 'ownerPhotos')
+    : (uploadedFiles?.ownerPhotos || []);
+
+  const successfulPhotos = Array.isArray(ownerPhotos)
+    ? ownerPhotos.filter(file => !file.error && (file.storageUrl || file.url))
+    : [];
+
+  return [
+    successfulPhotos[0]?.storageUrl || successfulPhotos[0]?.url || null,
+    successfulPhotos[1]?.storageUrl || successfulPhotos[1]?.url || null
+  ];
+}
+
+function flattenUploadedFiles(uploadedFiles) {
+  if (Array.isArray(uploadedFiles)) {
+    return uploadedFiles
+      .filter(file => file && !file.error)
+      .map(file => ({
+        fieldName: file.field_name || file.fieldName || 'unknown',
+        storageUrl: file.storageUrl || file.url || null,
+        originalName: file.originalName || file.original_name || file.name || 'unknown',
+        fileType: file.fileType || mimeTypeToFileType(file.mimeType) || 'document',
+        sizeBytes: file.sizeBytes ?? file.size_bytes ?? file.size ?? 0,
+        storageKey: file.storageKey || file.path || null
+      }))
+      .filter(file => file.storageUrl && file.storageKey);
+  }
+
+  if (!uploadedFiles || typeof uploadedFiles !== 'object') return [];
+
+  return Object.entries(uploadedFiles).flatMap(([fieldName, files]) => {
+    if (!Array.isArray(files)) return [];
+    return files
+      .filter(file => file && !file.error)
+      .map(file => ({
+        fieldName,
+        storageUrl: file.storageUrl || file.url || null,
+        originalName: file.originalName || file.original_name || file.name || 'unknown',
+        fileType: file.fileType || mimeTypeToFileType(file.mimeType) || 'document',
+        sizeBytes: file.sizeBytes ?? file.size_bytes ?? file.size ?? 0,
+        storageKey: file.storageKey || file.path || null
+      }))
+      .filter(file => file.storageUrl && file.storageKey);
+  });
+}
+
 /**
  * Submissions endpoint router.
  *
@@ -84,8 +132,10 @@ function createSubmissionsRouter() {
       const productsServices = payload.productsServices || [];
       const licences = payload.licences || [];
       const uploadedFiles = payload.submissionFiles || [];
+      const [ownerPhoto1, ownerPhoto2] = getOwnerPhotoUrls(uploadedFiles);
+      const fileRecords = flattenUploadedFiles(uploadedFiles);
 
-      const insertedSubmission = await sql`
+      const submissionInsert = sql`
         INSERT INTO submissions (
           submission_id, merchant_id, contact_email, full_name, personal_email, personal_phone,
           owner_photo_1, owner_photo_2,
@@ -98,7 +148,7 @@ function createSubmissionsRouter() {
         )
         VALUES (
           ${submissionId}, ${merchantId}, ${payload.email}, ${payload.fullName}, ${payload.personalEmail || null}, ${payload.personalPhone || null},
-          ${payload.ownerPhoto1 || null}, ${payload.ownerPhoto2 || null},
+          ${ownerPhoto1}, ${ownerPhoto2},
           ${payload.businessName || null}, ${payload.businessAbout || null}, ${payload.businessPresence || null}, ${payload.businessLocation || null}, ${payload.businessMapLink || null},
           ${payload.serviceAreas || null}, ${payload.businessHours || null}, ${payload.businessPhone || null}, ${payload.businessEmail || null}, ${payload.businessWhatsApp || null},
           ${payload.otherContact || null}, ${payload.businessPhoto1 || null}, ${payload.businessPhoto2 || null}, ${payload.businessPhoto3 || null}, ${payload.businessPhoto4 || null},
@@ -110,26 +160,19 @@ function createSubmissionsRouter() {
         RETURNING submission_id
       `;
 
-      // Insert uploaded files into submission_files
-      for (const f of uploadedFiles) {
-        const fieldName = f.field_name || f.fieldName || 'unknown';
-        const storageUrl = f.storageUrl || f.url || null;
-        const originalName = f.originalName || f.original_name || f.name || 'unknown';
-        const fileType = f.fileType || mimeTypeToFileType(f.mimeType) || 'document';
-        const sizeBytes = f.sizeBytes || f.size_bytes || f.size || 0;
-        const storageKey = f.storageKey || f.path || `${submissionId}/${fieldName}`;
-
-        await sql`
+      const fileInserts = fileRecords.map(f => sql`
           INSERT INTO submission_files (
             submission_id, merchant_id, field_name, storage_url, original_name, file_type, size_bytes,
             storage_key, uploaded_at
           )
           VALUES (
-            ${submissionId}, ${merchantId}, ${fieldName}, ${storageUrl}, ${originalName},
-            ${fileType}, ${sizeBytes}, ${storageKey}, NOW()
+            ${submissionId}, ${merchantId}, ${f.fieldName}, ${f.storageUrl}, ${f.originalName},
+            ${f.fileType}, ${f.sizeBytes}, ${f.storageKey}, NOW()
           )
-        `;
-      }
+        `);
+
+      // Neon HTTP transactions keep the submission and all file metadata atomic.
+      await sql.transaction([submissionInsert, ...fileInserts]);
 
       return res.status(201).json({
         success: true,
@@ -156,4 +199,8 @@ function createSubmissionsRouter() {
   return router;
 }
 
-module.exports = { createSubmissionsRouter };
+module.exports = {
+  createSubmissionsRouter,
+  getOwnerPhotoUrls,
+  flattenUploadedFiles
+};

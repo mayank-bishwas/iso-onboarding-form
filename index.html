@@ -384,17 +384,39 @@
     /* ===== SUBMISSION STATES ===== */
     .submission-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 24px; }
     .submission-overlay.visible { display: flex; }
-    .submission-modal { background: var(--color-surface); border-radius: var(--radius-lg); padding: 40px; max-width: 480px; width: 100%; text-align: center; box-shadow: var(--shadow-lg); }
+    .submission-modal { position: relative; background: var(--color-surface); border-radius: var(--radius-lg); padding: 48px 40px 40px; max-width: 480px; width: 100%; text-align: center; box-shadow: var(--shadow-lg); animation: success-modal-enter 240ms ease-out both; }
+    .submission-modal.success-state { max-width: 640px; padding: 44px; }
+    .submission-close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--color-text-secondary); cursor: pointer; }
+    .submission-close:hover { background: var(--color-bg); color: var(--color-text); }
+    .submission-close svg { width: 20px; height: 20px; }
     .submission-icon { width: 80px; height: 80px; margin: 0 auto 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
     .submission-icon.success { background: #e6f4ea; color: var(--color-success); }
     .submission-icon.error { background: #fce8e6; color: var(--color-error); }
     .submission-icon svg { width: 40px; height: 40px; }
+    .submission-icon.success .success-checkmark { stroke-dasharray: 30; stroke-dashoffset: 30; animation: success-check-draw 520ms ease-out 160ms forwards; }
     .submission-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 12px; }
     .submission-message { color: var(--color-text-secondary); margin-bottom: 24px; }
     .submission-details { background: var(--color-bg); border-radius: var(--radius-md); padding: 16px; text-align: left; margin-bottom: 24px; font-size: 0.875rem; }
     .submission-details p { margin-bottom: 8px; }
     .submission-details p:last-child { margin-bottom: 0; }
     .submission-details strong { color: var(--color-text); }
+    .submission-modal.success-state .submission-details { background: transparent; padding: 0; text-align: center; margin-bottom: 0; }
+    .success-merchant-id { display: grid; justify-items: center; gap: 10px; margin: 0; padding: 20px; border-radius: var(--radius-md); background: #f3f5f7; text-align: center; }
+    .success-merchant-id-label { color: var(--color-text-secondary); font-size: 0.8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+    .success-merchant-id-row { display: flex; max-width: 100%; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .success-merchant-id-value { color: var(--color-primary); font-size: clamp(1.25rem, 5vw, 1.75rem); line-height: 1.2; font-weight: 800; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+    .success-copy-button { display: inline-grid; flex: 0 0 auto; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; color: var(--color-text-secondary); background: transparent; cursor: pointer; }
+    .success-copy-button:hover, .success-copy-button:focus-visible { color: var(--color-primary); background: #e6eaee; }
+    .success-copy-button svg { width: 17px; height: 17px; }
+    .submission-modal.success-state .success-supporting-text { margin: 0 0 42px; color: var(--color-text-secondary); font-size: 0.75rem; text-align: center; }
+    .success-learn-more { display: flex; width: 50%; max-width: 100%; min-width: 0; min-height: 46px; height: auto; margin: 0 auto 12px; padding: 12px 8px; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
+    .success-preview .app, .success-preview .draft-save-status { visibility: hidden; pointer-events: none; }
+    @keyframes success-check-draw { to { stroke-dashoffset: 0; } }
+    @keyframes success-modal-enter { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @media (prefers-reduced-motion: reduce) {
+      .submission-modal { animation: none; }
+      .submission-icon.success .success-checkmark { animation: none; stroke-dashoffset: 0; }
+    }
 
     /* ===== VOICE CONTROLS (unified) ===== */
     /* Hide the legacy oversized .voice-controls blocks so only the compact .voice-btn
@@ -444,6 +466,11 @@
       .file-preview { width: 80px; height: 80px; }
       .voice-controls.visible { inset: 0 44px 0 4px; }
       .voice-btn-small { width: 28px; height: 28px; }
+      .submission-overlay { padding: 16px; }
+      .submission-modal { padding: 44px 24px 28px; }
+      .submission-modal.success-state { padding: 26.4px; }
+      .success-merchant-id { padding: 16px 12px; }
+      .success-learn-more { width: 100%; white-space: nowrap; }
     }
     @media (max-width: 480px) {
       .section-title { font-size: 1.25rem; }
@@ -1017,13 +1044,15 @@
   <!-- Submission Modal -->
   <div class="submission-overlay" id="submissionOverlay" role="dialog" aria-modal="true" aria-labelledby="submissionTitle">
     <div class="submission-modal">
+      <button type="button" class="submission-close" id="closeModalBtn" aria-label="Close success dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
       <div class="submission-icon success" id="submissionIcon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline class="success-checkmark" points="4 12.5 9.5 18 20 6"/></svg>
       </div>
-      <h2 class="submission-title" id="submissionTitle">Application Submitted!</h2>
-      <p class="submission-message" id="submissionMessage">Thank you for completing the iSellOnline merchant onboarding form.</p>
+      <h2 class="submission-title" id="submissionTitle">Success!</h2>
+      <p class="submission-message" id="submissionMessage">We've collected your details and we're excited to have you onboard. We'll be getting back to you soon.</p>
       <div class="submission-details" id="submissionDetails"></div>
-      <button type="button" class="nav-btn primary" id="closeModalBtn" style="width: 100%;">Close</button>
     </div>
   </div>
 
@@ -1101,6 +1130,8 @@
     const introIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M8 11h8M8 15h8M8 19h5"/></svg>';
     const submitIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
     const formNavigation = document.getElementById('formNavigation');
+    const isSuccessPreview = window.__ONFORM_SUCCESS_PREVIEW__ === true && window.location.pathname === '/success';
+    let submissionCompleted = false;
 
     // ===== INITIALIZATION =====
     document.addEventListener('DOMContentLoaded', init);
@@ -1162,6 +1193,11 @@
           releaseActiveField();
         }
       });
+      if (isSuccessPreview) {
+        document.body.classList.add('success-preview');
+        showSubmissionSuccess({ data: { merchantId: '1SHAHIMEVA#281126' } }, { preview: true });
+        return;
+      }
       loadDraft();
       setupAutoSave();
     }
@@ -2808,6 +2844,8 @@
 
     // ===== SUBMISSION =====
     async function handleSubmit() {
+      if (submissionCompleted || isSuccessPreview) return;
+
       // Final validation across all sections
       AppState.submissionAttempted = true;
       updateProgress();
@@ -2841,6 +2879,7 @@
         voiceRecordings: Object.keys(AppState.voiceRecordings).length
       };
 
+      let submissionSucceeded = false;
       try {
         // Upload all files first
         const uploadedFiles = await uploadAllFiles();
@@ -2850,12 +2889,15 @@
         const result = await submitToBackend(submissionData);
 
         // Show success
+        submissionSucceeded = true;
+        submissionCompleted = true;
         showSubmissionSuccess(result);
 
       } catch (error) {
         showSubmissionError(error);
       } finally {
         updateSubmissionRequirements();
+        if (submissionSucceeded) submitBtn.disabled = true;
         submitBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Submit</span>';
       }
     }
@@ -2869,6 +2911,11 @@
         results[fieldName] = [];
 
         for (const file of files) {
+          if (file.uploadResult) {
+            results[fieldName].push(file.uploadResult);
+            continue;
+          }
+
           try {
             // Convert base64 to blob for upload
             const base64 = file.data.split(',')[1];
@@ -2885,7 +2932,7 @@
 
             const result = await response.json();
             if (response.ok && result.success) {
-              results[fieldName].push({
+              const uploadedFile = {
                 originalName: file.name,
                 type: file.type,
                 size: file.size,
@@ -2896,18 +2943,15 @@
                 mimeType: result.data.mimeType,
                 sizeBytes: result.data.sizeBytes,
                 kind: result.data.kind
-              });
+              };
+              file.uploadResult = uploadedFile;
+              results[fieldName].push(uploadedFile);
             } else {
-              throw new Error(result.error?.message || 'Upload failed');
+              throw new Error(result.error?.message || 'The upload service rejected the file.');
             }
           } catch (error) {
             console.error(`Failed to upload ${file.name}:`, error);
-            results[fieldName].push({
-              originalName: file.name,
-              type: file.type,
-              size: file.size,
-              error: error.message
-            });
+            throw new Error(`Could not upload "${file.name}". Please check your connection and try again. ${error.message}`);
           }
         }
       }
@@ -2929,23 +2973,77 @@
       throw new Error(result.error?.message || 'Submission failed');
     }
 
-    function showSubmissionSuccess(result) {
+    function showSubmissionSuccess(result, { preview = false } = {}) {
+      const merchantId = result.data.merchantId;
+      const submissionModal = submissionOverlay.querySelector('.submission-modal');
+      submissionModal.classList.add('success-state');
       submissionIcon.className = 'submission-icon success';
-      submissionIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
-      submissionTitle.textContent = 'Application Submitted!';
-      submissionMessage.textContent = 'Thank you for completing the iSellOnline merchant onboarding form.';
+      submissionIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline class="success-checkmark" points="4 12.5 9.5 18 20 6"/></svg>';
+      submissionTitle.textContent = 'Success!';
+      submissionMessage.textContent = "We've collected your details and we're excited to have you onboard. We'll be getting back to you soon.";
       submissionDetails.innerHTML = `
-        <p><strong>Submission ID:</strong> ${result.data.submissionId}</p>
-        <p><strong>Status:</strong> New</p>
-        <p>Our team will review your application and contact you at the email provided.</p>
+        <div class="success-merchant-id">
+          <span class="success-merchant-id-label">Merchant ID</span>
+          <div class="success-merchant-id-row">
+            <strong class="success-merchant-id-value">${escapeHtml(merchantId)}</strong>
+            <button type="button" class="success-copy-button" id="copyMerchantIdBtn" aria-label="Copy Merchant ID" title="Copy Merchant ID">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+            </button>
+          </div>
+        </div>
+        <p class="success-supporting-text">*You may want to save this ID for future reference.</p>
+        <a class="nav-btn primary success-learn-more" href="https://isellonline.in" target="_blank" rel="noopener noreferrer">Learn more about iSellOnline</a>
       `;
+      const copyButton = document.getElementById('copyMerchantIdBtn');
+      const copyIcon = copyButton.innerHTML;
+      let copyResetTimeout;
+      copyButton.onclick = async () => {
+        try {
+          let copied = false;
+          if (navigator.clipboard?.writeText) {
+            try {
+              await navigator.clipboard.writeText(merchantId);
+              copied = true;
+            } catch {
+              copied = false;
+            }
+          }
+          if (!copied) {
+            const copyField = document.createElement('textarea');
+            copyField.value = merchantId;
+            copyField.setAttribute('readonly', '');
+            copyField.style.position = 'fixed';
+            copyField.style.opacity = '0';
+            document.body.appendChild(copyField);
+            copyField.select();
+            try {
+              copied = document.execCommand('copy');
+            } finally {
+              copyField.remove();
+            }
+            if (!copied) throw new Error('Clipboard copy was not available');
+          }
+          copyButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+          copyButton.setAttribute('aria-label', 'Merchant ID copied');
+          copyButton.title = 'Merchant ID copied';
+          window.clearTimeout(copyResetTimeout);
+          copyResetTimeout = window.setTimeout(() => {
+            copyButton.innerHTML = copyIcon;
+            copyButton.setAttribute('aria-label', 'Copy Merchant ID');
+            copyButton.title = 'Copy Merchant ID';
+          }, 3000);
+        } catch {
+          return;
+        }
+      };
       submissionOverlay.classList.add('visible');
 
       // Clear draft
-      clearDraft();
+      if (!preview) clearDraft();
     }
 
     function showSubmissionError(error) {
+      submissionOverlay.querySelector('.submission-modal').classList.remove('success-state');
       submissionIcon.className = 'submission-icon error';
       submissionIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
       submissionTitle.textContent = 'Submission Failed';

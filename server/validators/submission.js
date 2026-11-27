@@ -136,7 +136,7 @@ function validateSubmission(body) {
       submittedAt: body.submittedAt || new Date().toISOString(),
       productsServices: asArray(body.productsServices),
       licences: asArray(body.licences),
-      submissionFiles: asArray(body.submissionFiles || body.uploadedFiles)
+      submissionFiles: body.submissionFiles || body.uploadedFiles || {}
     }
   };
 }
