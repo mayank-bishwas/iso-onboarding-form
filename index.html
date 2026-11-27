@@ -132,10 +132,13 @@
     .progress-step.completed .progress-step-label { color: var(--color-primary); font-weight: 600; }
 
     /* Missing info after submission attempt - orange circle, white exclamation, orange label */
-    .progress-step.error .progress-step-dot { border-color: #f59e0b; background: #f59e0b; }
-    .progress-step.error .progress-step-dot::before { display: none; }
-    .progress-step.error .progress-step-dot::after { content: '!'; font-size: 0.75rem; color: white; font-weight: 700; }
-    .progress-step.error .progress-step-label { color: #f59e0b; font-weight: 600; }
+    .progress-step.visited .progress-step-dot { border-color: var(--color-primary); background: var(--color-surface); }
+    .progress-step.visited .progress-step-dot::before { background: var(--color-text-muted); }
+    .progress-step.visited .progress-step-label { color: var(--color-text-muted); }
+    .progress-step.completed .progress-step-dot { border-color: var(--color-primary); background: var(--color-primary); }
+    .progress-step.completed .progress-step-dot::before { display: none; }
+    .progress-step.completed .progress-step-dot::after { content: '✓'; font-size: 0.65rem; color: white; }
+    .progress-step.completed .progress-step-label { color: var(--color-primary); font-weight: 600; }
 
     .progress-step-label { width: 48px; height: 16px; font-size: 0.625rem; line-height: 16px; color: var(--color-text-muted); text-align: center; white-space: nowrap; transition: color var(--transition); }
     .progress-step-mobile-icon { display: none; }
@@ -185,6 +188,15 @@
     .field-label .required { color: var(--color-error); margin-left: 2px; }
     .field-hint { font-size: 0.8125rem; color: var(--color-text-muted); margin-top: 6px; line-height: 1.5; }
     .field-error { font-size: 0.8125rem; color: var(--color-error); margin-top: 6px; display: none; }
+
+    /* Radio group for Business Presence */
+    .input-wrapper .radio-group { flex: 1; min-width: 0; }
+    .radio-group { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+    .radio-option { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.9375rem; color: var(--color-text); padding: 4px 0; }
+    .radio-option input[type="radio"] { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: var(--color-primary); }
+    .radio-option span { line-height: 1.4; }
+    .radio-option:hover { color: var(--color-primary); }
+    .radio-option input[type="radio"]:checked + span { font-weight: 500; color: var(--color-primary); }
     .field-group.has-error .field-error { display: block; }
     .field-group.has-error input, .field-group.has-error textarea, .field-group.has-error select { border-color: var(--color-error); }
     .field-group.has-error .voice-btn { border-color: var(--color-error); }
@@ -209,6 +221,7 @@
 
     .input-wrapper { position: relative; display: flex; align-items: flex-start; }
     .input-wrapper input, .input-wrapper textarea { flex: 1; }
+    .input-wrapper input[type="url"] { flex: 1; }
     .voice-btn {
       position: absolute;
       right: 8px;
@@ -638,6 +651,26 @@
             </div>
 
             <div class="field-group">
+              <label class="field-label" for="businessPresence">Business Presence <span class="required" aria-hidden="true">*</span></label>
+              <div class="input-wrapper">
+                <div class="radio-group" role="radiogroup">
+                  <label class="radio-option">
+                    <input type="radio" name="businessPresence" value="physical_without_online" id="businessPresencePhysicalNoOnline" checked>
+                    <span>Physical store without online sales</span>
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="businessPresence" value="physical_with_online" id="businessPresencePhysical">
+                    <span>Physical store with online sales</span>
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="businessPresence" value="online_only" id="businessPresenceOnlineOnly">
+                    <span>Online-only business</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group">
               <label class="field-label" for="businessLocation">Business location <span class="required" aria-hidden="true">*</span></label>
               <div class="input-wrapper">
                 <input type="text" id="businessLocation" name="businessLocation" required autocomplete="address-line1" placeholder="City, State, Country">
@@ -652,6 +685,22 @@
                 <span class="voice-status" id="voiceStatus-businessLocation"><span class="voice-timer" id="voiceTimer-businessLocation">00:00</span></span>
               </div>
               <p class="field-error" id="error-businessLocation">Please enter your business location.</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="businessMapLink">Google Maps Link</label>
+              <div class="input-wrapper">
+                <input type="url" id="businessMapLink" name="businessMapLink" placeholder="Paste Google Maps link">
+                <button type="button" class="voice-btn" data-target="businessMapLink" aria-label="Voice input for Google Maps link" disabled>
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+              </div>
+              <div class="voice-controls" id="voiceControls-businessMapLink">
+                <button type="button" class="voice-btn-small secondary pause-btn" data-target="businessMapLink"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span></button>
+                <button type="button" class="voice-btn-small danger cancel-btn" data-target="businessMapLink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cancel</span></button>
+                <button type="button" class="voice-btn-small primary send-btn hidden" data-target="businessMapLink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Send</span></button>
+                <span class="voice-status" id="voiceStatus-businessMapLink"><span class="voice-timer" id="voiceTimer-businessMapLink">00:00</span></span>
+              </div>
             </div>
 
             <div class="field-group">
@@ -674,7 +723,7 @@
             <div class="field-group">
               <label class="field-label" for="businessHours">Business hours <span class="required" aria-hidden="true">*</span></label>
               <div class="input-wrapper">
-                <input type="text" id="businessHours" name="businessHours" required placeholder="e.g Mon-Sat 10am-8pm, Sun closed">
+                <input type="text" id="businessHours" name="businessHours" required placeholder="e.g Mon-Sat 10am-8pm, Sun closed (or 24/7 for online-only)">
                 <button type="button" class="voice-btn" data-target="businessHours" aria-label="Voice input for business hours" disabled>
                   <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
                 </button>
@@ -1070,6 +1119,8 @@
       document.querySelectorAll('input, textarea, select').forEach(el => {
         const element = el;
         element.addEventListener('focus', (e) => {
+          // Radio groups are not voice-input targets and must stay freely switchable
+          if (element.type === 'radio') return;
           // If there's already an active field and it's not this one, release it
           if (AppState.activeField && AppState.activeField !== element.id) {
             releaseActiveField();
@@ -1209,12 +1260,11 @@
         let stepClass = 'progress-step';
         if (step.target === 1) stepClass += ' progress-step-intro';
         if (step.target === 8) stepClass += ' progress-step-submit';
-        if (AppState.errorSections.has(step.target)) {
-          stepClass += ' error';
-        } else if (AppState.completedSections.has(step.target)) {
-          stepClass += ' completed';
-        } else if (step.target === AppState.currentSection) {
+        if (step.target === AppState.currentSection) {
           stepClass += ' current';
+        }
+        if (AppState.completedSections.has(step.target)) {
+          stepClass += ' completed';
         } else if (AppState.visitedSections.has(step.target)) {
           stepClass += ' visited';
         }
@@ -1337,17 +1387,37 @@
         const hasMissingRequiredInformation = sectionHasMissingRequiredInformation(sectionNumber);
         const isComplete = hasRequiredFields && !hasMissingRequiredInformation;
         const hasBeenVisited = AppState.visitedSections.has(sectionNumber);
+        const isCurrentSection = sectionNumber === AppState.currentSection;
 
-        if (isComplete && hasBeenVisited) {
-          AppState.completedSections.add(sectionNumber);
-          AppState.errorSections.delete(sectionNumber);
-        } else {
-          AppState.completedSections.delete(sectionNumber);
-          if (AppState.submissionAttempted && hasMissingRequiredInformation) {
-            AppState.errorSections.add(sectionNumber);
+        // Sections without mandatory fields: 4 (Existing Online Presence), 6 (Licences), 7 (Something Extra)
+        // These should show a tick once visited AND the user has navigated away (clicked Next)
+        const isSectionWithoutMandatoryFields = [4, 6, 7].includes(sectionNumber);
+
+        if (hasRequiredFields) {
+          // Sections with mandatory fields: tick only when all mandatory fields are complete AND visited
+          if (isComplete && hasBeenVisited) {
+            AppState.completedSections.add(sectionNumber);
+            AppState.errorSections.delete(sectionNumber);
           } else {
+            AppState.completedSections.delete(sectionNumber);
+            if (AppState.submissionAttempted && hasMissingRequiredInformation) {
+              AppState.errorSections.add(sectionNumber);
+            } else {
+              AppState.errorSections.delete(sectionNumber);
+            }
+          }
+        } else if (isSectionWithoutMandatoryFields) {
+          // Sections without mandatory fields: tick when visited AND not current (user clicked Next to leave)
+          if (hasBeenVisited && !isCurrentSection) {
+            AppState.completedSections.add(sectionNumber);
+            AppState.errorSections.delete(sectionNumber);
+          } else {
+            AppState.completedSections.delete(sectionNumber);
             AppState.errorSections.delete(sectionNumber);
           }
+        } else {
+          AppState.completedSections.delete(sectionNumber);
+          AppState.errorSections.delete(sectionNumber);
         }
       }
     }
@@ -2091,9 +2161,9 @@
       AppState.activeField = fieldName;
       AppState.activeFieldReleased = false;
 
-      // Disable all other editable fields
+      // Disable all other editable fields (except radio buttons - they need to stay enabled for group selection)
       document.querySelectorAll('input, textarea, select').forEach(el => {
-        if (el.id !== fieldName && !el.disabled) {
+        if (el.id !== fieldName && !el.disabled && el.type !== 'radio') {
           el.dataset.wasEnabled = 'true';
           el.disabled = true;
           el.style.opacity = '0.5';
@@ -3020,6 +3090,9 @@
         });
         document.querySelectorAll('input[name="submittedBy"]').forEach(radio => {
           radio.checked = radio.value === AppState.submittedBy;
+        });
+        document.querySelectorAll('input[name="businessPresence"]').forEach(radio => {
+          radio.checked = radio.value === AppState.formData.businessPresence;
         });
         if (typeof AppState.formData.submissionAcknowledgement === 'boolean') {
           submissionAcknowledgement.checked = AppState.formData.submissionAcknowledgement;
