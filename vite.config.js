@@ -273,10 +273,17 @@ export default defineConfig(({ mode }) => {
       name: 'local-gemini-transcription',
       transformIndexHtml(html, context) {
         const requestPath = new URL(context.originalUrl || context.path, 'http://localhost').pathname;
-        if (!context.server || requestPath !== '/success') return html;
+        if (!context.server) return html;
+        const previewFlags = {
+          '/success': 'window.__ONFORM_SUCCESS_PREVIEW__ = true;',
+          '/failure-with-id': "window.__ONFORM_FAILURE_PREVIEW__ = { type: 'with-id' };",
+          '/failure': "window.__ONFORM_FAILURE_PREVIEW__ = { type: 'without-id' };"
+        };
+        const previewFlag = previewFlags[requestPath];
+        if (!previewFlag) return html;
         return html.replace(
           '<head>',
-          '<head>\n  <script>window.__ONFORM_SUCCESS_PREVIEW__ = true;</script>'
+          `<head>\n  <script>${previewFlag}</script>`
         );
       },
       configureServer(server) {

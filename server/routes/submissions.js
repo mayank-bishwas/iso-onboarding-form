@@ -66,6 +66,7 @@ function createSubmissionsRouter() {
   const router = express.Router();
 
   router.post('/', async (req, res) => {
+    let persistedMerchantId = null;
     try {
       const validationResult = validateSubmission(req.body);
 
@@ -108,6 +109,7 @@ function createSubmissionsRouter() {
 
       if (foundExisting) {
         merchantId = foundExisting;
+        persistedMerchantId = foundExisting;
       } else {
         // Generate new Merchant ID with N=1, check for collision, increment N if needed
         let n = 1;
@@ -188,6 +190,12 @@ function createSubmissionsRouter() {
       console.error('Submission error:', error);
       return res.status(500).json({
         success: false,
+        ...(persistedMerchantId ? {
+          data: {
+            merchantId: persistedMerchantId,
+            merchantIdPersisted: true
+          }
+        } : {}),
         error: {
           code: 'INTERNAL_ERROR',
           message: 'An unexpected error occurred while processing the submission.'
