@@ -2935,7 +2935,7 @@
       submissionTitle.textContent = 'Application Submitted!';
       submissionMessage.textContent = 'Thank you for completing the iSellOnline merchant onboarding form.';
       submissionDetails.innerHTML = `
-        <p><strong>Submission ID:</strong> ${result.id}</p>
+        <p><strong>Submission ID:</strong> ${result.data.submissionId}</p>
         <p><strong>Status:</strong> New</p>
         <p>Our team will review your application and contact you at the email provided.</p>
       `;
@@ -3029,7 +3029,8 @@
     function saveDraft() {
       const draft = {
         formData: AppState.formData,
-        uploadedFiles: AppState.uploadedFiles,
+        // Exclude uploadedFiles (image data) from draft storage
+        // Keep other metadata like voiceStates, visitedSections, counts
         voiceRecordings: {}, // Don't persist audio blobs
         voiceStates: AppState.voiceStates,
         currentSection: AppState.currentSection,
@@ -3045,11 +3046,11 @@
         status?.classList.add('hidden');
         return true;
       } catch (e) {
+        // Silently fail - do not display any error notification
         console.error('Failed to save draft:', e);
         const status = document.getElementById('draftSaveStatus');
         if (status) {
-          status.textContent = `Your latest changes could not be saved in this browser: ${e.message || 'storage is unavailable'}.`;
-          status.classList.remove('hidden');
+          status.classList.add('hidden');
         }
         return false;
       }
@@ -3063,7 +3064,8 @@
 
         // Restore form data
         AppState.formData = draft.formData || {};
-        AppState.uploadedFiles = draft.uploadedFiles || {};
+        // Do not restore uploadedFiles (images are excluded from drafts)
+        AppState.uploadedFiles = {};
         AppState.voiceStates = draft.voiceStates || {};
         AppState.productServiceCount = draft.productServiceCount || 0;
         AppState.licenceCount = draft.licenceCount || 0;

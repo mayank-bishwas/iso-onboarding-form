@@ -4,13 +4,15 @@ const express = require('express');
 
 const { validateSubmission } = require('../validators/submission');
 const { getSql } = require('../../db');
+const { toBase36, normalizeBusinessName, normalizeBusinessLocation, generateMerchantId } = require('../utils/id-generator');
+const { mimeTypeToFileType } = require('../utils/file-type');
 
 /**
  * Submissions endpoint router.
  *
  * POST /api/submissions - validates the incoming submission payload,
- * persists to Neon (merchants + submissions + submission_files), and
- * returns a consistent response.
+ * persists to Neon (submissions + submission_files), and
+ * returns a consistent response with text identifiers.
  */
 function createSubmissionsRouter() {
   const router = express.Router();
@@ -32,88 +34,99 @@ function createSubmissionsRouter() {
       const sql = getSql();
       const payload = validationResult.data;
 
-      const { fullName, email } = payload;
+      const { businessName, businessLocation } = payload;
 
-      const existingMerchant = await sql`SELECT * FROM merchants WHERE email = ${email} LIMIT 1`;
-
+      // Generate Merchant ID (reuse if same normalized name + location already exists)
       let merchantId;
+      const normalizedName = normalizeBusinessName(businessName);
+      const normalizedLocation = normalizeBusinessLocation(businessLocation);
 
-      if (existingMerchant && existingMerchant.length > 0) {
-        merchantId = existingMerchant[0].id;
-      } else {
-        const merchantNumber = `MHT-${Date.now().toString(36).substring(2, 8)}`;
-        const result = await sql`
-          INSERT INTO merchants (
-            merchant_number, full_name, email, personal_email, personal_phone,
-            business_name, business_email, business_whatsapp, other_contact, business_location,
-            service_areas, business_hours, business_phone, website, social_media, marketplaces, story, colour_preference, favourite_brands, reference_website, created_at, updated_at
-          )
-          VALUES (
-            ${merchantNumber}, ${fullName}, ${email}, ${payload.personalEmail || null}, ${payload.personalPhone || null},
-            ${payload.businessName || fullName}, ${payload.businessEmail || null}, ${payload.businessWhatsApp || null}, ${payload.otherContact || null}, ${payload.businessLocation || null},
-            ${payload.serviceAreas || null}, ${payload.businessHours || null}, ${payload.businessPhone || null}, ${payload.website || null}, ${payload.socialMedia || null}, ${payload.marketplaces || null}, ${payload.story || null}, ${payload.colourPreference || null}, ${payload.favouriteBrands || null}, ${payload.referenceWebsite || null}, NOW(), NOW()
-          )
-          RETURNING id
-        `;
-        merchantId = result[0].id;
+      // Look for existing merchant ID matching normalized name + location
+      // Merchant ID format: [N][normalized_name][DDMMYY], so search for name pattern anywhere in the ID
+      const existingRows = await sql`
+        SELECT merchant_id, business_location FROM submissions
+        WHERE merchant_id LIKE ${'%' + normalizedName + '%'}
+        LIMIT 100
+      `;
+
+      let foundExisting = null;
+      for (const row of existingRows) {
+        const rowLocation = row.business_location || '';
+        if (normalizeBusinessLocation(rowLocation) === normalizedLocation) {
+          foundExisting = row.merchant_id;
+          break;
+        }
       }
+
+      if (foundExisting) {
+        merchantId = foundExisting;
+      } else {
+        // Generate new Merchant ID with N=1, check for collision, increment N if needed
+        let n = 1;
+        let collisionExists = true;
+        while (collisionExists) {
+          merchantId = generateMerchantId(businessName, new Date().toISOString(), n);
+          const collisionRows = await sql`
+            SELECT 1 FROM submissions WHERE merchant_id = ${merchantId} LIMIT 1
+          `;
+          collisionExists = collisionRows.length > 0;
+          if (collisionExists) {
+            n++;
+          }
+        }
+      }
+
+      // Generate Submission ID atomically using PostgreSQL sequence
+      const seqResult = await sql`SELECT nextval('submission_id_seq')`;
+      const seqValue = seqResult[0].nextval;
+      const submissionId = 'A' + toBase36(seqValue);
 
       const productsServices = payload.productsServices || [];
       const licences = payload.licences || [];
       const uploadedFiles = payload.submissionFiles || [];
 
-      const submissionNumber = `SUB-${Date.now().toString(36).substring(2, 8)}`;
       const insertedSubmission = await sql`
         INSERT INTO submissions (
-          submission_number, merchant_id, form_data, products_services,
-          licences, uploaded_files, acknowledgement_accepted, review_status, submitted_at, created_at
+          submission_id, merchant_id, contact_email, full_name, personal_email, personal_phone,
+          owner_photo_1, owner_photo_2,
+          business_name, business_about, business_presence, business_location, business_map_link,
+          service_areas, business_hours, business_phone, business_email, business_whatsapp,
+          other_contact, business_photo_1, business_photo_2, business_photo_3, business_photo_4,
+          website, social_media, marketplaces, products_services, licences, story, colour_preference,
+          favourite_brands, reference_website, extra_photo_1, extra_photo_2, extra_photo_3, extra_photo_4,
+          submitted_by, submitted_at
         )
         VALUES (
-          ${submissionNumber}, ${merchantId},
-          ${JSON.stringify({
-            fullName: payload.fullName,
-            email: payload.email,
-            submitted_by: payload.submitted_by,
-            personalEmail: payload.personalEmail || null,
-            personalPhone: payload.personalPhone || null,
-            businessName: payload.businessName || null,
-            businessEmail: payload.businessEmail || null,
-            businessWhatsApp: payload.businessWhatsApp || null,
-            otherContact: payload.otherContact || null,
-            businessLocation: payload.businessLocation || null,
-            serviceAreas: payload.serviceAreas || null,
-            businessHours: payload.businessHours || null,
-            businessPhone: payload.businessPhone || null,
-            website: payload.website || null,
-            socialMedia: payload.socialMedia || null,
-            marketplaces: payload.marketplaces || null,
-            story: payload.story || null,
-            colourPreference: payload.colourPreference || null,
-            favouriteBrands: payload.favouriteBrands || null,
-            referenceWebsite: payload.referenceWebsite || null
-          })}::jsonb,
-          ${JSON.stringify(productsServices)}::jsonb,
-          ${JSON.stringify(licences)}::jsonb,
-          ${JSON.stringify(uploadedFiles)}::jsonb,
-          ${payload.acknowledgementAccepted || false},
-          'New', NOW(), NOW()
+          ${submissionId}, ${merchantId}, ${payload.email}, ${payload.fullName}, ${payload.personalEmail || null}, ${payload.personalPhone || null},
+          ${payload.ownerPhoto1 || null}, ${payload.ownerPhoto2 || null},
+          ${payload.businessName || null}, ${payload.businessAbout || null}, ${payload.businessPresence || null}, ${payload.businessLocation || null}, ${payload.businessMapLink || null},
+          ${payload.serviceAreas || null}, ${payload.businessHours || null}, ${payload.businessPhone || null}, ${payload.businessEmail || null}, ${payload.businessWhatsApp || null},
+          ${payload.otherContact || null}, ${payload.businessPhoto1 || null}, ${payload.businessPhoto2 || null}, ${payload.businessPhoto3 || null}, ${payload.businessPhoto4 || null},
+          ${payload.website || null}, ${payload.socialMedia || null}, ${payload.marketplaces || null}, ${JSON.stringify(productsServices)}::jsonb,
+          ${JSON.stringify(licences)}::jsonb, ${payload.story || null}, ${payload.colourPreference || null}, ${payload.favouriteBrands || null}, ${payload.referenceWebsite || null},
+          ${payload.extraPhoto1 || null}, ${payload.extraPhoto2 || null}, ${payload.extraPhoto3 || null}, ${payload.extraPhoto4 || null},
+          ${payload.submittedBy || 'business_owner_or_representative'}, NOW()
         )
-        RETURNING id
+        RETURNING submission_id
       `;
 
-      const submissionId = insertedSubmission[0].id;
-
+      // Insert uploaded files into submission_files
       for (const f of uploadedFiles) {
+        const fieldName = f.field_name || f.fieldName || 'unknown';
+        const storageUrl = f.storageUrl || f.url || null;
+        const originalName = f.originalName || f.original_name || f.name || 'unknown';
+        const fileType = f.fileType || mimeTypeToFileType(f.mimeType) || 'document';
+        const sizeBytes = f.sizeBytes || f.size_bytes || f.size || 0;
+        const storageKey = f.storageKey || f.path || `${submissionId}/${fieldName}`;
+
         await sql`
           INSERT INTO submission_files (
-            submission_id, field_name, original_name, storage_key, storage_url,
-            mime_type, size_bytes, kind, compressed, created_at
+            submission_id, merchant_id, field_name, storage_url, original_name, file_type, size_bytes,
+            storage_key, uploaded_at
           )
           VALUES (
-            ${submissionId}, ${f.field_name || 'unknown'}, ${f.original_name || f.name || 'unknown'},
-            ${f.storage_key || `${submissionId}/${f.field_name || 'unknown'}`},
-            ${f.storage_url || null}, ${f.mime_type || null}, ${f.size_bytes || 0},
-            ${f.kind || 'document'}, ${f.compressed || false}, NOW()
+            ${submissionId}, ${merchantId}, ${fieldName}, ${storageUrl}, ${originalName},
+            ${fileType}, ${sizeBytes}, ${storageKey}, NOW()
           )
         `;
       }
@@ -123,9 +136,8 @@ function createSubmissionsRouter() {
         data: {
           submissionId,
           merchantId,
-          submissionNumber,
-          acknowledgementAccepted: payload.acknowledgementAccepted,
-          submittedAt: payload.submittedAt
+          acknowledgementAccepted: payload.acknowledgementAccepted === true,
+          submittedAt: payload.submittedAt || new Date().toISOString()
         },
         message: 'Submission received, validated, and persisted to Neon.'
       });

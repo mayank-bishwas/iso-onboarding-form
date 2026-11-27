@@ -2,6 +2,7 @@
 
 const express = require('express');
 const { createStorageClient, getStorageBucket } = require('../../storage');
+const { mimeTypeToFileType } = require('../utils/file-type');
 const { getSql } = require('../../db');
 
 /**
@@ -47,14 +48,21 @@ function createUploadsRouter() {
       let dbSubmissionId = submissionId;
       if (submissionId) {
         const sql = getSql();
+        // Derive file_type label from MIME type (e.g., image/jpeg -> JPEG)
+        const fileType = mimeTypeToFileType(mimeType);
+        // Derive merchant_id from submissions table
+        const rows = await sql`
+          SELECT merchant_id FROM submissions WHERE submission_id = ${submissionId} LIMIT 1
+        `;
+        const merchantId = rows[0]?.merchant_id || null;
         await sql`
           INSERT INTO submission_files (
-            submission_id, field_name, original_name, storage_key, storage_url,
-            mime_type, size_bytes, kind, compressed, created_at
+            submission_id, merchant_id, field_name, storage_url, original_name,
+            file_type, size_bytes, storage_key, uploaded_at
           )
           VALUES (
-            ${submissionId}, ${fieldName}, ${fileName}, ${storageKey}, ${storageUrl},
-            ${mimeType || null}, ${buffer.length}, ${mimeType && mimeType.startsWith('image/') ? 'image' : 'document'}, false, NOW()
+            ${submissionId}, ${merchantId}, ${fieldName}, ${storageUrl}, ${fileName},
+            ${fileType}, ${buffer.length}, ${storageKey}, NOW()
           )
         `;
       }
