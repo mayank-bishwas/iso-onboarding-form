@@ -1,12 +1,15 @@
 'use strict';
 
 const express = require('express');
-const { createStorageClient, getStorageBucket } = require('../../storage');
+const { createStorageClient, getStorageBucket, buildPublicStorageUrl } = require('../../storage');
 const { PutObjectCommand } = require('@aws-sdk/client-s3');
 const { validateSubmission } = require('../validators/submission');
 const { getSql } = require('../../db');
 const { toBase36, normalizeBusinessName, normalizeBusinessLocation, generateMerchantId } = require('../utils/id-generator');
 const { mimeTypeToFileType } = require('../utils/file-type');
+const {
+  synchronizeSubmissionToGoogleSheets
+} = require('../services/google-sheets-sync');
 
 function getOwnerPhotoUrls(uploadedFiles) {
   const ownerPhotos = Array.isArray(uploadedFiles)
@@ -102,7 +105,11 @@ async function uploadFileToStorage(client, bucket, merchantId, fieldName, file) 
     ContentType: file.mimeType || file.type || 'application/octet-stream'
   }));
 
-  const storageUrl = `https://${bucket}.${new URL(process.env.ISO_ONBOARDING_STORAGE_ENDPOINT).hostname}/${storageKey}`;
+  const storageUrl = buildPublicStorageUrl(
+    process.env.ISO_ONBOARDING_STORAGE_ENDPOINT,
+    bucket,
+    storageKey
+  );
   const fileType = mimeTypeToFileType(file.mimeType || file.type) || 'document';
 
   return {
@@ -122,7 +129,11 @@ async function uploadFileToStorage(client, bucket, merchantId, fieldName, file) 
  * uploads files to object storage, persists to Neon (submissions + submission_files),
  * and returns a consistent response with text identifiers.
  */
-function createSubmissionsRouter() {
+function createSubmissionsRouter({
+  synchronizeSubmission = synchronizeSubmissionToGoogleSheets,
+  storageClientFactory = createStorageClient,
+  storageBucketProvider = getStorageBucket
+} = {}) {
   const router = express.Router();
 
   router.post('/', async (req, res) => {
@@ -173,8 +184,8 @@ function createSubmissionsRouter() {
       const uploadedFiles = payload.submissionFiles || {};
 
       // Upload all files to object storage first
-      const storageClient = createStorageClient();
-      const bucket = getStorageBucket();
+      const storageClient = storageClientFactory();
+      const bucket = storageBucketProvider();
 
       const fileRecords = [];
       const photoUrls = {
@@ -259,6 +270,38 @@ function createSubmissionsRouter() {
         ]);
 
         persistedMerchantId = merchantId;
+
+        try {
+          const persistedSubmissions = await sql`
+            SELECT * FROM submissions WHERE submission_id = ${submissionId} LIMIT 1
+          `;
+          const persistedFiles = await sql`
+            SELECT * FROM submission_files
+            WHERE submission_id = ${submissionId}
+            ORDER BY id
+          `;
+
+          if (!persistedSubmissions.length) {
+            throw new Error('Committed submission could not be reloaded for synchronization.');
+          }
+
+          const syncResult = await synchronizeSubmission({
+            submission: persistedSubmissions[0],
+            files: persistedFiles
+          });
+          if (!syncResult?.success) {
+            console.error('Google Sheets synchronization was incomplete after Neon persistence:', {
+              failedOperations: syncResult?.failures?.map(failure => ({
+                operation: failure.operation,
+                errorName: failure.errorName || 'Error'
+              })) || [{ operation: 'unknown', errorName: 'Error' }]
+            });
+          }
+        } catch (syncError) {
+          console.error('Google Sheets synchronization failed after Neon persistence:', {
+            errorName: syncError?.name || 'Error'
+          });
+        }
 
         return res.status(201).json({
           success: true,

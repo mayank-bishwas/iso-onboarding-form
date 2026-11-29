@@ -1,7 +1,7 @@
 'use strict';
 
 const express = require('express');
-const { createStorageClient, getStorageBucket } = require('../../storage');
+const { createStorageClient, getStorageBucket, buildPublicStorageUrl } = require('../../storage');
 const { mimeTypeToFileType } = require('../utils/file-type');
 const { getSql } = require('../../db');
 
@@ -43,7 +43,11 @@ function createUploadsRouter() {
         ContentType: mimeType || 'application/octet-stream'
       }));
 
-      const storageUrl = `https://${bucket}.${new URL(process.env.ISO_ONBOARDING_STORAGE_ENDPOINT).hostname}/${storageKey}`;
+      const storageUrl = buildPublicStorageUrl(
+        process.env.ISO_ONBOARDING_STORAGE_ENDPOINT,
+        bucket,
+        storageKey
+      );
 
       let dbSubmissionId = submissionId;
       if (submissionId) {

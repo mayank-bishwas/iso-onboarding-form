@@ -55,4 +55,21 @@ function getStorageBucket() {
   return getStorageSettings().bucket;
 }
 
-module.exports = { createStorageClient, getStorageBucket };
+function buildPublicStorageUrl(endpoint, bucket, storageKey) {
+  const endpointUrl = new URL(endpoint);
+  if (endpointUrl.protocol !== 'https:') {
+    throw new Error('Public storage endpoint must use HTTPS.');
+  }
+  if (endpointUrl.username || endpointUrl.password || endpointUrl.search || endpointUrl.hash) {
+    throw new Error('Public storage endpoint must not contain credentials, query, or fragment.');
+  }
+
+  const basePath = endpointUrl.pathname.replace(/\/+$/, '');
+  const encodePathSegment = segment => encodeURIComponent(segment)
+    .replace(/[!'()*]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`);
+  const encodedKey = storageKey.split('/').map(encodePathSegment).join('/');
+
+  return `${endpointUrl.origin}${basePath}/${encodePathSegment(bucket)}/${encodedKey}`;
+}
+
+module.exports = { createStorageClient, getStorageBucket, buildPublicStorageUrl };

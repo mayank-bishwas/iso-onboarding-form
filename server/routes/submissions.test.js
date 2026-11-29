@@ -4,6 +4,20 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const { getOwnerPhotoUrls, flattenUploadedFiles, mapFieldNameToFolder } = require('./submissions');
 const { validateSubmission } = require('../validators/submission');
+const { buildPublicStorageUrl } = require('../../storage');
+
+test('builds a path-style public URL and encodes each object key segment', () => {
+  const url = buildPublicStorageUrl(
+    'https://storage.example.test',
+    'onboarding-assets',
+    'M123/ownerPhotos/Satoshi & Co #1 (front).jpg'
+  );
+
+  assert.equal(
+    url,
+    'https://storage.example.test/onboarding-assets/M123/ownerPhotos/Satoshi%20%26%20Co%20%231%20%28front%29.jpg'
+  );
+});
 
 test('maps successful owner photo URLs by upload slot order', () => {
   const uploadedFiles = {
