@@ -20,7 +20,7 @@ db.getSql = () => sql;
 
 const { createSubmissionsRouter } = require('./submissions');
 
-test('only confirms a previously persisted Merchant ID when submission saving fails', async () => {
+test('reports generated Merchant ID as not persisted when submission transaction fails', async () => {
   const app = express();
   app.use(express.json());
   app.use('/api/submissions', createSubmissionsRouter());
@@ -43,33 +43,18 @@ test('only confirms a previously persisted Merchant ID when submission saving fa
 
   try {
     const endpoint = `http://127.0.0.1:${server.address().port}/api/submissions`;
-    existingRows = [{
-      merchant_id: '1TESTBUSINE281126',
-      business_location: payload.businessLocation
-    }];
-    const existingIdResponse = await fetch(endpoint, {
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
-    const existingIdBody = await existingIdResponse.json();
+    const body = await response.json();
 
-    assert.equal(existingIdResponse.status, 500);
-    assert.deepEqual(existingIdBody.data, {
-      merchantId: '1TESTBUSINE281126',
-      merchantIdPersisted: true
+    assert.equal(response.status, 500);
+    assert.deepEqual(body.data, {
+      merchantIdPersisted: false
     });
-
-    existingRows = [];
-    const generatedIdResponse = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const generatedIdBody = await generatedIdResponse.json();
-
-    assert.equal(generatedIdResponse.status, 500);
-    assert.equal(Object.hasOwn(generatedIdBody, 'data'), false);
+    assert.equal(body.error.code, 'INTERNAL_ERROR');
   } finally {
     console.error = originalConsoleError;
     await new Promise((resolve, reject) => {

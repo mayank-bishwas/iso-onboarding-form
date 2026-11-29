@@ -1,7 +1,8 @@
 'use strict';
 
 const express = require('express');
-
+const { createStorageClient, getStorageBucket } = require('../../storage');
+const { PutObjectCommand } = require('@aws-sdk/client-s3');
 const { validateSubmission } = require('../validators/submission');
 const { getSql } = require('../../db');
 const { toBase36, normalizeBusinessName, normalizeBusinessLocation, generateMerchantId } = require('../utils/id-generator');
@@ -26,14 +27,18 @@ function flattenUploadedFiles(uploadedFiles) {
   if (Array.isArray(uploadedFiles)) {
     return uploadedFiles
       .filter(file => file && !file.error)
-      .map(file => ({
-        fieldName: file.field_name || file.fieldName || 'unknown',
-        storageUrl: file.storageUrl || file.url || null,
-        originalName: file.originalName || file.original_name || file.name || 'unknown',
-        fileType: file.fileType || mimeTypeToFileType(file.mimeType) || 'document',
-        sizeBytes: file.sizeBytes ?? file.size_bytes ?? file.size ?? 0,
-        storageKey: file.storageKey || file.path || null
-      }))
+      .map(file => {
+        const mimeType = file.mimeType || file.type || 'application/octet-stream';
+        return {
+          fieldName: file.field_name || file.fieldName || 'unknown',
+          mimeType,
+          storageUrl: file.storageUrl || file.url || null,
+          originalName: file.originalName || file.original_name || file.name || 'unknown',
+          fileType: file.fileType || mimeTypeToFileType(mimeType) || 'document',
+          sizeBytes: file.sizeBytes ?? file.size_bytes ?? file.size ?? 0,
+          storageKey: file.storageKey || file.path || null
+        };
+      })
       .filter(file => file.storageUrl && file.storageKey);
   }
 
@@ -43,24 +48,79 @@ function flattenUploadedFiles(uploadedFiles) {
     if (!Array.isArray(files)) return [];
     return files
       .filter(file => file && !file.error)
-      .map(file => ({
-        fieldName,
-        storageUrl: file.storageUrl || file.url || null,
-        originalName: file.originalName || file.original_name || file.name || 'unknown',
-        fileType: file.fileType || mimeTypeToFileType(file.mimeType) || 'document',
-        sizeBytes: file.sizeBytes ?? file.size_bytes ?? file.size ?? 0,
-        storageKey: file.storageKey || file.path || null
-      }))
+      .map(file => {
+        const mimeType = file.mimeType || file.type || 'application/octet-stream';
+        return {
+          fieldName,
+          mimeType,
+          storageUrl: file.storageUrl || file.url || null,
+          originalName: file.originalName || file.original_name || file.name || 'unknown',
+          fileType: file.fileType || mimeTypeToFileType(mimeType) || 'document',
+          sizeBytes: file.sizeBytes ?? file.size_bytes ?? file.size ?? 0,
+          storageKey: file.storageKey || file.path || null
+        };
+      })
       .filter(file => file.storageUrl && file.storageKey);
   });
+}
+
+/**
+ * Mapping of frontend field names to storage folder names.
+ * Frontend uses zero-based ps_images_N and lic_attachment_N; backend stores
+ * under product1Photos..product9Photos and licence1Attachments..licence9Attachments.
+ */
+function mapFieldNameToFolder(fieldName) {
+  if (fieldName === 'ownerPhotos') return 'ownerPhotos';
+  if (fieldName === 'businessPhotos') return 'businessPhotos';
+  if (fieldName === 'extraPhotos') return 'extraPhotos';
+  if (fieldName.startsWith('ps_images_')) {
+    const idx = Number(fieldName.replace('ps_images_', ''));
+    return `product${idx + 1}Photos`;
+  }
+  if (fieldName.startsWith('lic_attachment_')) {
+    const idx = Number(fieldName.replace('lic_attachment_', ''));
+    return `licence${idx + 1}Attachments`;
+  }
+  return fieldName;
+}
+
+/**
+ * Upload a single file buffer to Neon Object Storage.
+ * Storage key: {merchantId}/{fieldName}/{originalFilename}
+ * Returns { storageKey, storageUrl, mimeType, sizeBytes, fileType }.
+ */
+async function uploadFileToStorage(client, bucket, merchantId, fieldName, file) {
+  const folderName = mapFieldNameToFolder(fieldName);
+  const originalName = file.originalName || file.name || 'file';
+  const storageKey = `${merchantId}/${folderName}/${originalName}`;
+  const buffer = Buffer.from(file.data.split(',')[1], 'base64');
+
+  await client.send(new PutObjectCommand({
+    Bucket: bucket,
+    Key: storageKey,
+    Body: buffer,
+    ContentType: file.mimeType || file.type || 'application/octet-stream'
+  }));
+
+  const storageUrl = `https://${bucket}.${new URL(process.env.ISO_ONBOARDING_STORAGE_ENDPOINT).hostname}/${storageKey}`;
+  const fileType = mimeTypeToFileType(file.mimeType || file.type) || 'document';
+
+  return {
+    storageKey,
+    storageUrl,
+    mimeType: file.mimeType || file.type || null,
+    sizeBytes: buffer.length,
+    fileType,
+    folderName
+  };
 }
 
 /**
  * Submissions endpoint router.
  *
  * POST /api/submissions - validates the incoming submission payload,
- * persists to Neon (submissions + submission_files), and
- * returns a consistent response with text identifiers.
+ * uploads files to object storage, persists to Neon (submissions + submission_files),
+ * and returns a consistent response with text identifiers.
  */
 function createSubmissionsRouter() {
   const router = express.Router();
@@ -85,44 +145,23 @@ function createSubmissionsRouter() {
 
       const { businessName, businessLocation } = payload;
 
-      // Generate Merchant ID (reuse if same normalized name + location already exists)
-      let merchantId;
+      // Generate Merchant ID (new for every submission, no reuse based on name/location)
       const normalizedName = normalizeBusinessName(businessName);
-      const normalizedLocation = normalizeBusinessLocation(businessLocation);
+      const normalizedLocation = businessLocation
+        ? normalizeBusinessLocation(businessLocation)
+        : '';
 
-      // Look for existing merchant ID matching normalized name + location
-      // Merchant ID format: [N][normalized_name][DDMMYY], so search for name pattern anywhere in the ID
-      const existingRows = await sql`
-        SELECT merchant_id, business_location FROM submissions
-        WHERE merchant_id LIKE ${'%' + normalizedName + '%'}
-        LIMIT 100
-      `;
-
-      let foundExisting = null;
-      for (const row of existingRows) {
-        const rowLocation = row.business_location || '';
-        if (normalizeBusinessLocation(rowLocation) === normalizedLocation) {
-          foundExisting = row.merchant_id;
-          break;
-        }
-      }
-
-      if (foundExisting) {
-        merchantId = foundExisting;
-        persistedMerchantId = foundExisting;
-      } else {
-        // Generate new Merchant ID with N=1, check for collision, increment N if needed
-        let n = 1;
-        let collisionExists = true;
-        while (collisionExists) {
-          merchantId = generateMerchantId(businessName, new Date().toISOString(), n);
-          const collisionRows = await sql`
-            SELECT 1 FROM submissions WHERE merchant_id = ${merchantId} LIMIT 1
-          `;
-          collisionExists = collisionRows.length > 0;
-          if (collisionExists) {
-            n++;
-          }
+      let merchantId;
+      let n = 1;
+      let collisionExists = true;
+      while (collisionExists) {
+        merchantId = generateMerchantId(businessName, new Date().toISOString(), n);
+        const collisionRows = await sql`
+          SELECT 1 FROM submissions WHERE merchant_id = ${merchantId} LIMIT 1
+        `;
+        collisionExists = collisionRows.length > 0;
+        if (collisionExists) {
+          n++;
         }
       }
 
@@ -131,61 +170,109 @@ function createSubmissionsRouter() {
       const seqValue = seqResult[0].nextval;
       const submissionId = 'A' + toBase36(seqValue);
 
-      const productsServices = payload.productsServices || [];
-      const licences = payload.licences || [];
-      const uploadedFiles = payload.submissionFiles || [];
-      const [ownerPhoto1, ownerPhoto2] = getOwnerPhotoUrls(uploadedFiles);
-      const fileRecords = flattenUploadedFiles(uploadedFiles);
+      const uploadedFiles = payload.submissionFiles || {};
 
-      const submissionInsert = sql`
-        INSERT INTO submissions (
-          submission_id, merchant_id, contact_email, full_name, personal_email, personal_phone,
-          owner_photo_1, owner_photo_2,
-          business_name, business_about, business_presence, business_location, business_map_link,
-          service_areas, business_hours, business_phone, business_email, business_whatsapp,
-          other_contact, business_photo_1, business_photo_2, business_photo_3, business_photo_4,
-          website, social_media, marketplaces, products_services, licences, story, colour_preference,
-          favourite_brands, reference_website, extra_photo_1, extra_photo_2, extra_photo_3, extra_photo_4,
-          submitted_by, submitted_at
-        )
-        VALUES (
-          ${submissionId}, ${merchantId}, ${payload.email}, ${payload.fullName}, ${payload.personalEmail || null}, ${payload.personalPhone || null},
-          ${ownerPhoto1}, ${ownerPhoto2},
-          ${payload.businessName || null}, ${payload.businessAbout || null}, ${payload.businessPresence || null}, ${payload.businessLocation || null}, ${payload.businessMapLink || null},
-          ${payload.serviceAreas || null}, ${payload.businessHours || null}, ${payload.businessPhone || null}, ${payload.businessEmail || null}, ${payload.businessWhatsApp || null},
-          ${payload.otherContact || null}, ${payload.businessPhoto1 || null}, ${payload.businessPhoto2 || null}, ${payload.businessPhoto3 || null}, ${payload.businessPhoto4 || null},
-          ${payload.website || null}, ${payload.socialMedia || null}, ${payload.marketplaces || null}, ${JSON.stringify(productsServices)}::jsonb,
-          ${JSON.stringify(licences)}::jsonb, ${payload.story || null}, ${payload.colourPreference || null}, ${payload.favouriteBrands || null}, ${payload.referenceWebsite || null},
-          ${payload.extraPhoto1 || null}, ${payload.extraPhoto2 || null}, ${payload.extraPhoto3 || null}, ${payload.extraPhoto4 || null},
-          ${payload.submittedBy || 'business_owner_or_representative'}, NOW()
-        )
-        RETURNING submission_id
-      `;
+      // Upload all files to object storage first
+      const storageClient = createStorageClient();
+      const bucket = getStorageBucket();
 
-      const fileInserts = fileRecords.map(f => sql`
-          INSERT INTO submission_files (
-            submission_id, merchant_id, field_name, storage_url, original_name, file_type, size_bytes,
-            storage_key, uploaded_at
-          )
-          VALUES (
-            ${submissionId}, ${merchantId}, ${f.fieldName}, ${f.storageUrl}, ${f.originalName},
-            ${f.fileType}, ${f.sizeBytes}, ${f.storageKey}, NOW()
-          )
-        `);
+      const fileRecords = [];
+      const photoUrls = {
+        ownerPhotos: [],
+        businessPhotos: [],
+        extraPhotos: []
+      };
 
-      // Neon HTTP transactions keep the submission and all file metadata atomic.
-      await sql.transaction([submissionInsert, ...fileInserts]);
+      try {
+        for (const [fieldName, files] of Object.entries(uploadedFiles)) {
+          if (!Array.isArray(files) || files.length === 0) continue;
 
-      return res.status(201).json({
-        success: true,
-        data: {
-          submissionId,
-          merchantId,
-          acknowledgementAccepted: payload.acknowledgementAccepted === true,
-          submittedAt: payload.submittedAt || new Date().toISOString()
-        },
-        message: 'Submission received, validated, and persisted to Neon.'
-      });
+          for (const file of files) {
+            if (file.error) continue;
+
+            const uploaded = await uploadFileToStorage(storageClient, bucket, merchantId, fieldName, file);
+
+            fileRecords.push({
+              fieldName: uploaded.folderName,
+              storageUrl: uploaded.storageUrl,
+              originalName: file.originalName || file.name,
+              mimeType: uploaded.mimeType || file.mimeType || file.type || 'application/octet-stream',
+              fileType: uploaded.fileType,
+              sizeBytes: uploaded.sizeBytes,
+              storageKey: uploaded.storageKey
+            });
+
+            // Track photo URLs by group for column mapping
+            if (fieldName === 'ownerPhotos') {
+              photoUrls.ownerPhotos.push(uploaded.storageUrl);
+            } else if (fieldName === 'businessPhotos') {
+              photoUrls.businessPhotos.push(uploaded.storageUrl);
+            } else if (fieldName === 'extraPhotos') {
+              photoUrls.extraPhotos.push(uploaded.storageUrl);
+            }
+          }
+        }
+
+        const [ownerPhoto1, ownerPhoto2] = photoUrls.ownerPhotos;
+        const [businessPhoto1, businessPhoto2, businessPhoto3, businessPhoto4] = photoUrls.businessPhotos;
+        const [extraPhoto1, extraPhoto2, extraPhoto3, extraPhoto4] = photoUrls.extraPhotos;
+
+        const productsServices = payload.productsServices || [];
+        const licences = payload.licences || [];
+
+        // Neon HTTP transaction keeps submission and file metadata atomic.
+        await sql.transaction([
+          sql`
+            INSERT INTO submissions (
+              submission_id, merchant_id, contact_email, full_name, personal_email, personal_phone,
+              owner_photo_1, owner_photo_2,
+              business_name, business_about, business_presence, business_location, business_map_link,
+              service_areas, business_hours, business_phone, business_email, business_whatsapp,
+              other_contact, business_photo_1, business_photo_2, business_photo_3, business_photo_4,
+              website, social_media, marketplaces, products_services, licences, story, colour_preference,
+              favourite_brands, reference_website, extra_photo_1, extra_photo_2, extra_photo_3, extra_photo_4,
+              submitted_by, submitted_at
+            )
+            VALUES (
+              ${submissionId}, ${merchantId}, ${payload.email}, ${payload.fullName}, ${payload.personalEmail || null}, ${payload.personalPhone || null},
+              ${ownerPhoto1}, ${ownerPhoto2},
+              ${payload.businessName || null}, ${payload.businessAbout || null}, ${payload.businessPresence || null}, ${payload.businessLocation || null}, ${payload.businessMapLink || null},
+              ${payload.serviceAreas || null}, ${payload.businessHours || null}, ${payload.businessPhone || null}, ${payload.businessEmail || null}, ${payload.businessWhatsApp || null},
+              ${payload.otherContact || null}, ${businessPhoto1 || null}, ${businessPhoto2 || null}, ${businessPhoto3 || null}, ${businessPhoto4 || null},
+              ${payload.website || null}, ${payload.socialMedia || null}, ${payload.marketplaces || null}, ${JSON.stringify(productsServices)}::jsonb,
+              ${JSON.stringify(licences)}::jsonb, ${payload.story || null}, ${payload.colourPreference || null}, ${payload.favouriteBrands || null}, ${payload.referenceWebsite || null},
+              ${extraPhoto1 || null}, ${extraPhoto2 || null}, ${extraPhoto3 || null}, ${extraPhoto4 || null},
+              ${payload.submittedBy || 'business_owner_or_representative'}, NOW()
+            )
+            RETURNING submission_id
+          `,
+          ...fileRecords.map(f => sql`
+            INSERT INTO submission_files (
+              submission_id, merchant_id, field_name, storage_url, original_name, mime_type, file_type, size_bytes,
+              storage_key, uploaded_at
+            )
+            VALUES (
+              ${submissionId}, ${merchantId}, ${f.fieldName}, ${f.storageUrl}, ${f.originalName},
+              ${f.mimeType}, ${f.fileType}, ${f.sizeBytes}, ${f.storageKey}, NOW()
+            )
+          `)
+        ]);
+
+        persistedMerchantId = merchantId;
+
+        return res.status(201).json({
+          success: true,
+          data: {
+            submissionId,
+            merchantId,
+            acknowledgementAccepted: payload.acknowledgementAccepted === true,
+            submittedAt: payload.submittedAt || new Date().toISOString()
+          },
+          message: 'Submission received, validated, and persisted to Neon.'
+        });
+      } finally {
+        storageClient?.destroy();
+      }
     } catch (error) {
       console.error('Submission error:', error);
       return res.status(500).json({
@@ -195,7 +282,11 @@ function createSubmissionsRouter() {
             merchantId: persistedMerchantId,
             merchantIdPersisted: true
           }
-        } : {}),
+        } : {
+          data: {
+            merchantIdPersisted: false
+          }
+        }),
         error: {
           code: 'INTERNAL_ERROR',
           message: 'An unexpected error occurred while processing the submission.'
@@ -210,5 +301,7 @@ function createSubmissionsRouter() {
 module.exports = {
   createSubmissionsRouter,
   getOwnerPhotoUrls,
-  flattenUploadedFiles
+  flattenUploadedFiles,
+  uploadFileToStorage,
+  mapFieldNameToFolder
 };

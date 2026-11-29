@@ -115,6 +115,27 @@ function validateSubmission(body) {
     ? 'isellonline_team'
     : 'business_owner_or_representative';
 
+  // Transform frontend files format to submissionFiles format
+  const transformFiles = (files) => {
+    if (!files || typeof files !== 'object') return {};
+    const transformed = {};
+    for (const [fieldName, fileArray] of Object.entries(files)) {
+      if (!Array.isArray(fileArray)) continue;
+      transformed[fieldName] = fileArray.map(file => ({
+        originalName: file.name,
+        mimeType: file.type,
+        sizeBytes: file.size,
+        data: file.data,
+        lastModified: file.lastModified,
+        slotIndex: file.slotIndex
+      }));
+    }
+    return transformed;
+  };
+
+  const rawFiles = body.submissionFiles || body.uploadedFiles || body.files || {};
+  const submissionFiles = transformFiles(rawFiles);
+
   return {
     success: true,
     data: {
@@ -136,7 +157,7 @@ function validateSubmission(body) {
       submittedAt: body.submittedAt || new Date().toISOString(),
       productsServices: asArray(body.productsServices),
       licences: asArray(body.licences),
-      submissionFiles: body.submissionFiles || body.uploadedFiles || {}
+      submissionFiles
     }
   };
 }

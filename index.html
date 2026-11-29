@@ -2908,11 +2908,7 @@
 
       let submissionSucceeded = false;
       try {
-        // Upload all files first
-        const uploadedFiles = await uploadAllFiles();
-        submissionData.uploadedFiles = uploadedFiles;
-
-        // Submit to backend
+        // Submit directly with files included in payload
         const result = await submitToBackend(submissionData);
 
         // Show success
@@ -2927,63 +2923,6 @@
         if (submissionSucceeded) submitBtn.disabled = true;
         submitBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Submit</span>';
       }
-    }
-
-    async function uploadAllFiles() {
-      const results = {};
-
-      for (const [fieldName, files] of Object.entries(AppState.uploadedFiles)) {
-        if (!files || files.length === 0) continue;
-
-        results[fieldName] = [];
-
-        for (const file of files) {
-          if (file.uploadResult) {
-            results[fieldName].push(file.uploadResult);
-            continue;
-          }
-
-          try {
-            // Convert base64 to blob for upload
-            const base64 = file.data.split(',')[1];
-            const response = await fetch('http://localhost:3010/api/uploads', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                fieldName,
-                fileName: file.name,
-                mimeType: file.type,
-                base64Data: base64
-              })
-            });
-
-            const result = await response.json();
-            if (response.ok && result.success) {
-              const uploadedFile = {
-                originalName: file.name,
-                type: file.type,
-                size: file.size,
-                url: result.data.storageUrl,
-                path: result.data.storageKey,
-                storageKey: result.data.storageKey,
-                storageUrl: result.data.storageUrl,
-                mimeType: result.data.mimeType,
-                sizeBytes: result.data.sizeBytes,
-                kind: result.data.kind
-              };
-              file.uploadResult = uploadedFile;
-              results[fieldName].push(uploadedFile);
-            } else {
-              throw new Error(result.error?.message || 'The upload service rejected the file.');
-            }
-          } catch (error) {
-            console.error(`Failed to upload ${file.name}:`, error);
-            throw new Error(`Could not upload "${file.name}". Please check your connection and try again. ${error.message}`);
-          }
-        }
-      }
-
-      return results;
     }
 
     async function submitToBackend(data) {
