@@ -66,23 +66,47 @@ async function ensureHeaderRow(sheetsClient, spreadsheetId, tabName, sheetId, he
   const currentHeaders = response.data?.values?.[0] || [];
 
   if (currentHeaders.length === 0 || currentHeaders.every(value => !value)) {
+    // First, ensure the sheet has enough columns
+    const sheetMetadata = await sheetsClient.spreadsheets.get({
+      spreadsheetId,
+      ranges: [tabName],
+      fields: 'sheets.properties(sheetId,title,gridProperties(columnCount))'
+    });
+    const sheet = sheetMetadata.data?.sheets?.[0];
+    const currentColumnCount = sheet?.properties?.gridProperties?.columnCount || 0;
+    
+    const requests = [];
+    
+    if (currentColumnCount < headers.length) {
+      requests.push({
+        insertDimension: {
+          range: {
+            sheetId,
+            dimension: 'COLUMNS',
+            startIndex: 0,
+            endIndex: headers.length
+          }
+        }
+      });
+    }
+    
+    requests.push({
+      updateCells: {
+        range: {
+          sheetId,
+          startRowIndex: 0,
+          endRowIndex: 1,
+          startColumnIndex: 0,
+          endColumnIndex: headers.length
+        },
+        rows: [{ values: headers.map(makeStringCell) }],
+        fields: 'userEnteredValue'
+      }
+    });
+
     await sheetsClient.spreadsheets.batchUpdate({
       spreadsheetId,
-      requestBody: {
-        requests: [{
-          updateCells: {
-            range: {
-              sheetId,
-              startRowIndex: 0,
-              endRowIndex: 1,
-              startColumnIndex: 0,
-              endColumnIndex: headers.length
-            },
-            rows: [{ values: headers.map(makeStringCell) }],
-            fields: 'userEnteredValue'
-          }
-        }]
-      }
+      requestBody: { requests }
     });
     return;
   }

@@ -12,6 +12,9 @@
     "reconcile:sheets": "node server/scripts/reconcile-google-sheets.js",
     "test:db": "node scripts/test-db.js",
     "test:storage": "node scripts/test-storage.js",
+    "test:sheets-connection": "node server/scripts/test-google-sheets-connection.js",
+    "test:preflight": "node server/scripts/test-google-sheets-preflight.js",
+    "initialize:sheets-headers": "node server/scripts/initialize-google-sheets-headers.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

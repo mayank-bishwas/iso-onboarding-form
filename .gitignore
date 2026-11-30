@@ -5,3 +5,4 @@ node_modules/
 .env.local
 *.env
 dist/
+google-service-account.json
