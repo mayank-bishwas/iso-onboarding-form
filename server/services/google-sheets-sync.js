@@ -196,10 +196,29 @@ function createReport(fileCount) {
   };
 }
 
+function sanitizeErrorDetails(error) {
+  if (!error) return {};
+  const details = {};
+  if (error.message) details.message = error.message;
+  if (error.code) details.statusCode = error.code;
+  if (error.status) details.httpStatus = error.status;
+  if (error.errors && Array.isArray(error.errors)) {
+    details.googleErrors = error.errors
+      .map(err => ({
+        reason: err.reason,
+        message: err.message,
+        location: err.location
+      }))
+      .filter(err => err.reason || err.message);
+  }
+  return details;
+}
+
 function recordFailure(report, operation, error) {
   report.failures.push({
     operation,
-    errorName: error?.name || 'Error'
+    errorName: error?.name || 'Error',
+    ...sanitizeErrorDetails(error)
   });
 }
 

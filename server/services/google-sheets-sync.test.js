@@ -264,7 +264,7 @@ test('continues syncing other rows after an individual file write fails', async 
   assert.equal(result.success, false);
   assert.equal(result.submissionAction, 'appended');
   assert.deepEqual(result.files, { total: 2, appended: 1, updated: 0, failed: 1 });
-  assert.deepEqual(result.failures, [{ operation: 'files', errorName: 'Error' }]);
+  assert.deepEqual(result.failures, [{ operation: 'files', errorName: 'Error', message: 'Mock file row append failure.' }]);
   const fileRows = mock.tabs.get(settings.filesTab).rows;
   assert.equal(fileRows.length, 2);
   assert.equal(cellValue(fileRows[1][0]), '402');
@@ -278,7 +278,7 @@ test('reports Google API failures without throwing from the sync stage', async (
   });
 
   assert.equal(result.success, false);
-  assert.deepEqual(result.failures, [{ operation: 'spreadsheet', errorName: 'Error' }]);
+  assert.deepEqual(result.failures, [{ operation: 'spreadsheet', errorName: 'Error', message: 'Mock metadata failure.' }]);
   assert.equal(result.files.failed, 1);
 });
 

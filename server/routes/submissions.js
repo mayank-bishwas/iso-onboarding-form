@@ -290,11 +290,15 @@ function createSubmissionsRouter({
             files: persistedFiles
           });
           if (!syncResult?.success) {
+            const failureDetails = syncResult?.failures?.map(failure => ({
+              operation: failure.operation,
+              errorName: failure.errorName || 'Error',
+              ...(failure.statusCode ? { statusCode: failure.statusCode } : {}),
+              ...(failure.httpStatus ? { httpStatus: failure.httpStatus } : {}),
+              ...(failure.message ? { message: failure.message } : {})
+            })) || [{ operation: 'unknown', errorName: 'Error' }];
             console.error('Google Sheets synchronization was incomplete after Neon persistence:', {
-              failedOperations: syncResult?.failures?.map(failure => ({
-                operation: failure.operation,
-                errorName: failure.errorName || 'Error'
-              })) || [{ operation: 'unknown', errorName: 'Error' }]
+              failedOperations: failureDetails
             });
           }
         } catch (syncError) {
@@ -317,7 +321,11 @@ function createSubmissionsRouter({
         storageClient?.destroy();
       }
     } catch (error) {
-      console.error('Submission error:', error);
+      console.error('Submission error:', {
+        errorName: error?.name || 'Error',
+        ...(error?.message ? { message: error.message } : {}),
+        ...(error?.code ? { statusCode: error.code } : {})
+      });
       return res.status(500).json({
         success: false,
         ...(persistedMerchantId ? {
