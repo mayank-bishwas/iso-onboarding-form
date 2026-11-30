@@ -6,3 +6,4 @@ node_modules/
 *.env
 dist/
 google-service-account.json
+test-results/
