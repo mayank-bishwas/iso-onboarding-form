@@ -2603,28 +2603,17 @@
           host.endsWith('.localhost') || host.endsWith('.devtunnels.ms');
         let result;
 
-        if (isLocalDevelopment) {
-          const response = await fetch('/api/transcribe', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ audio: base64, mimeType })
-          });
-          result = await response.json();
-          if (!response.ok) {
-            const error = new Error(result.error || `Transcription request failed (${response.status}).`);
-            error.code = result.code;
-            throw error;
-          }
-        } else {
-          if (typeof google === 'undefined' || !google.script?.run) {
-            throw new Error('The transcription service is unavailable.');
-          }
-          result = await new Promise((resolve, reject) => {
-            google.script.run
-              .withSuccessHandler(resolve)
-              .withFailureHandler(error => reject(new Error(error.message || 'Transcription request failed.')))
-              .transcribeAudio(base64, mimeType);
-          });
+        // Always use same-origin /api/transcribe; removed google.script.run dependency
+        const response = await fetch('/api/transcribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ audio: base64, mimeType })
+        });
+        result = await response.json();
+        if (!response.ok) {
+          const error = new Error(result.error || `Transcription request failed (${response.status}).`);
+          error.code = result.code;
+          throw error;
         }
 
         if (!result?.success || !result.transcript?.trim()) {
