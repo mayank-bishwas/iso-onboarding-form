@@ -2928,7 +2928,7 @@
     }
 
     async function submitToBackend(data) {
-      const response = await fetch('http://localhost:3010/api/submissions', {
+      const response = await fetch('/api/submissions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
