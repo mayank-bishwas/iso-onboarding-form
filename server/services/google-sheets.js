@@ -23,7 +23,9 @@ function getGoogleSheetsSettings(env = process.env) {
 function createGoogleSheetsClient({ env = process.env, googleApi = google } = {}) {
   const settings = getGoogleSheetsSettings(env);
   const authOptions = { scopes: [GOOGLE_SHEETS_SCOPE] };
-  if (env.GOOGLE_APPLICATION_CREDENTIALS) {
+  if (env.GOOGLE_SERVICE_ACCOUNT_JSON) {
+    authOptions.credentials = JSON.parse(env.GOOGLE_SERVICE_ACCOUNT_JSON);
+  } else if (env.GOOGLE_APPLICATION_CREDENTIALS) {
     authOptions.keyFile = env.GOOGLE_APPLICATION_CREDENTIALS;
   }
 

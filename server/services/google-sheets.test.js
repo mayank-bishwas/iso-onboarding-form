@@ -89,3 +89,43 @@ test('uses Application Default Credentials when no key-file path is configured',
 
   assert.deepEqual(authOptions, { scopes: [GOOGLE_SHEETS_SCOPE] });
 });
+
+test('uses GOOGLE_SERVICE_ACCOUNT_JSON credentials when provided', () => {
+  let authOptions;
+  let sheetsOptions;
+  const mockCredentials = { client_email: 'test@test.com', private_key: 'test-key' };
+  const mockAuth = { mocked: true };
+  const mockSheets = { spreadsheets: { values: {} } };
+  const googleApi = {
+    auth: {
+      GoogleAuth: class {
+        constructor(options) {
+          authOptions = options;
+          return mockAuth;
+        }
+      }
+    },
+    sheets(options) {
+      sheetsOptions = options;
+      return mockSheets;
+    }
+  };
+
+  const config = createGoogleSheetsClient({
+    env: { ...validEnv, GOOGLE_SERVICE_ACCOUNT_JSON: JSON.stringify(mockCredentials) },
+    googleApi
+  });
+
+  assert.deepEqual(authOptions, {
+    scopes: [GOOGLE_SHEETS_SCOPE],
+    credentials: mockCredentials
+  });
+  assert.equal(sheetsOptions.version, 'v4');
+  assert.equal(sheetsOptions.auth, mockAuth);
+  assert.deepEqual(config, {
+    spreadsheetId: 'test-spreadsheet-id',
+    submissionsTab: 'Submissions',
+    filesTab: 'Submission Files',
+    sheets: mockSheets
+  });
+});
